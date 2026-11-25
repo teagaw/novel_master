@@ -700,7 +700,7 @@
     <div class="progress-wrap" id="pwrap"><div class="progress-bar" id="pbar"></div></div>
 
     <div id="analysisPanel" class="recon hidden" style="margin-top:var(--sp-4);">
-      <h3>📊 Scene Analysis</h3>
+      <h3>📊 Scene Analysis <button onclick="document.getElementById('chatLog').scrollIntoView({behavior:'smooth',block:'center'}); document.getElementById('chatInput').focus();" style="padding:2px 8px; background:transparent; color:var(--accent); border:1px solid var(--accent); border-radius:3px; cursor:pointer; font-size:11px; margin-left:8px;">💬 Chat</button></h3>
       <div id="analysisBody"></div>
     </div>
     <div id="recon" class="recon hidden" style="margin-top:var(--sp-4);">
@@ -719,6 +719,7 @@
         <button id="cancelEditBtn" onclick="cancelEdit()" style="display:none;">Cancel</button>
         <button onclick="showAddSceneModal()">+ Add Scene</button>
         <button onclick="analyzeScene()">Analyze</button>
+        <button onclick="document.getElementById('chatLog').scrollIntoView({behavior:'smooth',block:'center'}); document.getElementById('chatInput').focus();" style="background:transparent; color:var(--accent); border:1px solid var(--accent); border-radius:var(--r-sm); cursor:pointer; font-size:13px; font-weight:600; padding:4px 10px;">💬 Chat</button>
         <button onclick="openImproveSceneModal()" style="padding:4px 10px; background:transparent; color:var(--text-muted); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; font-size:12px;">Improve</button>
       </div>
       <div class="scene" id="scene"></div>
