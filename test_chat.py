@@ -29,7 +29,7 @@ def test_append_and_load_chat_round_trip(tmp_path, monkeypatch):
     assert loaded[0]["content"] == "hello"
 
 
-def test_clear_chat_removes_file(tmp_path, monkeypatch):
+def test_clear_chat_removes_file_scene_2(tmp_path, monkeypatch):
     monkeypatch.setattr(studio, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     studio.append_chat(2, [{"role": "user", "content": "x", "actions": []}])
@@ -133,7 +133,7 @@ def test_chat_context_excludes_analysis_when_toggled_off(tmp_path, monkeypatch):
     assert ctx["analysis"] is None
 
 
-def test_clear_chat_removes_file(tmp_path, monkeypatch):
+def test_clear_chat_removes_file_scene_3(tmp_path, monkeypatch):
     monkeypatch.setattr(studio, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     studio.append_chat(3, [{"role": "user", "content": "x", "actions": []}])

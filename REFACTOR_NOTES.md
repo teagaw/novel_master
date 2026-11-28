@@ -54,6 +54,13 @@ These files are frozen from here on (gates 9 and 12). They are not committed or 
 
 - Recorded checksum: `30a1c68de2616a1c12eda39fd4cb28488af8cd076594dd990390f6ca544e409f`
 
+## Phase 0.3 — shadowed test
+
+- Verified by reading both bodies: the first definition exercises scene 2 (`append_chat(2, ...)`), the second exercises scene 3 (`append_chat(3, ...)`).
+- Renamed to `test_clear_chat_removes_file_scene_2` and `test_clear_chat_removes_file_scene_3`.
+- Both pass. The previously hidden test passes, so no production finding and no stop.
+- Suite after the rename: 69 passed, 1 deselected (previously 68 passed; the extra test is the one that was shadowed).
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
