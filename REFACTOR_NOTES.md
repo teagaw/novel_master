@@ -77,6 +77,18 @@ These files are frozen from here on (gates 9 and 12). They are not committed or 
 
 One test is deselected by `pytest.ini` (`test_generate_one_stream`, slow). It is the only test that needs an API key and network; every collected test is fast and mocked. Gate 1 compares against 0.9, not this table.
 
+## Phase 0.5 — characterization tests
+
+Added `test_characterization.py` with 5 tests. All are fast, mocked, and write only under `tmp_path`:
+
+- `test_generate_one_stream_fast`: fake `llm_call` branches on `json_mode`; asserts call targets/order, terminal `done`, non-empty audit events, a state write under `tmp_path`, and that the real `projects/` tree is byte-for-byte untouched.
+- `test_main_entry_point`: scripted `input()` sequence (direction, blank brief, `q`); one scene, two LLM calls, writes under `tmp_path`.
+- `test_add_scene_entry_point`: `improve=True` path calls the fake once and writes under `tmp_path`.
+- `test_improve_scene_entry_point`: showrunner + auditor calls, snapshot write under `tmp_path`.
+- `test_analyze_novel_flat_keys`: fake returns flat keys including `prose_quality`; asserts `llm_error == "Model returned no dimension ratings"`, `llm_enhanced is True`, and the degraded `improvement_plan` recorded as current behavior.
+
+Result: 5 passed. Full suite after 0.5: 74 passed, 1 deselected.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
