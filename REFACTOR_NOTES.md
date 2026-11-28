@@ -106,6 +106,22 @@ Per file: `test_studio.py` 26, `test_characterization.py` 8, `test_chat.py` 8, `
 
 The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared pin helper and five `studio.llm_call` patches, one per test. This post-0.5 inventory is the baseline; Phase 1.8 maps each target to its future module.
 
+## Phase 0.7 — prompt snapshot
+
+`python refactor_snapshots/prompt_snapshot.py` pins `studio.BASE` to a temp directory holding a copy of `genres.json`, passes the real genre `Adventure` to `showrunner_prompt`, builds `chat_prompt` with `scene_hash=None`, and covers all five builders.
+
+- Run 1 wrote `refactor_snapshots/prompt_baseline.json`; run 2 matched.
+- The script also builds twice in-process and refuses to write on any difference.
+- It never overwrites an existing baseline; a mismatch exits 1. Gate 2 diffs against this file.
+
+| Builder | SHA-256 |
+| --- | --- |
+| `showrunner_prompt` | `debb4cd8308e9a0b6d08db28338c26f22f4e27afc60e3dc9de2009d7df01940b` |
+| `auditor_prompt` | `cebee993f2ca5c3f2bfe06b22188bf503daa2f642c9c293a4750c565d9a0ca60` |
+| `analysis_prompt` | `5750eb9797bdbbf94306b5bd2d0dc1c92e40c889dd4fb5364fe0c817bff9be5d` |
+| `reconciler_prompt` | `4bce732b4c93603a0f876868e6a5b9a079c4deab136aa0cfb42db8541ebf72f2` |
+| `chat_prompt` | `7ac64b6d4ae32728a40575b7b80576e902c443bccfb51e534ef26fee1c569e0c` |
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
