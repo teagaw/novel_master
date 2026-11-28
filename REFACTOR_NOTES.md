@@ -89,6 +89,23 @@ Added `test_characterization.py` with 5 tests. All are fast, mocked, and write o
 
 Result: 5 passed. Full suite after 0.5: 74 passed, 1 deselected.
 
+## Phase 0.6 — patch inventory
+
+`python refactor_snapshots/build_patch_inventory.py` parses every `test_*.py` with AST and writes `refactor_snapshots/patch_inventory.json`.
+
+| Target | Count | Pre-0.5 | Delta |
+| --- | --- | --- | --- |
+| `studio.BASE` | 44 | 43 | +1 |
+| `studio.llm_call` | 11 | 6 | +5 |
+| `studio.CONFIG` | 1 | - | new (characterization pin) |
+| `studio.canon_context` | 1 | - | - |
+| `builtins.input` | 1 | - | new (main smoke) |
+| **Total** | **58** | | |
+
+Per file: `test_studio.py` 26, `test_characterization.py` 8, `test_chat.py` 8, `test_adversarial_novels.py` 7, `test_adversarial.py` 6, `test_analysis_context.py` 2, `test_fail_safes.py` 1.
+
+The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared pin helper and five `studio.llm_call` patches, one per test. This post-0.5 inventory is the baseline; Phase 1.8 maps each target to its future module.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).

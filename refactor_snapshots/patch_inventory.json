@@ -1,0 +1,378 @@
+{
+  "generated_from": "test_*.py (AST)",
+  "entries": [
+    {
+      "file": "test_adversarial.py",
+      "line": 30,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 62,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 86,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 116,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 156,
+      "kind": "setattr",
+      "target": "studio.llm_call"
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 190,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 27,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 64,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 82,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 131,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 170,
+      "kind": "setattr",
+      "target": "studio.llm_call"
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 201,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 225,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_analysis_context.py",
+      "line": 47,
+      "kind": "setattr",
+      "target": "studio.canon_context"
+    },
+    {
+      "file": "test_analysis_context.py",
+      "line": 48,
+      "kind": "setattr",
+      "target": "studio.llm_call"
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 72,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 73,
+      "kind": "setattr",
+      "target": "studio.CONFIG"
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 104,
+      "kind": "setattr",
+      "target": "studio.llm_call"
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 129,
+      "kind": "setattr",
+      "target": "studio.llm_call"
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 131,
+      "kind": "setattr",
+      "target": "builtins.input"
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 144,
+      "kind": "setattr",
+      "target": "studio.llm_call"
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 163,
+      "kind": "setattr",
+      "target": "studio.llm_call"
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 176,
+      "kind": "setattr",
+      "target": "studio.llm_call"
+    },
+    {
+      "file": "test_chat.py",
+      "line": 17,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_chat.py",
+      "line": 23,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_chat.py",
+      "line": 33,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_chat.py",
+      "line": 92,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_chat.py",
+      "line": 105,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_chat.py",
+      "line": 114,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_chat.py",
+      "line": 127,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_chat.py",
+      "line": 137,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_fail_safes.py",
+      "line": 19,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 132,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 144,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 155,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 162,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 178,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 198,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 215,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 229,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 239,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 256,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 266,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 278,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 293,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 345,
+      "kind": "setattr",
+      "target": "studio.llm_call"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 382,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 394,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 415,
+      "kind": "setattr",
+      "target": "studio.llm_call"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 427,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 472,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 509,
+      "kind": "setattr",
+      "target": "studio.llm_call"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 546,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 572,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 582,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 589,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 604,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    },
+    {
+      "file": "test_studio.py",
+      "line": 611,
+      "kind": "setattr",
+      "target": "studio.BASE"
+    }
+  ],
+  "counts_by_target": {
+    "builtins.input": 1,
+    "studio.BASE": 44,
+    "studio.CONFIG": 1,
+    "studio.canon_context": 1,
+    "studio.llm_call": 11
+  },
+  "counts_by_file": {
+    "test_adversarial.py": 6,
+    "test_adversarial_novels.py": 7,
+    "test_analysis_context.py": 2,
+    "test_characterization.py": 8,
+    "test_chat.py": 8,
+    "test_fail_safes.py": 1,
+    "test_studio.py": 26
+  },
+  "total": 58,
+  "reported_pre_0_5": {
+    "studio.BASE": 43,
+    "studio.llm_call": 6
+  },
+  "delta_from_0_5": {
+    "studio.BASE": 1,
+    "studio.llm_call": 5
+  }
+}
