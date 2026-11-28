@@ -131,6 +131,42 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 - Real console Ctrl+C is unavailable in this non-interactive shell: `CTRL_C_EVENT` delivery timed out, so the guard was exercised through the identical `try/except KeyboardInterrupt` path. The limitation is recorded in `entry_points.json`.
 - Gate 20 replays these at 4.w and again at Phase 5.2.
 
+## Phase 0.9 — final baseline (gate 1)
+
+`python -m pytest -q -p no:cov`: **74 passed, 1 deselected** in 7.36s.
+
+| File | Tests |
+| --- | --- |
+| `test_studio.py` | 36 |
+| `test_chat.py` | 16 |
+| `test_adversarial_novels.py` | 6 |
+| `test_characterization.py` | 5 |
+| `test_adversarial.py` | 5 |
+| `test_analysis_context.py` | 4 |
+| `test_fail_safes.py` | 2 |
+| **Total** | **74** |
+
+Deselected: `test_generate_one_stream` (slow, network). Every later gate compares against this table.
+
+Gate 12 verification after Phase 0: live `projects/` and the external backup both hash to `30a1c68de2616a1c12eda39fd4cb28488af8cd076594dd990390f6ca544e409f` over 125 files, matching the 0.2 record. No listener on 8765. The code-scoped tree is clean.
+
+## Phase 0 exit gate
+
+| Item | State |
+| --- | --- |
+| Six claims checked and thresholds passed | pass (0.1) |
+| Server stopped | pass (0 listeners on 8765) |
+| Human prerequisite done | pass (`205eee9`) |
+| Clean code tree | pass |
+| Backup with checksum formula | pass (0.2) |
+| Renamed test and new characterization tests passing | pass (0.3, 0.5) |
+| Patch inventory written | pass (0.6) |
+| Prompt snapshot stable twice with immutable baseline | pass (0.7) |
+| Entry points recorded | pass (0.8) |
+| Final baseline table written | pass (0.9) |
+
+Phase 0 complete. Phase 1 is read-only and ends the agent's run; Phase 2 starts only on the human's explicit instruction.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
