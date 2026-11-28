@@ -61,6 +61,22 @@ These files are frozen from here on (gates 9 and 12). They are not committed or 
 - Both pass. The previously hidden test passes, so no production finding and no stop.
 - Suite after the rename: 69 passed, 1 deselected (previously 68 passed; the extra test is the one that was shadowed).
 
+## Phase 0.4 — interim collection counts
+
+`python -m pytest --collect-only -q -p no:cov`:
+
+| File | Tests |
+| --- | --- |
+| `test_studio.py` | 36 |
+| `test_chat.py` | 16 |
+| `test_adversarial_novels.py` | 6 |
+| `test_adversarial.py` | 5 |
+| `test_analysis_context.py` | 4 |
+| `test_fail_safes.py` | 2 |
+| **Total** | **69** |
+
+One test is deselected by `pytest.ini` (`test_generate_one_stream`, slow). It is the only test that needs an API key and network; every collected test is fast and mocked. Gate 1 compares against 0.9, not this table.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
