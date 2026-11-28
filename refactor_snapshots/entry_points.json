@@ -1,0 +1,20 @@
+{
+  "documented_entry_point": "python studio.py (README.md line 20)",
+  "records": [
+    {
+      "name": "import_studio",
+      "command": "C:\\Users\\QQQ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe -c import studio",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "guard_keyboard_interrupt",
+      "command": "C:\\Users\\QQQ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe -c import builtins, runpy\ndef _interrupt(*a, **k):\n    raise KeyboardInterrupt\nbuiltins.input = _interrupt\nrunpy.run_path(\"studio.py\", run_name=\"__main__\")\n",
+      "returncode": 0,
+      "stdout": "============================================================\nNOVEL STUDIO - Phase 0 (terminal)\n============================================================\nModel: nvidia/nemotron-3.5-lightning:free\nAPI key: MISSING - set OPENROUTER_API_KEY\n\n\n--- Generating Scene 29 ---\n\nInterrupted. State saved up to last accepted scene.\n",
+      "stderr": ""
+    }
+  ],
+  "sigint_note": "Real console Ctrl+C delivery is unavailable in this non-interactive shell (GenerateConsoleCtrlEvent is a no-op here). The guard path was exercised by raising KeyboardInterrupt from input() in a fresh subprocess."
+}

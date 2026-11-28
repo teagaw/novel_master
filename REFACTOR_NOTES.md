@@ -122,6 +122,15 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 | `reconciler_prompt` | `4bce732b4c93603a0f876868e6a5b9a079c4deab136aa0cfb42db8541ebf72f2` |
 | `chat_prompt` | `7ac64b6d4ae32728a40575b7b80576e902c443bccfb51e534ef26fee1c569e0c` |
 
+## Phase 0.8 — entry points
+
+- Documented entry points: `python studio.py` (`README.md` line 20) and `python web_ui.py` (line 12).
+- Safe smoke harness: `python refactor_snapshots/entry_point_smoke.py` writes `refactor_snapshots/entry_points.json`.
+  - `import studio`: exit 0, no output.
+  - Guard path (`runpy.run_path("studio.py", run_name="__main__")` with `input()` raising `KeyboardInterrupt`): exit 0; stdout ends with `Interrupted. State saved up to last accepted scene.`
+- Real console Ctrl+C is unavailable in this non-interactive shell: `CTRL_C_EVENT` delivery timed out, so the guard was exercised through the identical `try/except KeyboardInterrupt` path. The limitation is recorded in `entry_points.json`.
+- Gate 20 replays these at 4.w and again at Phase 5.2.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
