@@ -858,10 +858,11 @@ def parse_json_robust(text: str) -> dict:
                     try:
                         obj = json.loads(candidate)
                         if isinstance(obj, dict):
-                            # prefer objects with more known keys
-                            known_keys = ("proposals", "events", "scene", "error", "overall_rating",
-                                          "dimensions", "improvement_plan", "weaknesses", "strengths")
-                            score = sum(1 for k in known_keys if k in obj)
+                            # prefer objects with more known keys; schema keys weighted higher
+                            schema_keys = ("proposals", "events", "scene", "error", "overall_rating",
+                                           "dimensions", "improvement_plan", "weaknesses", "strengths")
+                            score = sum(10 for k in schema_keys if k in obj)
+                            score += sum(1 for k in DIMENSION_KEYS if k in obj)
                             if best is None or score > best_score:
                                 best = obj
                                 best_score = score
@@ -1764,12 +1765,7 @@ def analysis_prompt(scene_text: str, chars: list, level: str = "developmental",
     system = (
         "You are a JSON-only API. Analyze the provided scene. Output ONLY a valid JSON object. "
         "No thinking, no explanation, no markdown. Just JSON.\n\n"
-        "EXAMPLE (shape only — the quoted values are placeholders, never copy them):\n"
-        "{\"overall_rating\":7,\"dimensions\":{\"prose_quality\":8,\"dialogue\":6,\"pacing\":7,\"character_voice\":8,\"continuity\":9,\"immersion\":7},"
-        "\"strengths\":[\"<quote the exact phrase that works and why>\"],"
-        "\"weaknesses\":[{\"issue\":\"<quote the exact phrase that fails and why>\",\"severity\":\"major\"}],"
-        "\"improvement_plan\":\"<numbered, concrete changes for THIS text>\","
-        "\"level\":\"developmental\"}\n\n"
+        ""
         "NOW ANALYZE THIS SCENE. Output JSON only. No thinking. Just JSON.\n"
         "Schema: {\"overall_rating\":1-10,\"dimensions\":{\"prose_quality\":1-10,\"dialogue\":1-10,\"pacing\":1-10,\"character_voice\":1-10,\"continuity\":1-10,\"immersion\":1-10,\"motivation\":1-10,\"power_balance\":1-10},"
         "\"strengths\":[\"<exact quote from THIS text>\"],"
@@ -1792,11 +1788,18 @@ def analysis_prompt(scene_text: str, chars: list, level: str = "developmental",
     )
 
     metrics_str = json.dumps(metrics or {}, indent=2)[:400]
+    canon_parts = []
+    if lore_short.strip():
+        canon_parts.append(f"LORE: {lore_short}")
+    if safe_chars:
+        canon_parts.append(f"CHARACTERS: {json.dumps(safe_chars)}")
+    if state_str.strip() and state_str.strip() != "{}":
+        canon_parts.append(f"STATE: {state_str}")
+    if events_str.strip() and events_str.strip() != "[]":
+        canon_parts.append(f"EVENTS: {events_str}")
+    canon_block = "\n\n".join(canon_parts) + "\n\n" if canon_parts else ""
     user = (
-        f"LORE: {lore_short}\n\n"
-        f"CHARACTERS: {json.dumps(safe_chars)}\n\n"
-        f"STATE: {state_str}\n\n"
-        f"EVENTS: {events_str}\n\n"
+        canon_block +
         f"METRICS (computed): {metrics_str}\n\n"
         f"SCENE:\n{scene_text[:12000]}\n\n"
         "Output JSON now."
@@ -1917,8 +1920,18 @@ def _is_analysis_placeholder(value) -> bool:
             or (text.startswith("<") and text.endswith(">")))
 
 
+DIMENSION_KEYS = {"prose_quality", "dialogue", "pacing", "character_voice",
+                  "continuity", "immersion", "motivation", "power_balance"}
+
+
 def normalize_analysis(data: dict, metrics: dict) -> dict:
     dims = data.get("dimensions") if isinstance(data.get("dimensions"), dict) else {}
+    # Handle models that emit dimensions as flat top-level keys
+    if not dims:
+        flat = {k: data[k] for k in DIMENSION_KEYS if k in data}
+        if flat:
+            dims = flat
+            data["dimensions"] = dims
     for key in list(dims):
         try:
             dims[key] = max(1, min(10, int(dims[key])))
@@ -1939,14 +1952,17 @@ def normalize_analysis(data: dict, metrics: dict) -> dict:
         data["strengths"] = []
     if not isinstance(data.get("weaknesses"), list):
         data["weaknesses"] = []
-    if not data["weaknesses"] and data.get("issue"):
-        data["weaknesses"] = [{"issue": data["issue"], "severity": data.get("severity", "minor")}]
     data["strengths"] = [s for s in data["strengths"] if not _is_analysis_placeholder(s)]
     data["weaknesses"] = [w for w in data["weaknesses"]
                           if isinstance(w, dict) and not _is_analysis_placeholder(w.get("issue"))]
     for weakness in data["weaknesses"]:
         if _is_analysis_placeholder(weakness.get("severity")):
             weakness["severity"] = "minor"
+    # Convert top-level issue/severity into a weakness if none survived filtering
+    if not data["weaknesses"] and data.get("issue"):
+        issue = data["issue"]
+        if not _is_analysis_placeholder(issue):
+            data["weaknesses"] = [{"issue": issue, "severity": data.get("severity", "minor") if not _is_analysis_placeholder(data.get("severity")) else "minor"}]
     plan = data.get("improvement_plan")
     if _is_analysis_placeholder(plan):
         data["improvement_plan"] = ""
@@ -1976,11 +1992,22 @@ def analyze_scene(n: int, level: str = "developmental") -> dict | None:
     metrics = deterministic_analysis_metrics(scene_text, chars)
     language = project_language()
     msgs = analysis_prompt(scene_text, chars, level, language, lore, state, events, metrics)
-    try:
-        raw = llm_call(CONFIG["auditor_model"], msgs, CONFIG.get("max_tokens_analysis", 4000), 0.2, json_mode=True)
-        data = parse_json_robust(raw)
-    except Exception as e:
-        return {"error": str(e), "scene": n}
+    data = {}
+    error = ""
+    for _attempt in range(2):
+        try:
+            raw = llm_call(CONFIG["auditor_model"], msgs, CONFIG.get("max_tokens_analysis", 4000), 0.2, json_mode=True)
+            parsed = parse_json_robust(raw)
+            if isinstance(parsed, dict) and not parsed.get("error") and (parsed.get("dimensions") or any(k in parsed for k in DIMENSION_KEYS)):
+                data = parsed
+                break
+            if isinstance(parsed, dict) and not parsed.get("error") and not data:
+                data = parsed
+        except Exception as e:
+            error = str(e)
+            break
+    if not data:
+        return {"error": error or "Model returned no analysis", "scene": n}
     data = normalize_analysis(data, metrics)
     run = int(meta.get("chat_run_counter", 0)) + 1
     meta["chat_run_counter"] = run

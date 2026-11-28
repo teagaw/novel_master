@@ -78,14 +78,21 @@ def analyze_novel(text: str) -> dict:
     msgs = studio.analysis_prompt(text, chars, "developmental", language, lore, state, events, metrics)
     data = {}
     error = ""
-    try:
-        raw = studio.llm_call(studio.CONFIG["auditor_model"], msgs,
-                              studio.CONFIG.get("max_tokens_analysis", 4000), 0.2, json_mode=True)
-        parsed = studio.parse_json_robust(raw)
-        if isinstance(parsed, dict) and not parsed.get("error"):
-            data = parsed
-    except Exception as exc:
-        error = str(exc)
+    for _attempt in range(2):
+        try:
+            raw = studio.llm_call(studio.CONFIG["auditor_model"], msgs,
+                                  studio.CONFIG.get("max_tokens_analysis", 4000), 0.2, json_mode=True)
+            parsed = studio.parse_json_robust(raw)
+            if isinstance(parsed, dict) and not parsed.get("error") and (parsed.get("dimensions") or any(k in parsed for k in studio.DIMENSION_KEYS)):
+                data = parsed
+                break
+            if isinstance(parsed, dict) and not parsed.get("error") and not data:
+                data = parsed
+        except Exception as exc:
+            error = str(exc)
+            break
+    if not data.get("dimensions"):
+        error = error or "Model returned no dimension ratings"
     result = studio.normalize_analysis(data, metrics)
     result["level"] = "developmental"
     result["estimated_scenes"] = len(text.split()) // 700 + 1
