@@ -48,6 +48,7 @@ import os
 import re
 
 import canon
+from canon import apply_audit_extras
 import core
 import llm
 from core import atomic_write, kb_path, parse_json_robust, project_language, sha256_file
@@ -123,6 +124,7 @@ imports project modules, never the facade, and owns its own __main__ guard.
 """
 import builtins
 import json
+from datetime import datetime, timezone
 
 import canon
 import core

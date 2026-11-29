@@ -313,6 +313,14 @@ Created: `projects.py` (12 names including guarded `_SCENE_FILE_RE`, explicit `_
 - Gate 1 caught a missing `from core import _projects_dir, _active_project_file` in the generated header; restored. Bodies remained byte-identical (11/11); no behavior change.
 - Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass.
 
+## Phase 4.6 — extract `cli.py`
+
+Created: `cli.py` (`main` plus its own `__main__` guard, explicit `__all__`). Modified: `studio.py`, `refactor_snapshots/migrate_module.py`, this notes file. No config, data, or dependency file changed.
+
+- `main` (135 lines) moved verbatim to `cli.py`, which imports project modules and never the facade. `studio.py` re-exports `main` from `cli`; `__all__` stays the 82-name surface, so the existing entry-point guard still calls the same name.
+- Gate 1 caught three missing imports (`datetime/timezone`, `apply_audit_extras`, plus the earlier fixes); all restored in the header. The moved body remained byte-identical (1/1).
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Eighteen modules import cleanly in fresh interpreters.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
