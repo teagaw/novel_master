@@ -30,6 +30,8 @@ Extracted verbatim from studio.py. EVENT_LOG_LOCK stays in core and is read
 as core.EVENT_LOG_LOCK. Imports only core (downward).
 """
 import json
+import os
+from datetime import datetime, timezone
 
 import core
 from core import kb_path

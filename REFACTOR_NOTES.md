@@ -266,6 +266,15 @@ Created: `structure.py` (16 names, explicit `__all__`); `refactor_snapshots/migr
 - `studio.py` added a grouped unguarded re-export; `__all__` stays the 82-name surface. No guarded names owned here, so no Rules A/B edits or break-the-mock.
 - Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. `check_move.py structure` — 16/16 byte-identical.
 
+## Phase 3.6 — extract `events.py`
+
+Created: `events.py` (5 names, explicit `__all__`). Modified: `studio.py`, `refactor_snapshots/migrate_module.py` (events header), this notes file. No config, data, or dependency file changed.
+
+- 5 event-log names moved verbatim: `next_event_id`, `append_event`, `apply_proposals`, `find_fact_support`, `_nullified_ids`. `EVENT_LOG_LOCK` stays in core; the moved bodies already read `core.EVENT_LOG_LOCK` from Phase 2.1.
+- Gate 1 first failed with `NameError` for `os` and `datetime` because the generated header omitted imports that existed in `studio.py`. Restored `import os` and `from datetime import datetime, timezone` in `events.py` and in the generator header. Bodies remained byte-identical (5/5); no behavior changed.
+- `studio.py` re-exports the 5 unguarded names; `__all__` stays the 82-name surface. No guarded names moved, so Rules A/B edits and break-the-mock were not applicable.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Twelve modules import cleanly.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
