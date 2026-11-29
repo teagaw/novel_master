@@ -230,6 +230,15 @@ Created: `scenes.py` (180 lines, 12 names, explicit `__all__`); `refactor_snapsh
 - Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Gate 4 fresh-interpreter imports: `core`, `llm`, `scenes`, `studio`, `web_ui`, `import_pipeline`, `backfill_events` all exit 0.
 - Gate 6: `studio.py` shows 16 insertions / 140 deletions; the new file holds the moved bodies. `check_move_scenes.py` compared all 12 function bodies against `HEAD` studio.py byte-for-byte: 12/12 identical, MOVE PURITY PASS.
 
+## Phase 3.2 — extract `skills.py`
+
+Created: `skills.py` (85 lines, 6 names, explicit `__all__`); `refactor_snapshots/extract_skills.py`, `rewrite_studio_module.py`, `check_move.py`. Modified: `studio.py`, this notes file. No config, data, or dependency file changed.
+
+- 6 skills names moved verbatim: `skills_dir`, `list_skills`, `load_active_skills`, `skills_prompt_block`, `save_skill`, `delete_skill`. `skills.py` imports only core (`atomic_write`, `kb_path`) plus `pathlib`; no guarded names owned here.
+- `studio.py` added a grouped unguarded re-export and kept `__all__` = the 82-name surface. No patch target moved, so Rules A/B edits and gate 7 break-the-mock were not applicable.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Gate 4: eight modules import cleanly in fresh interpreters, including `skills`.
+- Move purity: `check_move.py skills` compared all 6 function bodies against `HEAD` studio.py — 6/6 byte-identical.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
