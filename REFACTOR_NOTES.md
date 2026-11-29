@@ -354,6 +354,14 @@ Created: `ARCHITECTURE.md`; `refactor_snapshots/update_living_docs.py`. Modified
 - Grep check: no old structure descriptions remain in those three living docs.
 - Gates: 1 = 76 passed, 1 deselected; 2 = prompt baseline unchanged.
 
+## Phase 4 completion gate
+
+All Phase 4 steps landed, one commit each: 4.1 analysis, 4.2 generation, 4.3 hints, 4.4 chat, 4.5 projects, 4.6 cli, 4.w replay, 4.x architecture tests, 4.y docs, 4.z facade verification.
+
+Final verification: gate 1 = 76 passed, 1 deselected; gate 2 prompt hashes unchanged; gate 3/5/9/10/11/12/13a/13b/14/16/17 = pass; gate 8 = all 82 surface names present; gate 15a/15b = pass (facade 103 lines, no guarded re-exports, correct `__all__` and guard); gate 20 = entry-point records identical to the Phase 0.8 baseline. Code-scoped tree clean; `projects/` checksum unchanged.
+
+Result: `studio.py` is a 103-line facade; 14 implementation modules exist at layers L0–L6; `EVENT_LOG_LOCK` has one definition in `core`; `ARCHITECTURE.md` and permanent architecture tests are in place. Phase 6 extension points are **not** implemented. Per the recorded process decision, the next step is a fresh review-and-plan loop for Phase 6, not a direct build from `EXTENSIBILITY_DESIGN.md`.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
