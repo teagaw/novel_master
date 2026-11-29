@@ -337,6 +337,14 @@ Created: `layers.json` (16 modules + 2 exempt, extracted once from the single JS
 - Plan §10 already contained the success criterion for these tests, so no plan edit was needed.
 - Gates: 1 = **76 passed, 1 deselected** (updated baseline); 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass.
 
+## Phase 4.z — facade verification (gate 15)
+
+Created: `refactor_snapshots/clean_facade.py`, `refactor_snapshots/check_facade.py`. Modified: `studio.py` (compacted to 103 lines), this notes file. No runtime behavior changed.
+
+- `studio.py` regenerated with only grouped named imports, `__all__`, and the verbatim entry-point guard. No definitions remain; `main` is imported from `cli`.
+- Gate 15 checks: ≤150 lines (103), no other definitions, `__all__` equals the 82-name surface, no `import *`, no guarded re-export, guard calls `main`, `main` from `cli`, all 82 surface names present on `studio`. All PASS.
+- Gates: 1 = 76 passed, 1 deselected; 20 = entry-point records identical to baseline; 2 = prompt baseline unchanged.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
