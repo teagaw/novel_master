@@ -258,6 +258,14 @@ Created: `canon.py` (88 lines, 2 names, explicit `__all__`); `refactor_snapshots
 - Gate 7 guard exemption verified: making `fake_canon` raise leaves `test_analyze_novel_ignores_active_project_canon` green, proving the guard is not called. The patch target is `canon.canon_context`, so it would fire if `analyze_novel` ever called it.
 - Move purity: `check_move.py canon` — 2/2 function bodies byte-identical to `HEAD`.
 
+## Phase 3.5 — extract `structure.py`
+
+Created: `structure.py` (16 names, explicit `__all__`); `refactor_snapshots/migrate_module.py`. Modified: `studio.py`, this notes file. No config, data, or dependency file changed.
+
+- 16 structure names moved verbatim; imports only core (stdlib plus `from core import ...`). `delete_scene` lives here because it needs `_structure_path`/`_save_structure`, breaking the scenes↔structure cycle recorded in `REFACTOR_MAP.md` §1.4.
+- `studio.py` added a grouped unguarded re-export; `__all__` stays the 82-name surface. No guarded names owned here, so no Rules A/B edits or break-the-mock.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. `check_move.py structure` — 16/16 byte-identical.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
