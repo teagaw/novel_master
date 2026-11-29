@@ -321,6 +321,13 @@ Created: `cli.py` (`main` plus its own `__main__` guard, explicit `__all__`). Mo
 - Gate 1 caught three missing imports (`datetime/timezone`, `apply_audit_extras`, plus the earlier fixes); all restored in the header. The moved body remained byte-identical (1/1).
 - Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Eighteen modules import cleanly in fresh interpreters.
 
+## Phase 4.w — entry-point replay (gate 20)
+
+Created: `refactor_snapshots/replay_entry_points.py`. No runtime file or data file changed.
+
+- Replayed both 0.8 invocations: `import studio` exits 0 with no output; the `runpy` guard with `input()` raising `KeyboardInterrupt` exits 0 and prints `Interrupted. State saved up to last accepted scene.`
+- `records identical: True` against the Phase 0.8 baseline in `refactor_snapshots/entry_points.json`. The baseline file was restored after the replay. GATE 20 PASS.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
