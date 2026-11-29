@@ -111,7 +111,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import core
-from core import atomic_write, kb_path, log_failure, project_base
+from core import _active_project_file, _projects_dir, atomic_write, kb_path, log_failure, project_base
 from skills import save_skill
 
 

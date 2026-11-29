@@ -305,6 +305,14 @@ Created: `chat.py` (10 names including guarded `CHAT_ACTIONS`, explicit `__all__
 - Gate 1 caught missing `Path` and `os` in the generated header; both restored. Moved bodies remained byte-identical (9/9); no behavior change.
 - Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass.
 
+## Phase 4.5 — extract `projects.py`
+
+Created: `projects.py` (12 names including guarded `_SCENE_FILE_RE`, explicit `__all__`). Modified: `studio.py`, `refactor_snapshots/migrate_module.py`, this notes file. No config, data, or dependency file changed.
+
+- 12 project names moved verbatim; imports core/skills (downward). `_SCENE_FILE_RE` is guarded and not re-exported; the other 11 names are re-exported. `__all__` stays the 82-name surface.
+- Gate 1 caught a missing `from core import _projects_dir, _active_project_file` in the generated header; restored. Bodies remained byte-identical (11/11); no behavior change.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
