@@ -1419,7 +1419,7 @@ Generated from `patch_inventory.json` and the test AST. Every `monkeypatch.setat
 
 | Test | Target | Phase | Reason |
 | --- | --- | --- | --- |
-| `test_analysis_context.py:47` | `studio.canon_context` → `canon.canon_context` | Phase 3 | Guard-style: the test asserts `analyze_novel` never calls `canon_context`; break-the-mock is a no-op by design. The patch must point at `canon.canon_context` so it still fires if the guard is ever crossed. |
+| `test_analysis_context.py:47` | `studio.canon_context` → `canon.canon_context` | Phase 3 | Guard-style: the test asserts `analyze_novel` never calls `canon_context`; break-the-mock is a no-op by design. The patch must point at `canon.canon_context` so it still fires if the guard is ever crossed. Verified in 3.4: making `fake_canon` raise still leaves the test green, confirming the guard is not called. |
 | `test_analysis_context.py:48` | `studio.llm_call` → `llm.llm_call` | 2.2 | `analyze_novel` degrades gracefully when the LLM raises; the test only asserts that canon text is absent from captured messages, and a raising fake leaves them empty. Invalid value used: fake raises `RuntimeError("BROKEN MOCK")`. |
 | `test_adversarial.py:190` `test_voice_differentiation` | `studio.BASE` → `core.BASE` | 2.1 | BASE unused: the test calls only the pure `voice_check`; it sets BASE as file setup boilerplate. Invalid value used: `core.BASE = None`. |
 | `test_adversarial.py:62` `test_knowledge_check_catches_leak` | `studio.BASE` → `core.BASE` | 2.1 | BASE unused: the test calls only the pure `knowledge_check`. Invalid value used: `core.BASE = None`. |

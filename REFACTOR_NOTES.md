@@ -248,6 +248,16 @@ Created: `state.py` (82 lines, 3 names, explicit `__all__`); `refactor_snapshots
 - Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Gate 4: nine modules import cleanly, including `state`.
 - Move purity: `check_move.py state` — 3/3 function bodies byte-identical to `HEAD`.
 
+## Phase 3.4 — extract `canon.py`
+
+Created: `canon.py` (88 lines, 2 names, explicit `__all__`); `refactor_snapshots/extract_canon.py`, `rewrite_studio_canon.py`, `check_guard_canon.py`. Modified: `studio.py`, `test_analysis_context.py`, `REFACTOR_MAP.md`, this notes file. No config, data, or dependency file changed.
+
+- 2 canon names moved verbatim: `apply_audit_extras`, `canon_context`. `canon.py` imports `json`, core (`atomic_write`, `kb_path`), and `state.load_state`; L2 over state L1 and core L0.
+- `canon_context` is guarded: `analyze_scene`'s call in `studio.py` became `canon.canon_context`, the test patch became `monkeypatch.setattr(canon, "canon_context", ...)`, and the facade does not re-export it. Only `apply_audit_extras` is re-exported; `studio.__all__` stays the 82-name surface.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Gate 4: ten modules import cleanly, including `canon`.
+- Gate 7 guard exemption verified: making `fake_canon` raise leaves `test_analyze_novel_ignores_active_project_canon` green, proving the guard is not called. The patch target is `canon.canon_context`, so it would fire if `analyze_novel` ever called it.
+- Move purity: `check_move.py canon` — 2/2 function bodies byte-identical to `HEAD`.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
