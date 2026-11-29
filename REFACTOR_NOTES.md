@@ -221,6 +221,15 @@ Created: `llm.py` (113 lines, 5 names, explicit `__all__`); `refactor_snapshots/
 - Gate 7 break-the-mock: `llm.llm_call` fake raising → 10 failed; one passing patched test (`test_analyze_novel_ignores_active_project_canon`) is a named exemption in `REFACTOR_MAP.md` §1.8 because `analyze_novel` degrades on LLM errors and the test only checks canon leakage.
 - Extra checks: `llm.BASE_URL = https://openrouter.ai/api/v1`, `llm.API_KEY` set, `llm.api_keys()` returns 1 key — identical to the pre-extraction recorded values. Import order held: `core` first, then `llm`.
 
+## Phase 3.1 — extract `scenes.py`
+
+Created: `scenes.py` (180 lines, 12 names, explicit `__all__`); `refactor_snapshots/extract_scenes.py`, `rewrite_studio_scenes.py`, `check_move_scenes.py`. Modified: `studio.py`, this notes file. No config, data, or dependency file changed.
+
+- 12 scenes names moved verbatim: `next_scene_number`, `snapshot_path`, `save_snapshot`, `git_commit_scene`, `feedback_path`, `save_feedback`, `recent_feedback`, `detect_edit`, `retrieve_relevant_scenes`, `flag_downstream`, `scan_for_edits`, `aggregated_feedback_constraints`. `scenes.py` imports only core (stdlib plus `from core import ...`); no guarded name is owned here.
+- `studio.py` added a grouped unguarded re-export of the 12 names and kept `__all__` = the 82-name surface. No patch target moved, so Rules A/B required no test or consumer edits and gate 7 break-the-mock was not applicable for this step.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Gate 4 fresh-interpreter imports: `core`, `llm`, `scenes`, `studio`, `web_ui`, `import_pipeline`, `backfill_events` all exit 0.
+- Gate 6: `studio.py` shows 16 insertions / 140 deletions; the new file holds the moved bodies. `check_move_scenes.py` compared all 12 function bodies against `HEAD` studio.py byte-for-byte: 12/12 identical, MOVE PURITY PASS.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
