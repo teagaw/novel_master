@@ -64,9 +64,9 @@ import re
 
 import core
 import llm
-from core import atomic_write, kb_path, parse_json_robust, project_base, project_genre, project_language, project_subgenre, sha256_file
-from events import apply_proposals, flag_downstream
-from scenes import git_commit_scene, next_scene_number, recent_feedback, retrieve_relevant_scenes, save_snapshot, snapshot_path, split_scene_and_choices
+from core import atomic_write, genre_style_rules, kb_path, parse_json_robust, project_base, project_genre, project_language, project_subgenre, sha256_file
+from events import apply_proposals
+from scenes import flag_downstream, git_commit_scene, next_scene_number, recent_feedback, retrieve_relevant_scenes, save_snapshot, snapshot_path
 from state import apply_state_updates, load_state, rebuild_state_from_events
 
 

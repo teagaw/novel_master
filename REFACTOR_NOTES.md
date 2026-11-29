@@ -282,6 +282,14 @@ Created: `analysis.py` (12 names including guarded `ANALYSIS_PLACEHOLDERS`, expl
 - 12 analysis names moved verbatim; imports canon/llm/state/core (downward). `ANALYSIS_PLACEHOLDERS` is guarded and not re-exported; the other 11 names are re-exported. `__all__` stays the 82-name surface.
 - Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Move purity: 11/11 function bodies byte-identical.
 
+## Phase 4.2 — extract `generation.py`
+
+Created: `generation.py` (7 names, explicit `__all__`). Modified: `studio.py`, `refactor_snapshots/migrate_module.py`, this notes file. No config, data, or dependency file changed.
+
+- 7 generation names moved verbatim; imports events/scenes/state/llm/core (downward), no same-layer imports. Re-exported unguarded; `__all__` stays the 82-name surface.
+- Gate 1 caught two header mistakes: `split_scene_and_choices` belongs to generation (not scenes), and `showrunner_prompt` needs `genre_style_rules` from core. Both were corrected in the header; moved bodies remained byte-identical (7/7), no behavior change.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
