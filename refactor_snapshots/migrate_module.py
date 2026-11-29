@@ -147,8 +147,15 @@ lines = src.splitlines(keepends=True)
 tree = ast.parse(src, filename="studio.py")
 segments = []
 for node in tree.body:
-    n = getattr(node, "name", None)
-    if n in names:
+    found = set()
+    if getattr(node, "name", None) in names:
+        found.add(getattr(node, "name"))
+    elif isinstance(node, ast.Assign):
+        found = {t.id for t in node.targets if isinstance(t, ast.Name) and t.id in names}
+    elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+        if node.target.id in names:
+            found.add(node.target.id)
+    if found:
         segments.append((node.lineno, "".join(lines[node.lineno - 1:node.end_lineno])))
 segments.sort(key=lambda x: x[0])
 assert len(segments) == len(names), (module, len(segments), len(names))
@@ -163,7 +170,12 @@ if module == "cli":
 # Update studio.py: remove moved defs, re-export unguarded names only.
 remove = set()
 for node in tree.body:
-    if getattr(node, "name", None) in names:
+    hit = getattr(node, "name", None) in names
+    if isinstance(node, ast.Assign):
+        hit = hit or any(isinstance(t, ast.Name) and t.id in names for t in node.targets)
+    elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+        hit = hit or node.target.id in names
+    if hit:
         remove.update(range(node.lineno, node.end_lineno + 1))
 src2 = "".join(ln for i, ln in enumerate(src.splitlines(keepends=True), 1) if i not in remove)
 unguarded = [n for n in names if n not in guarded_names]

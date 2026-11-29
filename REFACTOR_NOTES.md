@@ -275,6 +275,13 @@ Created: `events.py` (5 names, explicit `__all__`). Modified: `studio.py`, `refa
 - `studio.py` re-exports the 5 unguarded names; `__all__` stays the 82-name surface. No guarded names moved, so Rules A/B edits and break-the-mock were not applicable.
 - Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Twelve modules import cleanly.
 
+## Phase 4.1 — extract `analysis.py`
+
+Created: `analysis.py` (12 names including guarded `ANALYSIS_PLACEHOLDERS`, explicit `__all__`). Modified: `studio.py`, `refactor_snapshots/migrate_module.py` (handles module-level assignments), this notes file. No config, data, or dependency file changed.
+
+- 12 analysis names moved verbatim; imports canon/llm/state/core (downward). `ANALYSIS_PLACEHOLDERS` is guarded and not re-exported; the other 11 names are re-exported. `__all__` stays the 82-name surface.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Move purity: 11/11 function bodies byte-identical.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
