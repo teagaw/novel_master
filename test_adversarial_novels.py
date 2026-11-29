@@ -13,6 +13,7 @@ from pathlib import Path
 BASE = Path(__file__).parent
 sys.path.insert(0, str(BASE))
 import studio
+import core
 
 
 # ---------- Adversarial Novel 1: The Leaky Secret ----------
@@ -24,7 +25,7 @@ def test_leaky_secret_knowledge_isolation(tmp_path, monkeypatch):
     Verify: Showrunner prompt strips secrets for ALL characters.
     Verify: Auditor prompt strips secrets for ALL characters.
     """
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "events").mkdir()
     (tmp_path / "characters.json").write_text(
@@ -61,7 +62,7 @@ def test_leaky_secret_knowledge_isolation(tmp_path, monkeypatch):
 
 def test_leaky_secret_knowledge_boundary(tmp_path, monkeypatch):
     """Knowledge check flags when Tovin references Maren's secret."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "characters.json").write_text(
         (BASE / "tests" / "adversarial" / "leaky_secret" / "characters.json").read_text(), encoding="utf-8")
     knowledge = json.loads((BASE / "tests" / "adversarial" / "leaky_secret" / "character_knowledge.json").read_text())
@@ -79,7 +80,7 @@ def test_leaky_secret_knowledge_boundary(tmp_path, monkeypatch):
 
 def test_impossible_appearance_timeline(tmp_path, monkeypatch):
     """Timeline: a character cannot be in two places at once."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "events").mkdir()
     (tmp_path / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Maren"}]), encoding="utf-8")
@@ -128,7 +129,7 @@ def test_impossible_appearance_timeline(tmp_path, monkeypatch):
 
 def test_deleted_promise_retcon(tmp_path, monkeypatch):
     """Deleted events: editing a scene to remove a promise produces a retcon, not a deletion."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "events").mkdir()
     (tmp_path / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Maren"}]), encoding="utf-8")
@@ -198,7 +199,7 @@ def test_deleted_promise_retcon(tmp_path, monkeypatch):
 
 def test_identical_voices_detection(tmp_path, monkeypatch):
     """Voice differentiation: characters with different contracts produce different issues."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     chars = [
         {"id": "c1", "name": "Maren", "role": "protagonist", "voice": "terse",
@@ -222,7 +223,7 @@ Tovin nodded. "Yes."'''
 
 def test_npc_consistency_check(tmp_path, monkeypatch):
     """NPC consistency: NPC dialogue must match registry voice tags/faction."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "npc_registry.json").write_text(json.dumps({
         "Guard Voss": {"name": "Guard Voss", "voice_tags": ["formal", "noble"], "faction": "Wardens", "grudge": "none", "last_interaction_scene": 1},
         "Old Pete": {"name": "Old Pete", "voice_tags": ["rough", "working-class"], "faction": "Unmarked", "grudge": "none", "last_interaction_scene": 2},

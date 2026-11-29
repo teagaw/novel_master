@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 import studio
+import core
 import import_pipeline
 import web_ui
 
@@ -69,8 +70,8 @@ def _make_novel(tmp_path):
 
 
 def _pin(monkeypatch, tmp_path):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
-    monkeypatch.setattr(studio, "CONFIG", {
+    monkeypatch.setattr(core, "BASE", tmp_path)
+    monkeypatch.setattr(core, "CONFIG", {
         "showrunner_model": "test-showrunner",
         "auditor_model": "test-auditor",
         "max_tokens_showrunner": 200,

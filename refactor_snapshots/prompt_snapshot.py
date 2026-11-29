@@ -43,8 +43,9 @@ def digest(messages):
 
 
 def build(tmp):
+    import core
     import studio
-    studio.BASE = tmp
+    core.BASE = tmp
     genres = json.loads(REAL_GENRES.read_text(encoding="utf-8"))
     genre = sorted(genres)[0]
     ctx = {

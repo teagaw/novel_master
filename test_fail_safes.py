@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import studio
+import core
 
 
 def test_log_failure_emits_context_and_error(capsys):
@@ -16,7 +17,7 @@ def test_log_failure_emits_context_and_error(capsys):
 
 
 def test_genre_style_rules_degrades_on_bad_json(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "genres.json").write_text("{not json", encoding="utf-8")
     assert studio.genre_style_rules("Fantasy") == ""
     assert "genre_style_rules" in capsys.readouterr().out

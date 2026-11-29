@@ -2,6 +2,7 @@
 import json
 import re
 import studio
+import core
 
 
 def split_into_scenes(text: str, target_words: int = 700) -> list:
@@ -80,10 +81,10 @@ def analyze_novel(text: str) -> dict:
     error = ""
     for _attempt in range(2):
         try:
-            raw = studio.llm_call(studio.CONFIG["auditor_model"], msgs,
-                                  studio.CONFIG.get("max_tokens_analysis", 4000), 0.2, json_mode=True)
+            raw = studio.llm_call(core.CONFIG["auditor_model"], msgs,
+                                  core.CONFIG.get("max_tokens_analysis", 4000), 0.2, json_mode=True)
             parsed = studio.parse_json_robust(raw)
-            if isinstance(parsed, dict) and not parsed.get("error") and (parsed.get("dimensions") or any(k in parsed for k in studio.DIMENSION_KEYS)):
+            if isinstance(parsed, dict) and not parsed.get("error") and (parsed.get("dimensions") or any(k in parsed for k in core.DIMENSION_KEYS)):
                 data = parsed
                 break
             if isinstance(parsed, dict) and not parsed.get("error") and not data:
@@ -127,7 +128,7 @@ def improve_scene(n: int, options: list, direction: str = "", level: str = "deve
     genre = studio.project_genre()
     subgenre = studio.project_subgenre()
 
-    instructions = [studio.IMPROVE_OPTIONS.get(o, o) for o in options if o in studio.IMPROVE_OPTIONS]
+    instructions = [core.IMPROVE_OPTIONS.get(o, o) for o in options if o in core.IMPROVE_OPTIONS]
     if direction:
         instructions.append(direction)
     level_focus = {
@@ -147,15 +148,15 @@ def improve_scene(n: int, options: list, direction: str = "", level: str = "deve
     history = studio.retrieve_relevant_scenes(improve_dir, chars, 3)
     msgs = studio.showrunner_prompt(lore, chars, state, history, improve_dir, "", studio.recent_feedback(3),
                                      npc_registry, plot_threads, timeline, language, genre, subgenre)
-    raw = studio.llm_call(studio.CONFIG["showrunner_model"], msgs, studio.CONFIG["max_tokens_showrunner"], studio.CONFIG["temperature"])
+    raw = studio.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
     improved, choices = studio.split_scene_and_choices(raw)
     if not improved:
         return {"ok": False, "error": "The model returned reasoning instead of prose. Try again."}
 
     audit = None
     try:
-        a_raw = studio.llm_call(studio.CONFIG["auditor_model"], studio.auditor_prompt(improved, chars, language),
-                                 studio.CONFIG["max_tokens_auditor"], 0.2, json_mode=True)
+        a_raw = studio.llm_call(core.CONFIG["auditor_model"], studio.auditor_prompt(improved, chars, language),
+                                 core.CONFIG["max_tokens_auditor"], 0.2, json_mode=True)
         audit = studio.parse_json_robust(a_raw)
     except Exception as exc:
         studio.log_failure("improve_scene auditor", exc)

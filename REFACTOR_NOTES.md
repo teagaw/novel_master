@@ -194,6 +194,18 @@ Expected versus found: expected = pure extraction into `core`, `llm`, and the de
 
 Decision (2026-11-30): design first and approve before code. `EXTENSIBILITY_DESIGN.md` written. No runtime code and no plan amendment applied. Phase 6 (extension points) starts only after Phase 4 is green and the design is approved.
 
+## Phase 2.1 — extract `core.py`
+
+Created: `core.py` (210 lines, 18 names, explicit `__all__`); `refactor_snapshots/extract_core.py`, `rewrite_studio_core.py`, `rewrite_readers_core.py`, `break_the_mock.py`, `gates_phase2.py`. Modified: `studio.py`, `import_pipeline.py`, `web_ui.py`, `backfill_events.py`, seven `test_*.py`, `refactor_snapshots/prompt_snapshot.py`, `REFACTOR_MAP.md` (break-the-mock exemptions), this notes file. No config, data, or dependency file changed.
+
+- 18 core names moved verbatim: `BASE`, `CONFIG`, `EVENT_LOG_LOCK`, `DIMENSION_KEYS`, `IMPROVE_OPTIONS` plus 13 unguarded helpers. `studio.py` imports `core`, re-exports only the 13 unguarded names, and declares `__all__` = the 82-name 1.7 surface. 26 guarded reads qualified to `core.<name>`; zero bare guarded loads remain.
+- Rules A/B applied in this commit: all 44 `BASE` patches and 1 `CONFIG` patch now target `core`; `import_pipeline.py` uses `core.CONFIG` / `core.DIMENSION_KEYS` / `core.IMPROVE_OPTIONS`; `web_ui.py` uses `core.CONFIG`; `prompt_snapshot.py` pins `core.BASE`. `llm_call` stays on `studio` until 2.2.
+- `backfill_events.py` local `BASE` renamed to `SCRIPT_DIR` (one line) to clear gate 13b's ownership check; no behavior change.
+- Gates: 1 = 74 passed, 1 deselected; 2 = baseline hashes unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Gate 18 is inactive from Phase 2 and was not used. Gate 4 imports: `core`, `studio`, `web_ui`, `import_pipeline`, `backfill_events` all exit 0.
+- Gate 6 (`git diff -M --stat`): 333 insertions / 237 deletions across 14 paths, including three pre-existing frozen `projects/` files. The code-scope additions are the mandated 82-line `__all__` plus 13 grouped re-exports; excluding those, net additions are a handful of import/qualifier lines, well under the 15% threshold.
+- Gate 7 break-the-mock: `core.BASE = None` → 43 failed, 31 passed; five BASE-patched tests pass because they only call pure `voice_check`/`npc_check`/`knowledge_check` and never read BASE. They are named exemptions in `REFACTOR_MAP.md` §1.8 with the invalid value used. `core.CONFIG = {}` → 5 failed, no exemptions.
+- Extra checks: `core.BASE` resolves to `C:\Users\QQQ\Desktop\JUST MONEY\products\novel_master`, the same absolute path as the old `studio.BASE`. `EVENT_LOG_LOCK` has exactly one definition (`core.py:94`). `studio.BASE_URL = https://openrouter.ai/api/v1`, `studio.API_KEY` set, `api_keys()` returns 1 key — these values were not moved in 2.1 and are unchanged (they move in 2.2).
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).

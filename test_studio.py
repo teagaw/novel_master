@@ -8,6 +8,7 @@ import pytest
 BASE = Path(__file__).parent
 sys.path.insert(0, str(BASE))
 import studio
+import core
 
 
 # ---------- split_scene_and_choices ----------
@@ -129,7 +130,7 @@ def test_generate_one_stream():
 
 def test_detect_edit_clean(tmp_path, monkeypatch):
     """A scene whose hash matches meta is not dirty."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "scene_01.md").write_text("hello", encoding="utf-8")
     import hashlib
@@ -141,7 +142,7 @@ def test_detect_edit_clean(tmp_path, monkeypatch):
 
 def test_detect_edit_dirty(tmp_path, monkeypatch):
     """A scene whose content changed is flagged dirty."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "scene_01.md").write_text("changed", encoding="utf-8")
     (tmp_path / "scenes" / "scene_01_meta.json").write_text(
@@ -152,14 +153,14 @@ def test_detect_edit_dirty(tmp_path, monkeypatch):
 
 
 def test_detect_edit_missing_meta(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "scene_01.md").write_text("x", encoding="utf-8")
     assert studio.detect_edit(1) is False
 
 
 def test_scan_for_edits(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "scene_01.md").write_text("a", encoding="utf-8")
     (tmp_path / "scenes" / "scene_01_meta.json").write_text(
@@ -175,7 +176,7 @@ def test_scan_for_edits(tmp_path, monkeypatch):
 # ---------- Phase 1: rebuild_state_from_events ----------
 
 def test_rebuild_respects_retcon(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path).mkdir(exist_ok=True)
     chars = [{"id": "c1", "name": "A"}]
     (tmp_path / "characters.json").write_text(json.dumps(chars), encoding="utf-8")
@@ -195,7 +196,7 @@ def test_rebuild_respects_retcon(tmp_path, monkeypatch):
 
 
 def test_rebuild_applies_non_nullified(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path).mkdir(exist_ok=True)
     chars = [{"id": "c1", "name": "A"}]
     (tmp_path / "characters.json").write_text(json.dumps(chars), encoding="utf-8")
@@ -212,7 +213,7 @@ def test_rebuild_applies_non_nullified(tmp_path, monkeypatch):
 # ---------- Phase 1: flag_downstream ----------
 
 def test_flag_downstream_filters_by_scene(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "scene_01.md").write_text("the key appears here", encoding="utf-8")
     (tmp_path / "scenes" / "scene_02.md").write_text("nothing", encoding="utf-8")
@@ -226,7 +227,7 @@ def test_flag_downstream_filters_by_scene(tmp_path, monkeypatch):
 # ---------- Phase 1: apply_proposals validation ----------
 
 def test_apply_proposals_skips_invalid_ids(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "events").mkdir()
     # empty log -> no valid ids
     (tmp_path / "events" / "event_log.jsonl").write_text("", encoding="utf-8")
@@ -236,7 +237,7 @@ def test_apply_proposals_skips_invalid_ids(tmp_path, monkeypatch):
 
 
 def test_apply_proposals_appends_retcon(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "events").mkdir()
     (tmp_path / "events" / "event_log.jsonl").write_text(
         json.dumps({"event_id": 5, "scene": 1, "type": "action", "summary": "x"}) + "\n",
@@ -253,7 +254,7 @@ def test_apply_proposals_appends_retcon(tmp_path, monkeypatch):
 # ---------- Phase 1: reconcile_scene ----------
 
 def test_reconcile_scene_no_snapshot(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "scene_01.md").write_text("edited", encoding="utf-8")
     (tmp_path / "scenes" / "scene_01_meta.json").write_text(
@@ -263,7 +264,7 @@ def test_reconcile_scene_no_snapshot(tmp_path, monkeypatch):
 
 
 def test_retrieve_relevant_scenes(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "scene_01.md").write_text("Maren found the key in the harbor.", encoding="utf-8")
     (tmp_path / "scenes" / "scene_02.md").write_text("Tovin bought fish at the market.", encoding="utf-8")
@@ -275,7 +276,7 @@ def test_retrieve_relevant_scenes(tmp_path, monkeypatch):
 
 
 def test_find_fact_support(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "events").mkdir()
     (tmp_path / "events" / "event_log.jsonl").write_text(
         json.dumps({"event_id": 8, "scene": 1, "type": "discovery", "summary": "Maren finds the key"}) + "\n" +
@@ -290,7 +291,7 @@ def test_find_fact_support(tmp_path, monkeypatch):
 
 def test_phase2_exit_flow(tmp_path, monkeypatch):
     """Phase 2 exit test: point to supporting records + flag affected scenes on edit."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "events").mkdir()
     (tmp_path / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Maren"}]), encoding="utf-8")
@@ -379,7 +380,7 @@ def test_phase2_exit_flow(tmp_path, monkeypatch):
 
 
 def test_reconcile_scene_no_change(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "scene_01.md").write_text("same", encoding="utf-8")
     (tmp_path / "scenes" / "scene_01_snapshot.md").write_text("same", encoding="utf-8")
@@ -391,7 +392,7 @@ def test_reconcile_scene_no_change(tmp_path, monkeypatch):
 
 
 def test_reconcile_scene_with_mock(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "scene_01.md").write_text("edited text", encoding="utf-8")
     (tmp_path / "scenes" / "scene_01_snapshot.md").write_text("original text", encoding="utf-8")
@@ -424,7 +425,7 @@ def test_reconcile_scene_with_mock(tmp_path, monkeypatch):
 # ---------- Home page: project summaries ----------
 
 def test_project_summaries(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     # 0 projects
     assert studio.project_summaries() == []
 
@@ -469,7 +470,7 @@ def test_project_summaries(tmp_path, monkeypatch):
 
 def test_phase1_exit_flow(tmp_path, monkeypatch):
     """Simulate the Phase 1 exit test: edit scene, detect, reconcile, apply, verify retcon."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "events").mkdir()
     (tmp_path / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Maren"}]), encoding="utf-8")
@@ -543,7 +544,7 @@ def test_phase1_exit_flow(tmp_path, monkeypatch):
 # ---------- Home page: extended create_project ----------
 
 def test_create_project_with_premise(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "projects").mkdir()
     ok = studio.create_project("test_novel", "en", "Fantasy", "Grimdark",
                                premise="A dark fantasy about revenge",
@@ -569,7 +570,7 @@ def test_create_project_with_premise(tmp_path, monkeypatch):
     assert cfg["premise"] == "A dark fantasy about revenge"
 
 def test_create_project_char_ids(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "projects").mkdir()
     ok = studio.create_project("t", "en", "", "", characters=[
         {"name": "A"}, {"name": "B"}, {"name": "C"},
@@ -579,14 +580,14 @@ def test_create_project_char_ids(tmp_path, monkeypatch):
     assert [c["id"] for c in chars] == ["c1", "c2", "c3"]
 
 def test_create_project_duplicate_name_rejected(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "projects").mkdir()
     assert studio.create_project("dup", "en", "", "") is True
     assert studio.create_project("dup", "en", "", "") is False
     assert studio.create_project("x", "en", "", "", characters=[{"name": "A"}, {"name": "A"}]) is False
 
 def test_create_project_missing_fields(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "projects").mkdir()
     ok = studio.create_project("m", "en", "", "", premise=None, characters=None, lore=None)
     assert ok is True
@@ -601,14 +602,14 @@ def test_create_project_missing_fields(tmp_path, monkeypatch):
     assert chars[0]["voice_contract"] == {}
 
 def test_create_project_no_lore_template(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "projects").mkdir()
     studio.create_project("n", "en", "", "", premise="Prem")
     lore = (tmp_path / "projects" / "n" / "world_lore.md").read_text()
     assert "Prem" in lore
 
 def test_create_project_empty_characters_writes_empty(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "projects").mkdir()
     studio.create_project("e", "en", "", "", characters=[])
     assert json.loads((tmp_path / "projects" / "e" / "characters.json").read_text()) == []

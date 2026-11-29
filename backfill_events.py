@@ -9,8 +9,8 @@ import json
 import sys
 from pathlib import Path
 
-BASE = Path(__file__).parent
-sys.path.insert(0, str(BASE))
+SCRIPT_DIR = Path(__file__).parent
+sys.path.insert(0, str(SCRIPT_DIR))
 import studio
 
 LOG = studio.kb_path("events") / "event_log.jsonl"

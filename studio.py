@@ -23,52 +23,37 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 
-BASE = Path(__file__).parent
 
-IMPROVE_OPTIONS = {
-    "add_details": "Add more sensory details, description, and atmosphere. Expand thin passages.",
-    "add_characters": "Introduce or develop minor characters. Add NPC interactions.",
-    "fix_continuity": "Fix any continuity errors, contradictions, or timeline issues.",
-    "expand": "Expand the scene. Add more content, dialogue, and action. Target 800-1000 words.",
-    "rewrite_dialogue": "Rewrite all dialogue to be sharper, more natural, and more distinct per character voice.",
-    "change_tone": "Adjust the tone to be more dramatic and intense.",
-    "tighten_pacing": "Tighten the pacing. Cut filler, make every sentence earn its place. Target 400-600 words.",
-}
+import core
+
+# Unguarded core helpers. Guarded names are read as core.<name>.
+from core import (
+    _active_project_file,
+    _projects_dir,
+    atomic_write,
+    genre_style_rules,
+    kb_path,
+    log_failure,
+    parse_json_robust,
+    project_base,
+    project_config,
+    project_genre,
+    project_language,
+    project_subgenre,
+    sha256_file,
+)
+
+
 
 
 def chat_path(scene: int) -> Path:
     return kb_path("scenes") / f"scene_{scene:02d}_chat.jsonl"
 
 
-def _projects_dir() -> Path:
-    return BASE / "projects"
 
 
-def _active_project_file() -> Path:
-    return BASE / "active_project.txt"
 
 
-def project_base() -> Path:
-    """Return the directory of the currently active novel project."""
-    apf = _active_project_file()
-    pd = _projects_dir()
-    if apf.exists():
-        name = apf.read_text(encoding="utf-8").strip()
-        if name:
-            p = pd / name
-            if p.exists():
-                return p
-    # backward compat: if no projects dir, use BASE (single-novel mode)
-    if not pd.exists():
-        return BASE
-    default = pd / "default"
-    if default.exists():
-        return default
-    # fall back to first project
-    projects = sorted(p for p in pd.iterdir() if p.is_dir())
-    if projects:
-        return projects[0]
-    return BASE
 
 
 def list_projects() -> list[str]:
@@ -154,45 +139,14 @@ def project_summaries() -> list[dict]:
     return out
 
 
-def project_config() -> dict:
-    path = project_base() / "project_config.json"
-    if not path.exists():
-        return {}
-    try:
-        cfg = json.loads(path.read_text(encoding="utf-8"))
-        return cfg if isinstance(cfg, dict) else {}
-    except (json.JSONDecodeError, OSError):
-        return {}
 
 
-def project_language() -> str:
-    return project_config().get("language", "en")
 
 
-def project_genre() -> str:
-    return project_config().get("genre", "")
 
 
-def project_subgenre() -> str:
-    return project_config().get("subgenre", "")
 
 
-def genre_style_rules(genre: str, subgenre: str = "") -> str:
-    genres_path = BASE / "genres.json"
-    if not genres_path.exists():
-        return ""
-    try:
-        genres = json.loads(genres_path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError) as exc:
-        log_failure("genre_style_rules reading genres.json", exc)
-        return ""
-    g = genres.get(genre)
-    if not g:
-        return ""
-    rules = g.get("style_rules", "")
-    if subgenre:
-        rules = rules + " (Subgenre: " + subgenre + ")"
-    return rules
 
 
 def active_project_name() -> str:
@@ -339,19 +293,15 @@ def delete_project(name: str) -> bool:
 
 
 
-load_dotenv(BASE / ".env")
-load_dotenv(BASE.parent.parent / ".env")  # repo root
+load_dotenv(core.BASE / ".env")
+load_dotenv(core.BASE.parent.parent / ".env")  # repo root
 
 # Concurrency guard for the append-only event log (Phase 1).
-EVENT_LOG_LOCK = threading.Lock()
 
-CONFIG = json.loads((BASE / "config.json").read_text(encoding="utf-8"))
 API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
-BASE_URL = CONFIG["openrouter_base_url"]
+BASE_URL = core.CONFIG["openrouter_base_url"]
 
 
-def log_failure(context: str, error: Exception):
-    print(f"ERROR [{datetime.now(timezone.utc).isoformat()}] {context}: {error}", flush=True)
 
 
 def api_keys() -> list[str]:
@@ -363,32 +313,15 @@ def api_keys() -> list[str]:
     if API_KEY and API_KEY not in keys:
         keys.insert(0, API_KEY)
     # config fallbacks: list of env var names
-    for var in (CONFIG.get("key_fallbacks") or []):
+    for var in (core.CONFIG.get("key_fallbacks") or []):
         v = os.getenv(var, "").strip()
         if v and v not in keys:
             keys.append(v)
     return keys
 
 
-def atomic_write(path: Path, content: str):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(content)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, path)
-    except (OSError, ValueError):
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
-        raise
 
 
-def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def llm_call(model: str, messages: list, max_tokens: int, temperature: float, scene_ref=None,
@@ -448,7 +381,7 @@ def llm_call(model: str, messages: list, max_tokens: int, temperature: float, sc
 
 
 def log_usage(model: str, usage: dict, scene_ref=None):
-    pricing = CONFIG.get("pricing_per_1m_tokens", {}).get(model, {"input": 0.0, "output": 0.0})
+    pricing = core.CONFIG.get("pricing_per_1m_tokens", {}).get(model, {"input": 0.0, "output": 0.0})
     pt = usage.get("prompt_tokens") or 0
     ct = usage.get("completion_tokens") or 0
     cost = (pt * pricing.get("input", 0.0) + ct * pricing.get("output", 0.0)) / 1_000_000
@@ -783,7 +716,7 @@ RECENT TIMELINE (last 5 entries):
 {timeline_block}
 
 RULES:
-- Write {CONFIG.get("scene_word_target", "600-800 words (soft target; dramatic purpose decides)")}.
+- Write {core.CONFIG.get("scene_word_target", "600-800 words (soft target; dramatic purpose decides)")}.
 - Obey world lore and character voices. No purple prose. Short sentences.
 - Characters know ONLY what their knowledge ledger says they know. Do not leak secrets.
 - Violence has consequences. Magic drains stamina.
@@ -834,43 +767,6 @@ def auditor_prompt(scene_text: str, chars: list, language: str = "en") -> list:
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
-def parse_json_robust(text: str) -> dict:
-    text = text.strip()
-    # strip markdown fences
-    text = re.sub(r"^```(?:json)?\s*", "", text)
-    text = re.sub(r"\s*```$", "", text)
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        pass
-    # brace-balancing search for the first valid JSON object containing expected keys
-    best = None
-    best_score = 0
-    for start in (i for i, ch in enumerate(text) if ch == "{"):
-        depth = 0
-        for i in range(start, len(text)):
-            if text[i] == "{":
-                depth += 1
-            elif text[i] == "}":
-                depth -= 1
-                if depth == 0:
-                    candidate = text[start:i + 1]
-                    try:
-                        obj = json.loads(candidate)
-                        if isinstance(obj, dict):
-                            # prefer objects with more known keys; schema keys weighted higher
-                            schema_keys = ("proposals", "events", "scene", "error", "overall_rating",
-                                           "dimensions", "improvement_plan", "weaknesses", "strengths")
-                            score = sum(10 for k in schema_keys if k in obj)
-                            score += sum(1 for k in DIMENSION_KEYS if k in obj)
-                            if best is None or score > best_score:
-                                best = obj
-                                best_score = score
-                    except json.JSONDecodeError:
-                        pass
-    if best is not None:
-        return best
-    raise json.JSONDecodeError("No valid JSON object found", text, 0)
 
 
 def split_scene_and_choices(raw: str):
@@ -977,7 +873,7 @@ def apply_state_updates(state: dict, updates: dict):
 
 
 def next_event_id() -> int:
-    with EVENT_LOG_LOCK:
+    with core.EVENT_LOG_LOCK:
         ids = []
         p = kb_path("events") / "event_log.jsonl"
         if p.exists():
@@ -994,7 +890,7 @@ def next_event_id() -> int:
 
 def append_event(record: dict):
     """Append one record to event_log.jsonl under lock with fsync."""
-    with EVENT_LOG_LOCK:
+    with core.EVENT_LOG_LOCK:
         p = kb_path("events") / "event_log.jsonl"
         p.parent.mkdir(parents=True, exist_ok=True)
         line = json.dumps(record) + "\n"
@@ -1053,7 +949,7 @@ def main():
     print("=" * 60)
     print("NOVEL STUDIO - Phase 0 (terminal)")
     print("=" * 60)
-    print(f"Model: {CONFIG['showrunner_model']}")
+    print(f"Model: {core.CONFIG['showrunner_model']}")
     print(f"API key: {'set' if API_KEY else 'MISSING - set OPENROUTER_API_KEY'}")
     print()
 
@@ -1085,7 +981,7 @@ def main():
                                  npc_registry, plot_threads, timeline, language, genre, subgenre)
         print("Calling Showrunner...")
         try:
-            raw = llm_call(CONFIG["showrunner_model"], msgs, CONFIG["max_tokens_showrunner"], CONFIG["temperature"], scene_ref=n)
+            raw = llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"], scene_ref=n)
         except Exception as e:  # broad: provider/parse failure -> log and skip scene
             print(f"ERROR: {e}")
             continue
@@ -1099,7 +995,7 @@ def main():
         print("\nRunning State Auditor...")
         audit = None
         try:
-            a_raw = llm_call(CONFIG["auditor_model"], auditor_prompt(scene, chars, language), CONFIG["max_tokens_auditor"], 0.2, scene_ref=n, json_mode=True)
+            a_raw = llm_call(core.CONFIG["auditor_model"], auditor_prompt(scene, chars, language), core.CONFIG["max_tokens_auditor"], 0.2, scene_ref=n, json_mode=True)
             audit = parse_json_robust(a_raw)
         except Exception as e:  # broad: auditor/parse failure -> skip state update
             print(f"Auditor failed: {e}. State not updated this scene.")
@@ -1323,8 +1219,8 @@ def reconcile_scene(n: int) -> dict | None:
     if not events:
         events = meta.get("events", []) or []
     try:
-        raw = llm_call(CONFIG["auditor_model"], reconciler_prompt(original, edited, chars, events),
-                       CONFIG["max_tokens_auditor"], 0.2, json_mode=True)
+        raw = llm_call(core.CONFIG["auditor_model"], reconciler_prompt(original, edited, chars, events),
+                       core.CONFIG["max_tokens_auditor"], 0.2, json_mode=True)
         data = parse_json_robust(raw)
     except Exception as e:  # broad: reconciler/auditor failure -> report, don't crash
         return {"error": str(e)}
@@ -1920,15 +1816,13 @@ def _is_analysis_placeholder(value) -> bool:
             or (text.startswith("<") and text.endswith(">")))
 
 
-DIMENSION_KEYS = {"prose_quality", "dialogue", "pacing", "character_voice",
-                  "continuity", "immersion", "motivation", "power_balance"}
 
 
 def normalize_analysis(data: dict, metrics: dict) -> dict:
     dims = data.get("dimensions") if isinstance(data.get("dimensions"), dict) else {}
     # Handle models that emit dimensions as flat top-level keys
     if not dims:
-        flat = {k: data[k] for k in DIMENSION_KEYS if k in data}
+        flat = {k: data[k] for k in core.DIMENSION_KEYS if k in data}
         if flat:
             dims = flat
             data["dimensions"] = dims
@@ -1996,9 +1890,9 @@ def analyze_scene(n: int, level: str = "developmental") -> dict | None:
     error = ""
     for _attempt in range(2):
         try:
-            raw = llm_call(CONFIG["auditor_model"], msgs, CONFIG.get("max_tokens_analysis", 4000), 0.2, json_mode=True)
+            raw = llm_call(core.CONFIG["auditor_model"], msgs, core.CONFIG.get("max_tokens_analysis", 4000), 0.2, json_mode=True)
             parsed = parse_json_robust(raw)
-            if isinstance(parsed, dict) and not parsed.get("error") and (parsed.get("dimensions") or any(k in parsed for k in DIMENSION_KEYS)):
+            if isinstance(parsed, dict) and not parsed.get("error") and (parsed.get("dimensions") or any(k in parsed for k in core.DIMENSION_KEYS)):
                 data = parsed
                 break
             if isinstance(parsed, dict) and not parsed.get("error") and not data:
@@ -2127,34 +2021,6 @@ def delete_skill(filename: str) -> bool:
     return False
 
 # kb_path function
-def kb_path(key: str) -> "Path":
-    base = project_base()
-    kb = base / "kb"
-    mapping = {
-        "lore": ("world/lore.md", "world_lore.md"),
-        "characters": ("characters/profiles.json", "characters.json"),
-        "state": ("characters/state.json", "character_state.json"),
-        "npc_registry": ("characters/npc_registry.json", "npc_registry.json"),
-        "plot_threads": ("world/plot_threads.json", "plot_threads.json"),
-        "timeline": ("timeline/chronology.json", "timeline.json"),
-        "skills": ("styles", "skills"),
-        "events": ("events", "events"),
-        "scenes": ("scenes", "scenes"),
-        "usage_log": ("usage_log.jsonl", "usage_log.jsonl"),
-        "character_knowledge": ("characters/knowledge.json", "character_knowledge.json"),
-        "last_choice": (".last_choice.txt", ".last_choice.txt"),
-        "hints": ("hints.json", "hints.json"),
-    }
-    if key in mapping:
-        new_rel, old_rel = mapping[key]
-        new_p = kb / new_rel
-        old_p = base / old_rel
-        if new_p.exists():
-            return new_p
-        if old_p.exists():
-            return old_p
-        return new_p
-    return base / key
 
 
 def delete_scene(n: int) -> bool:
@@ -2204,14 +2070,14 @@ def add_scene(text: str, improve: bool = False, options: list = None, direction:
         language = project_language()
         genre = project_genre()
         subgenre = project_subgenre()
-        instructions = [IMPROVE_OPTIONS.get(o, o) for o in options if o in IMPROVE_OPTIONS]
+        instructions = [core.IMPROVE_OPTIONS.get(o, o) for o in options if o in core.IMPROVE_OPTIONS]
         if direction:
             instructions.append(direction)
         improve_dir = "Improve this scene. " + " ".join(instructions) if instructions else "Improve this scene's prose quality."
         history = retrieve_relevant_scenes(improve_dir, chars, 3)
         msgs = showrunner_prompt(lore, chars, state, history, improve_dir, "", recent_feedback(3),
                                  npc_registry, plot_threads, timeline, language, genre, subgenre)
-        raw = llm_call(CONFIG["showrunner_model"], msgs, CONFIG["max_tokens_showrunner"], CONFIG["temperature"])
+        raw = llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
         text, choices = split_scene_and_choices(raw)
     else:
         choices = []
@@ -2248,7 +2114,7 @@ def load_chat(scene: int) -> list:
 def append_chat(scene: int, messages: list):
     p = chat_path(scene)
     p.parent.mkdir(parents=True, exist_ok=True)
-    with EVENT_LOG_LOCK:
+    with core.EVENT_LOG_LOCK:
         with p.open("a", encoding="utf-8") as f:
             for m in messages:
                 f.write(json.dumps(m, ensure_ascii=False) + "\n")
@@ -2453,3 +2319,89 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         print("\nInterrupted. State saved up to last accepted scene.")
         sys.exit(0)
+
+
+__all__ = [
+    "active_project_name",
+    "add_scene",
+    "aggregated_feedback_constraints",
+    "analysis_prompt",
+    "analyze_scene",
+    "append_chat",
+    "append_event",
+    "apply_audit_extras",
+    "apply_proposals",
+    "apply_reconciliation",
+    "apply_state_updates",
+    "atomic_write",
+    "auditor_prompt",
+    "chat_context",
+    "chat_path",
+    "chat_prompt",
+    "clear_chat",
+    "create_branch",
+    "create_chapter",
+    "create_part",
+    "create_project",
+    "create_style_from_samples",
+    "current_branch",
+    "delete_chapter",
+    "delete_hint",
+    "delete_part",
+    "delete_project",
+    "delete_scene",
+    "delete_skill",
+    "detect_edit",
+    "deterministic_analysis_metrics",
+    "deterministic_scene_checks",
+    "find_fact_support",
+    "flag_downstream",
+    "generate_chapter_summary",
+    "genre_style_rules",
+    "get_structure",
+    "git_commit_scene",
+    "hint_audit",
+    "kb_path",
+    "knowledge_check",
+    "list_branches",
+    "list_hints",
+    "list_skills",
+    "load_analysis",
+    "load_chat",
+    "load_state",
+    "log_failure",
+    "main",
+    "next_event_id",
+    "next_scene_number",
+    "normalize_analysis",
+    "npc_check",
+    "parse_json_robust",
+    "project_base",
+    "project_genre",
+    "project_language",
+    "project_subgenre",
+    "project_summaries",
+    "rebuild_state_from_events",
+    "recent_feedback",
+    "reconcile_scene",
+    "reconciler_prompt",
+    "rename_chapter",
+    "rename_part",
+    "resolve_hint",
+    "retrieve_relevant_scenes",
+    "save_analysis_plan",
+    "save_feedback",
+    "save_hint",
+    "save_skill",
+    "save_snapshot",
+    "scan_for_edits",
+    "set_active_chapter",
+    "sha256_file",
+    "showrunner_prompt",
+    "skills_prompt_block",
+    "split_chat_reply",
+    "split_scene_and_choices",
+    "switch_branch",
+    "switch_project",
+    "voice_check",
+]

@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import studio
+import core
 
 
 def test_chat_path_resolves_to_scene_file():
@@ -14,13 +15,13 @@ def test_chat_path_resolves_to_scene_file():
 
 
 def test_load_chat_empty_when_missing(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     assert studio.load_chat(1) == []
 
 
 def test_append_and_load_chat_round_trip(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     msgs = [{"ts": "2026-01-01T00:00:00Z", "role": "user", "content": "hello", "analysis_run": 1, "actions": []}]
     studio.append_chat(1, msgs)
@@ -30,7 +31,7 @@ def test_append_and_load_chat_round_trip(tmp_path, monkeypatch):
 
 
 def test_clear_chat_removes_file_scene_2(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     studio.append_chat(2, [{"role": "user", "content": "x", "actions": []}])
     assert studio.clear_chat(2) is True
@@ -89,7 +90,7 @@ def test_split_chat_reply_validates_action_schema():
 
 
 def test_chat_context_assembles_expected_keys(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "characters.json").write_text("[]", encoding="utf-8")
     (tmp_path / "world_lore.md").write_text("lore text", encoding="utf-8")
@@ -102,7 +103,7 @@ def test_chat_context_assembles_expected_keys(tmp_path, monkeypatch):
 
 
 def test_chat_context_truncates_scene_text(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     long_text = "a " * 3000
     (tmp_path / "scenes" / "scene_01.md").write_text(long_text, encoding="utf-8")
@@ -111,7 +112,7 @@ def test_chat_context_truncates_scene_text(tmp_path, monkeypatch):
 
 
 def test_chat_context_includes_analysis_when_cached(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "scene_01.md").write_text("hello", encoding="utf-8")
     meta = {"analysis": {"overall_rating": 7, "dimensions": {"prose_quality": 8}, "improvement_plan": "fix it", "scene_hash": "abc"}, "chat_run_counter": 2}
@@ -124,7 +125,7 @@ def test_chat_context_includes_analysis_when_cached(tmp_path, monkeypatch):
 
 
 def test_chat_context_excludes_analysis_when_toggled_off(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "scene_01.md").write_text("hello", encoding="utf-8")
     meta = {"analysis": {"overall_rating": 7, "improvement_plan": "fix it"}, "chat_run_counter": 1}
@@ -134,7 +135,7 @@ def test_chat_context_excludes_analysis_when_toggled_off(tmp_path, monkeypatch):
 
 
 def test_clear_chat_removes_file_scene_3(tmp_path, monkeypatch):
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     studio.append_chat(3, [{"role": "user", "content": "x", "actions": []}])
     assert studio.clear_chat(3) is True

@@ -17,6 +17,7 @@ from pathlib import Path
 BASE = Path(__file__).parent
 sys.path.insert(0, str(BASE))
 import studio
+import core
 
 
 # ---------- Adversarial Novel 1: Knowledge isolation ----------
@@ -27,7 +28,7 @@ def test_knowledge_isolation_secret_leak(tmp_path, monkeypatch):
     Setup: Maren (protagonist) has a secret (marked caster). Tovin does NOT know.
     The Showrunner prompt must NOT include Maren's secret in Tovin's context.
     """
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "events").mkdir()
     chars = [
@@ -59,7 +60,7 @@ def test_knowledge_isolation_secret_leak(tmp_path, monkeypatch):
 
 def test_knowledge_check_catches_leak(tmp_path, monkeypatch):
     """Knowledge check flags when a character references another's secret."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "characters.json").write_text(json.dumps([
         {"id": "c1", "name": "Maren", "role": "protagonist", "voice": "terse",
          "secrets": ["is secretly marked"], "voice_contract": {}},
@@ -83,7 +84,7 @@ def test_knowledge_check_catches_leak(tmp_path, monkeypatch):
 
 def test_timeline_character_presence(tmp_path, monkeypatch):
     """Timeline entry tracks which characters are present in each scene."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "events").mkdir()
     (tmp_path / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Maren"}]), encoding="utf-8")
@@ -113,7 +114,7 @@ def test_timeline_character_presence(tmp_path, monkeypatch):
 
 def test_deleted_event_retcon(tmp_path, monkeypatch):
     """Editing a scene to remove a fact produces a retcon, not a deletion."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     (tmp_path / "events").mkdir()
     (tmp_path / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Maren"}]), encoding="utf-8")
@@ -187,7 +188,7 @@ def test_deleted_event_retcon(tmp_path, monkeypatch):
 
 def test_voice_differentiation(tmp_path, monkeypatch):
     """Characters with different voice contracts should produce different issues."""
-    monkeypatch.setattr(studio, "BASE", tmp_path)
+    monkeypatch.setattr(core, "BASE", tmp_path)
     (tmp_path / "scenes").mkdir()
     chars = [
         {"id": "c1", "name": "Maren", "role": "protagonist", "voice": "terse",
