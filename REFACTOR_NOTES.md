@@ -290,6 +290,13 @@ Created: `generation.py` (7 names, explicit `__all__`). Modified: `studio.py`, `
 - Gate 1 caught two header mistakes: `split_scene_and_choices` belongs to generation (not scenes), and `showrunner_prompt` needs `genre_style_rules` from core. Both were corrected in the header; moved bodies remained byte-identical (7/7), no behavior change.
 - Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass.
 
+## Phase 4.3 — extract `hints.py`
+
+Created: `hints.py` (6 names, explicit `__all__`). Modified: `studio.py`, this notes file. No config, data, or dependency file changed.
+
+- 6 hint names moved verbatim; imports core and scenes (`next_scene_number`) — downward only. Re-exported unguarded; `__all__` stays the 82-name surface.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Move purity: 6/6 byte-identical.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
