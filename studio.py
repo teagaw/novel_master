@@ -25,6 +25,7 @@ from dotenv import load_dotenv
 
 
 import core
+import llm
 
 # Unguarded core helpers. Guarded names are read as core.<name>.
 from core import (
@@ -293,109 +294,21 @@ def delete_project(name: str) -> bool:
 
 
 
-load_dotenv(core.BASE / ".env")
-load_dotenv(core.BASE.parent.parent / ".env")  # repo root
 
 # Concurrency guard for the append-only event log (Phase 1).
 
-API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
-BASE_URL = core.CONFIG["openrouter_base_url"]
-
-
-
-
-def api_keys() -> list[str]:
-    # Return the list of API keys to try, in order (rotation).
-    keys = []
-    multi = os.getenv("OPENROUTER_API_KEYS", "").strip()
-    if multi:
-        keys.extend(k.strip() for k in multi.split(",") if k.strip())
-    if API_KEY and API_KEY not in keys:
-        keys.insert(0, API_KEY)
-    # config fallbacks: list of env var names
-    for var in (core.CONFIG.get("key_fallbacks") or []):
-        v = os.getenv(var, "").strip()
-        if v and v not in keys:
-            keys.append(v)
-    return keys
 
 
 
 
 
 
-def llm_call(model: str, messages: list, max_tokens: int, temperature: float, scene_ref=None,
-             json_mode: bool = False) -> str:
-    keys = api_keys()
-    if not keys:
-        raise RuntimeError("No API keys found. Set OPENROUTER_API_KEY or OPENROUTER_API_KEYS in .env.")
-    last_err = None
-    attempt = 0
-    for key in keys:
-        for _ in range(2):
-            if attempt >= 3:
-                break
-            attempt += 1
-            headers = {
-                "Authorization": f"Bearer {key}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://local.novel-studio",
-                "X-Title": "Novel Studio Phase0",
-            }
-            payload = {
-                "model": model,
-                "messages": messages,
-                "max_tokens": max_tokens,
-                "temperature": temperature,
-            }
-            if json_mode:
-                payload["response_format"] = {"type": "json_object"}
-            try:
-                timeout = httpx.Timeout(120.0, connect=15.0, read=60.0, write=15.0)
-                with httpx.Client(timeout=timeout) as c:
-                    r = c.post(f"{BASE_URL}/chat/completions", headers=headers, json=payload)
-                    r.raise_for_status()
-                    data = r.json()
-                if not data.get("choices"):
-                    last_err = RuntimeError(data.get("error", {}).get("message", "no choices"))
-                    log_failure("llm_call response with " + model, last_err)
-                else:
-                    usage = data.get("usage", {})
-                    log_usage(model, usage, scene_ref=scene_ref)
-                    msg = data["choices"][0]["message"]
-                    content = msg.get("content") or msg.get("reasoning") or ""
-                    if content.strip():
-                        return content
-                    last_err = RuntimeError("empty content")
-                    log_failure("llm_call content with " + model, last_err)
-            except Exception as e:  # broad: retry on any provider/parse failure
-                last_err = e
-                log_failure("llm_call attempt with " + model, e)
-                # retryable? rotate key on 429/402/timeout
-                status = getattr(getattr(e, "response", None), "status_code", None)
-                if status in (429, 402, 408, 500, 502, 503):
-                    break  # try next key
-            if attempt < 3:
-                time.sleep(2 ** (attempt - 1))
-    raise last_err if last_err else RuntimeError("llm_call failed")
 
 
-def log_usage(model: str, usage: dict, scene_ref=None):
-    pricing = core.CONFIG.get("pricing_per_1m_tokens", {}).get(model, {"input": 0.0, "output": 0.0})
-    pt = usage.get("prompt_tokens") or 0
-    ct = usage.get("completion_tokens") or 0
-    cost = (pt * pricing.get("input", 0.0) + ct * pricing.get("output", 0.0)) / 1_000_000
-    entry = {
-        "ts": datetime.now(timezone.utc).isoformat(),
-        "model": model,
-        "scene_ref": scene_ref,
-        "prompt_tokens": pt,
-        "completion_tokens": ct,
-        "total_tokens": usage.get("total_tokens"),
-        "cost_usd": round(cost, 6),
-    }
-    with (kb_path("usage_log")).open("a", encoding="utf-8") as f:
-        f.write(json.dumps(entry) + "\n")
+
+
+
+
 
 
 def next_scene_number() -> int:
@@ -950,7 +863,7 @@ def main():
     print("NOVEL STUDIO - Phase 0 (terminal)")
     print("=" * 60)
     print(f"Model: {core.CONFIG['showrunner_model']}")
-    print(f"API key: {'set' if API_KEY else 'MISSING - set OPENROUTER_API_KEY'}")
+    print(f"API key: {'set' if llm.API_KEY else 'MISSING - set OPENROUTER_API_KEY'}")
     print()
 
     while True:
@@ -981,7 +894,7 @@ def main():
                                  npc_registry, plot_threads, timeline, language, genre, subgenre)
         print("Calling Showrunner...")
         try:
-            raw = llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"], scene_ref=n)
+            raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"], scene_ref=n)
         except Exception as e:  # broad: provider/parse failure -> log and skip scene
             print(f"ERROR: {e}")
             continue
@@ -995,7 +908,7 @@ def main():
         print("\nRunning State Auditor...")
         audit = None
         try:
-            a_raw = llm_call(core.CONFIG["auditor_model"], auditor_prompt(scene, chars, language), core.CONFIG["max_tokens_auditor"], 0.2, scene_ref=n, json_mode=True)
+            a_raw = llm.llm_call(core.CONFIG["auditor_model"], auditor_prompt(scene, chars, language), core.CONFIG["max_tokens_auditor"], 0.2, scene_ref=n, json_mode=True)
             audit = parse_json_robust(a_raw)
         except Exception as e:  # broad: auditor/parse failure -> skip state update
             print(f"Auditor failed: {e}. State not updated this scene.")
@@ -1219,7 +1132,7 @@ def reconcile_scene(n: int) -> dict | None:
     if not events:
         events = meta.get("events", []) or []
     try:
-        raw = llm_call(core.CONFIG["auditor_model"], reconciler_prompt(original, edited, chars, events),
+        raw = llm.llm_call(core.CONFIG["auditor_model"], reconciler_prompt(original, edited, chars, events),
                        core.CONFIG["max_tokens_auditor"], 0.2, json_mode=True)
         data = parse_json_robust(raw)
     except Exception as e:  # broad: reconciler/auditor failure -> report, don't crash
@@ -1890,7 +1803,7 @@ def analyze_scene(n: int, level: str = "developmental") -> dict | None:
     error = ""
     for _attempt in range(2):
         try:
-            raw = llm_call(core.CONFIG["auditor_model"], msgs, core.CONFIG.get("max_tokens_analysis", 4000), 0.2, json_mode=True)
+            raw = llm.llm_call(core.CONFIG["auditor_model"], msgs, core.CONFIG.get("max_tokens_analysis", 4000), 0.2, json_mode=True)
             parsed = parse_json_robust(raw)
             if isinstance(parsed, dict) and not parsed.get("error") and (parsed.get("dimensions") or any(k in parsed for k in core.DIMENSION_KEYS)):
                 data = parsed
@@ -2077,7 +1990,7 @@ def add_scene(text: str, improve: bool = False, options: list = None, direction:
         history = retrieve_relevant_scenes(improve_dir, chars, 3)
         msgs = showrunner_prompt(lore, chars, state, history, improve_dir, "", recent_feedback(3),
                                  npc_registry, plot_threads, timeline, language, genre, subgenre)
-        raw = llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
+        raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
         text, choices = split_scene_and_choices(raw)
     else:
         choices = []

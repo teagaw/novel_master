@@ -8,6 +8,7 @@ import pytest
 BASE = Path(__file__).parent
 sys.path.insert(0, str(BASE))
 import studio
+import llm
 import core
 
 
@@ -343,7 +344,7 @@ def test_phase2_exit_flow(tmp_path, monkeypatch):
                        "auto_safe": False, "downstream_entities": ["key"]}],
         "downstream_entities": ["key"],
     })
-    monkeypatch.setattr(studio, "llm_call", lambda *a, **k: fake)
+    monkeypatch.setattr(llm, "llm_call", lambda *a, **k: fake)
     r = studio.reconcile_scene(1)
     assert r is not None
     assert len(r["proposals"]) == 1
@@ -413,7 +414,7 @@ def test_reconcile_scene_with_mock(tmp_path, monkeypatch):
                        "description": "nullify event 5", "confidence": 0.9, "auto_safe": False}],
         "downstream_entities": ["key"],
     })
-    monkeypatch.setattr(studio, "llm_call", lambda *a, **k: fake)
+    monkeypatch.setattr(llm, "llm_call", lambda *a, **k: fake)
     res = studio.reconcile_scene(1)
     assert res is not None
     assert res["summary"] == "deleted a fact"
@@ -507,7 +508,7 @@ def test_phase1_exit_flow(tmp_path, monkeypatch):
                        "auto_safe": False, "downstream_entities": ["key"]}],
         "downstream_entities": ["key"],
     })
-    monkeypatch.setattr(studio, "llm_call", lambda *a, **k: fake)
+    monkeypatch.setattr(llm, "llm_call", lambda *a, **k: fake)
 
     # detect
     assert studio.detect_edit(1) is True

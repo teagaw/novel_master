@@ -17,6 +17,7 @@ from pathlib import Path
 BASE = Path(__file__).parent
 sys.path.insert(0, str(BASE))
 import studio
+import llm
 import core
 
 
@@ -154,7 +155,7 @@ def test_deleted_event_retcon(tmp_path, monkeypatch):
                        "auto_safe": False, "downstream_entities": ["key"]}],
         "downstream_entities": ["key"],
     })
-    monkeypatch.setattr(studio, "llm_call", lambda *a, **k: fake)
+    monkeypatch.setattr(llm, "llm_call", lambda *a, **k: fake)
     r = studio.reconcile_scene(1)
     assert r is not None and len(r["proposals"]) == 1
     assert "scene_02.md" in r.get("downstream_scenes", [])

@@ -1420,13 +1420,14 @@ Generated from `patch_inventory.json` and the test AST. Every `monkeypatch.setat
 | Test | Target | Phase | Reason |
 | --- | --- | --- | --- |
 | `test_analysis_context.py:47` | `studio.canon_context` → `canon.canon_context` | Phase 3 | Guard-style: the test asserts `analyze_novel` never calls `canon_context`; break-the-mock is a no-op by design. The patch must point at `canon.canon_context` so it still fires if the guard is ever crossed. |
+| `test_analysis_context.py:48` | `studio.llm_call` → `llm.llm_call` | 2.2 | `analyze_novel` degrades gracefully when the LLM raises; the test only asserts that canon text is absent from captured messages, and a raising fake leaves them empty. Invalid value used: fake raises `RuntimeError("BROKEN MOCK")`. |
 | `test_adversarial.py:190` `test_voice_differentiation` | `studio.BASE` → `core.BASE` | 2.1 | BASE unused: the test calls only the pure `voice_check`; it sets BASE as file setup boilerplate. Invalid value used: `core.BASE = None`. |
 | `test_adversarial.py:62` `test_knowledge_check_catches_leak` | `studio.BASE` → `core.BASE` | 2.1 | BASE unused: the test calls only the pure `knowledge_check`. Invalid value used: `core.BASE = None`. |
 | `test_adversarial_novels.py:201` `test_identical_voices_detection` | `studio.BASE` → `core.BASE` | 2.1 | BASE unused: the test calls only the pure `voice_check`. Invalid value used: `core.BASE = None`. |
 | `test_adversarial_novels.py:225` `test_npc_consistency_check` | `studio.BASE` → `core.BASE` | 2.1 | BASE unused: the test calls only the pure `npc_check`. Invalid value used: `core.BASE = None`. |
 | `test_adversarial_novels.py:64` `test_leaky_secret_knowledge_boundary` | `studio.BASE` → `core.BASE` | 2.1 | BASE unused: the test calls only the pure `knowledge_check`. Invalid value used: `core.BASE = None`. |
 
-Break-the-mock results for 2.1: `core.BASE = None` → 43 failed, 31 passed; the five passing BASE-patched tests are listed above. `core.CONFIG = {}` → 5 failed (all five characterization tests), 0 exemptions. No other exemptions are claimed. Any later test that passes with a broken mock will be added here before that step's commit, with the invalid value used.
+Break-the-mock results for 2.1: `core.BASE = None` → 43 failed, 31 passed; the five passing BASE-patched tests are listed above. `core.CONFIG = {}` → 5 failed (all five characterization tests), 0 exemptions. For 2.2: `llm.llm_call` fake raising `RuntimeError("BROKEN MOCK")` → 10 failed, 1 passing 2.2-patched test, listed above as an exemption. No other exemptions are claimed. Any later test that passes with a broken mock will be added here before that step's commit, with the invalid value used.
 
 ## 1.9 `__all__` by module
 

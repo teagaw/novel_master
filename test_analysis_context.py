@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import studio
+import llm
 import import_pipeline
 
 
@@ -45,6 +46,6 @@ def test_analyze_novel_ignores_active_project_canon(monkeypatch):
                            "strengths": [], "weaknesses": [], "improvement_plan": "x"})
 
     monkeypatch.setattr(studio, "canon_context", fake_canon)
-    monkeypatch.setattr(studio, "llm_call", fake_llm)
+    monkeypatch.setattr(llm, "llm_call", fake_llm)
     import_pipeline.analyze_novel("مصعب استيقظ في الإسكندرية وعمره ستة عشر عاماً.")
     assert "DUSKPORT" not in json.dumps(captured, ensure_ascii=False)

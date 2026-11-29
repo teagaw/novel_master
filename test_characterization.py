@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 import studio
+import llm
 import core
 import import_pipeline
 import web_ui
@@ -102,7 +103,7 @@ def test_generate_one_stream_fast(tmp_path, monkeypatch):
     _make_novel(tmp_path)
     _pin(monkeypatch, tmp_path)
     calls = []
-    monkeypatch.setattr(studio, "llm_call", _fake(calls))
+    monkeypatch.setattr(llm, "llm_call", _fake(calls))
 
     events = list(web_ui.generate_one_stream("Mira enters the market", "keep it tense"))
 
@@ -127,7 +128,7 @@ def test_main_entry_point(tmp_path, monkeypatch):
     _make_novel(tmp_path)
     _pin(monkeypatch, tmp_path)
     calls = []
-    monkeypatch.setattr(studio, "llm_call", _fake(calls))
+    monkeypatch.setattr(llm, "llm_call", _fake(calls))
     answers = iter(["A chase through the glass market.", "", "q"])
     monkeypatch.setattr(builtins, "input", lambda *a, **k: next(answers))
 
@@ -142,7 +143,7 @@ def test_add_scene_entry_point(tmp_path, monkeypatch):
     _make_novel(tmp_path)
     _pin(monkeypatch, tmp_path)
     calls = []
-    monkeypatch.setattr(studio, "llm_call", _fake(calls))
+    monkeypatch.setattr(llm, "llm_call", _fake(calls))
 
     result = studio.add_scene("Draft text.", improve=True)
 
@@ -161,7 +162,7 @@ def test_improve_scene_entry_point(tmp_path, monkeypatch):
     (scenes / "scene_01.md").write_text("Mira waited.", encoding="utf-8")
     (scenes / "scene_01_meta.json").write_text(json.dumps({"scene": 1}), encoding="utf-8")
     calls = []
-    monkeypatch.setattr(studio, "llm_call", _fake(calls))
+    monkeypatch.setattr(llm, "llm_call", _fake(calls))
 
     result = import_pipeline.improve_scene(1, ["expand"], "more tension")
 
@@ -174,7 +175,7 @@ def test_improve_scene_entry_point(tmp_path, monkeypatch):
 def test_analyze_novel_flat_keys(tmp_path, monkeypatch):
     _pin(monkeypatch, tmp_path)
     flat = {"overall_rating": 7, "prose_quality": 8, "improvement_plan": "Fix pacing."}
-    monkeypatch.setattr(studio, "llm_call", lambda *a, **k: json.dumps(flat))
+    monkeypatch.setattr(llm, "llm_call", lambda *a, **k: json.dumps(flat))
 
     result = import_pipeline.analyze_novel("Mira walked into the market and waited.")
 

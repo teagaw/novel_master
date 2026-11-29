@@ -13,6 +13,7 @@ from urllib.parse import unquote
 BASE = Path(__file__).parent
 sys.path.insert(0, str(BASE))
 import studio
+import llm
 import core
 import import_pipeline
 
@@ -53,7 +54,7 @@ def generate_one_stream(direction: str, brief: str = "", feedback: str = ""):
 
     yield ("stage", {"message": "Calling Showrunner (writing the scene)...", "progress": 5})
     _check_timeout()
-    raw = studio.llm_call(core.CONFIG["showrunner_model"], msgs,
+    raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs,
                           core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"], scene_ref=n)
     scene, choices = studio.split_scene_and_choices(raw)
     if not scene:
@@ -64,7 +65,7 @@ def generate_one_stream(direction: str, brief: str = "", feedback: str = ""):
     _check_timeout()
     audit = None
     try:
-        a_raw = studio.llm_call(core.CONFIG["auditor_model"],
+        a_raw = llm.llm_call(core.CONFIG["auditor_model"],
                                 studio.auditor_prompt(scene, chars, language),
                                 core.CONFIG["max_tokens_auditor"], 0.2, scene_ref=n, json_mode=True)
         audit = studio.parse_json_robust(a_raw)
@@ -430,7 +431,7 @@ class Handler(BaseHTTPRequestHandler):
                 ctx = studio.chat_context(scene, include_analysis, plan)
                 history = studio.load_chat(scene)
                 msgs = studio.chat_prompt(ctx, history, message)
-                raw = studio.llm_call(core.CONFIG["auditor_model"], msgs,
+                raw = llm.llm_call(core.CONFIG["auditor_model"], msgs,
                                       core.CONFIG.get("max_tokens_analysis", 1500), 0.7, json_mode=False)
                 reply, actions = studio.split_chat_reply(raw)
                 studio.append_chat(scene, [

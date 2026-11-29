@@ -206,6 +206,21 @@ Created: `core.py` (210 lines, 18 names, explicit `__all__`); `refactor_snapshot
 - Gate 7 break-the-mock: `core.BASE = None` → 43 failed, 31 passed; five BASE-patched tests pass because they only call pure `voice_check`/`npc_check`/`knowledge_check` and never read BASE. They are named exemptions in `REFACTOR_MAP.md` §1.8 with the invalid value used. `core.CONFIG = {}` → 5 failed, no exemptions.
 - Extra checks: `core.BASE` resolves to `C:\Users\QQQ\Desktop\JUST MONEY\products\novel_master`, the same absolute path as the old `studio.BASE`. `EVENT_LOG_LOCK` has exactly one definition (`core.py:94`). `studio.BASE_URL = https://openrouter.ai/api/v1`, `studio.API_KEY` set, `api_keys()` returns 1 key — these values were not moved in 2.1 and are unchanged (they move in 2.2).
 
+## Process decision (2026-11-30)
+
+Phase 6 does not start directly from `EXTENSIBILITY_DESIGN.md`. First finish Phases 2.2, 3, and 4, then stop at the Phase 4 hard decision point and run the review-and-plan loop again for Phase 6, because it is one of the most important parts of the work. The approved design is an input to that new loop, not an approved build spec. No Phase 6 code until that new plan is reviewed and approved.
+
+## Phase 2.2 — extract `llm.py`
+
+Created: `llm.py` (113 lines, 5 names, explicit `__all__`); `refactor_snapshots/extract_llm.py`, `rewrite_studio_llm.py`, `rewrite_readers_llm.py`, `break_the_mock_llm.py`. Modified: `studio.py`, `import_pipeline.py`, `web_ui.py`, seven `test_*.py`, `REFACTOR_MAP.md` (new exemption), this notes file. No config, data, or dependency file changed.
+
+- Five llm names moved verbatim: `API_KEY`, `BASE_URL`, `api_keys`, `llm_call`, `log_usage`. Both `load_dotenv` calls preserved in order at the top of `llm.py`, before `API_KEY`; `BASE_URL` reads `core.CONFIG` through the module. No second `config.json` load.
+- `studio.py` dropped the llm definitions and the two `load_dotenv` calls, added `import llm`, and qualified six remaining reads (`main`'s `API_KEY` plus five `llm_call` calls) to `llm.<name>`. No bare llm guarded load remains. `studio.__all__` stays the 82-name surface; none of the five names are re-exported.
+- Rules A/B applied in this commit: all 11 `llm_call` patches now target `llm.llm_call`; `web_ui.py` and `import_pipeline.py` call `llm.llm_call`.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Gate 4 fresh-interpreter imports: `core`, `llm`, `studio`, `web_ui`, `import_pipeline`, `backfill_events` all exit 0.
+- Gate 7 break-the-mock: `llm.llm_call` fake raising → 10 failed; one passing patched test (`test_analyze_novel_ignores_active_project_canon`) is a named exemption in `REFACTOR_MAP.md` §1.8 because `analyze_novel` degrades on LLM errors and the test only checks canon leakage.
+- Extra checks: `llm.BASE_URL = https://openrouter.ai/api/v1`, `llm.API_KEY` set, `llm.api_keys()` returns 1 key — identical to the pre-extraction recorded values. Import order held: `core` first, then `llm`.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).

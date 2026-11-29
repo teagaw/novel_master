@@ -26,7 +26,7 @@ blocks = re.findall(r"```json\n(.*?)\n```", text, flags=re.S)
 layers = next(json.loads(b) for b in blocks if '"layers"' in b)
 guarded = json.loads((ROOT / "refactor_snapshots" / "guarded_names.json").read_text(encoding="utf-8"))["guarded"]
 owners = {g["name"]: g["owner"] for g in guarded}
-moved = {n for n, owner in owners.items() if owner == "core"}
+moved = {n for n, owner in owners.items() if owner in {"core", "llm"}}
 frozen = {"products/novel_master/projects/default/kb/characters/state.json",
           "products/novel_master/projects/default/scenes/scene_28_meta.json",
           "products/novel_master/projects/default/usage_log.jsonl"}

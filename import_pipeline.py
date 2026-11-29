@@ -2,6 +2,7 @@
 import json
 import re
 import studio
+import llm
 import core
 
 
@@ -81,7 +82,7 @@ def analyze_novel(text: str) -> dict:
     error = ""
     for _attempt in range(2):
         try:
-            raw = studio.llm_call(core.CONFIG["auditor_model"], msgs,
+            raw = llm.llm_call(core.CONFIG["auditor_model"], msgs,
                                   core.CONFIG.get("max_tokens_analysis", 4000), 0.2, json_mode=True)
             parsed = studio.parse_json_robust(raw)
             if isinstance(parsed, dict) and not parsed.get("error") and (parsed.get("dimensions") or any(k in parsed for k in core.DIMENSION_KEYS)):
@@ -148,14 +149,14 @@ def improve_scene(n: int, options: list, direction: str = "", level: str = "deve
     history = studio.retrieve_relevant_scenes(improve_dir, chars, 3)
     msgs = studio.showrunner_prompt(lore, chars, state, history, improve_dir, "", studio.recent_feedback(3),
                                      npc_registry, plot_threads, timeline, language, genre, subgenre)
-    raw = studio.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
+    raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
     improved, choices = studio.split_scene_and_choices(raw)
     if not improved:
         return {"ok": False, "error": "The model returned reasoning instead of prose. Try again."}
 
     audit = None
     try:
-        a_raw = studio.llm_call(core.CONFIG["auditor_model"], studio.auditor_prompt(improved, chars, language),
+        a_raw = llm.llm_call(core.CONFIG["auditor_model"], studio.auditor_prompt(improved, chars, language),
                                  core.CONFIG["max_tokens_auditor"], 0.2, json_mode=True)
         audit = studio.parse_json_robust(a_raw)
     except Exception as exc:
