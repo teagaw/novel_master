@@ -345,6 +345,15 @@ Created: `refactor_snapshots/clean_facade.py`, `refactor_snapshots/check_facade.
 - Gate 15 checks: ≤150 lines (103), no other definitions, `__all__` equals the 82-name surface, no `import *`, no guarded re-export, guard calls `main`, `main` from `cli`, all 82 surface names present on `studio`. All PASS.
 - Gates: 1 = 76 passed, 1 deselected; 20 = entry-point records identical to baseline; 2 = prompt baseline unchanged.
 
+## Phase 4.y — architecture documentation
+
+Created: `ARCHITECTURE.md`; `refactor_snapshots/update_living_docs.py`. Modified: `README.md`, `novel_studio_master_plan.md`, `failsafe_plan.md`, this notes file. No runtime code or data changed.
+
+- `ARCHITECTURE.md` records the layer diagram, the `import module` convention for guarded names, the frozen-at-import behavior of `llm.API_KEY`/`llm.BASE_URL`, where shared state lives, the facade definition, and the two recorded debts.
+- Living docs updated: README points to `ARCHITECTURE.md` and calls `studio.py` a facade; the master plan describes the layered modules and the 76-test baseline; the failsafe plan uses `llm.llm_call` / `generation.auditor_prompt`. Report files, review docs, and earlier plan versions were excluded.
+- Grep check: no old structure descriptions remain in those three living docs.
+- Gates: 1 = 76 passed, 1 deselected; 2 = prompt baseline unchanged.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).

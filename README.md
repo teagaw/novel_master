@@ -18,6 +18,8 @@ Then open http://127.0.0.1:8765 in your browser.
 ```powershell
 cd "C:\Users\QQQ\Desktop\JUST MONEY\products\novel_master"
 python studio.py
+
+The backend is layered; see `ARCHITECTURE.md`. `studio.py` is a compatibility facade, not the implementation.
 ```
 
 ## Loop

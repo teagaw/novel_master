@@ -69,10 +69,10 @@ while the saved scene or state was incorrect.
 direction + brief
   → web_ui.generate_one_stream (GEN_LOCK)
   → studio.showrunner_prompt (lore/chars/state/canon + skills)
-  → studio.llm_call (3 attempts, key rotation, backoff)
+  → llm.llm_call (3 attempts, key rotation, backoff)
   → split_scene_and_choices (reasoning/template guard)
   → atomic_write scene + meta + snapshot
-  → studio.auditor_prompt + llm_call (state events)
+  → generation.auditor_prompt + llm_call (state events)
   → studio.append_event (EVENT_LOG_LOCK, fsync)
   → apply_state_updates → state.json
   → SSE done → analysisHtml / renderScene in index.html
@@ -110,7 +110,7 @@ need redaction if the server were ever exposed beyond localhost.
 
 ## What changed (authoritative delta list)
 
-### `studio.py`
+### `llm.py` and `generation.py`
 - Added `log_failure(context, error)` with UTC timestamp. Silent failures are
   now printed to the server console.
 - Narrowed silent `except Exception` handlers to specific types with logging:
