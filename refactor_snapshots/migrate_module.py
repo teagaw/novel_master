@@ -44,6 +44,7 @@ Extracted verbatim from studio.py. Reads canon/llm/state/core (downward).
 ANALYSIS_PLACEHOLDERS is guarded and is not re-exported by the facade.
 """
 import json
+import os
 import re
 
 import canon
@@ -61,6 +62,7 @@ Extracted verbatim from studio.py. Reads scenes/state/events/llm/core
 """
 import json
 import re
+from pathlib import Path
 
 import core
 import llm
@@ -89,6 +91,7 @@ CHAT_ACTIONS is guarded and is not re-exported by the facade.
 """
 import json
 import re
+from pathlib import Path
 
 import core
 from core import kb_path, project_language, sha256_file

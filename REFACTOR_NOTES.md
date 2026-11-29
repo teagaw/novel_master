@@ -297,6 +297,14 @@ Created: `hints.py` (6 names, explicit `__all__`). Modified: `studio.py`, this n
 - 6 hint names moved verbatim; imports core and scenes (`next_scene_number`) — downward only. Re-exported unguarded; `__all__` stays the 82-name surface.
 - Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Move purity: 6/6 byte-identical.
 
+## Phase 4.4 — extract `chat.py`
+
+Created: `chat.py` (10 names including guarded `CHAT_ACTIONS`, explicit `__all__`). Modified: `studio.py`, `refactor_snapshots/migrate_module.py`, this notes file. No config, data, or dependency file changed.
+
+- 10 chat names moved verbatim; imports core/skills/state (downward). `CHAT_ACTIONS` is guarded and not re-exported; the other 9 names are re-exported. `__all__` stays the 82-name surface.
+- Gate 1 caught missing `Path` and `os` in the generated header; both restored. Moved bodies remained byte-identical (9/9); no behavior change.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
