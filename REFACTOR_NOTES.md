@@ -239,6 +239,15 @@ Created: `skills.py` (85 lines, 6 names, explicit `__all__`); `refactor_snapshot
 - Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Gate 4: eight modules import cleanly in fresh interpreters, including `skills`.
 - Move purity: `check_move.py skills` compared all 6 function bodies against `HEAD` studio.py — 6/6 byte-identical.
 
+## Phase 3.3 — extract `state.py`
+
+Created: `state.py` (82 lines, 3 names, explicit `__all__`); `refactor_snapshots/extract_state.py`. Modified: `studio.py`, this notes file. No config, data, or dependency file changed.
+
+- 3 state names moved verbatim: `load_state`, `apply_state_updates`, `rebuild_state_from_events`. `state.py` imports `json` and `from core import kb_path`; no guarded names owned here.
+- `studio.py` added a grouped unguarded re-export and kept `__all__` = the 82-name surface. No patch target moved; Rules A/B edits and gate 7 break-the-mock were not applicable.
+- Gates: 1 = 74 passed, 1 deselected; 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass. Gate 4: nine modules import cleanly, including `state`.
+- Move purity: `check_move.py state` — 3/3 function bodies byte-identical to `HEAD`.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
