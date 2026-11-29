@@ -182,6 +182,18 @@ Gates: 18 = 115/115 names, 0 missing, 0 duplicates; 1 = 74 passed, 1 deselected;
 
 Phase 1 exit gate: all items pass. Phase 2 starts only on the human's explicit instruction.
 
+## Blocked
+
+Step: Phase 2 onward (new requirement, 2026-11-30).
+
+Request: make it easy to add features without rewriting the whole project.
+
+What goes wrong: plan v5 rule 3 is "move, don't rewrite"; §11 decides frozen prompts and no new abstractions. Extension points (registries for analysis dimensions, LLM providers, chat actions, improve options, and web routes) are new code and a behavior change. Executing Phase 2 as written cannot deliver that request, and adding them inside a move commit would break gate 6 (move purity) and the prompt baseline in gate 2.
+
+Expected versus found: expected = pure extraction into `core`, `llm`, and the derived modules behind a facade; found = a requirement for a pluggable feature surface. No runtime code changed for this request; no plan amendment applied.
+
+Decision (2026-11-30): design first and approve before code. `EXTENSIBILITY_DESIGN.md` written. No runtime code and no plan amendment applied. Phase 6 (extension points) starts only after Phase 4 is green and the design is approved.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
