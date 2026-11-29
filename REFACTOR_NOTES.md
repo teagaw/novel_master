@@ -133,7 +133,7 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 
 ## Phase 0.9 — final baseline (gate 1)
 
-`python -m pytest -q -p no:cov`: **74 passed, 1 deselected** in 7.36s.
+`python -m pytest -q -p no:cov`: **76 passed, 1 deselected** (baseline updated at 4.x to include `test_architecture.py`'s 2 tests; was 74 passed at Phase 0.9).
 
 | File | Tests |
 | --- | --- |
@@ -144,7 +144,8 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 | `test_adversarial.py` | 5 |
 | `test_analysis_context.py` | 4 |
 | `test_fail_safes.py` | 2 |
-| **Total** | **74** |
+| `test_architecture.py` | 2 |
+| **Total** | **76** |
 
 Deselected: `test_generate_one_stream` (slow, network). Every later gate compares against this table.
 
@@ -327,6 +328,14 @@ Created: `refactor_snapshots/replay_entry_points.py`. No runtime file or data fi
 
 - Replayed both 0.8 invocations: `import studio` exits 0 with no output; the `runpy` guard with `input()` raising `KeyboardInterrupt` exits 0 and prints `Interrupted. State saved up to last accepted scene.`
 - `records identical: True` against the Phase 0.8 baseline in `refactor_snapshots/entry_points.json`. The baseline file was restored after the replay. GATE 20 PASS.
+
+## Phase 4.x — architecture tests and baseline update
+
+Created: `layers.json` (16 modules + 2 exempt, extracted once from the single JSON block in `REFACTOR_MAP.md`), `test_architecture.py` (2 tests: import direction and core stdlib-only), `refactor_snapshots/extract_layers.py`. Modified: `REFACTOR_NOTES.md` (Phase 0.9 table now 76 tests). No runtime code changed by this step.
+
+- `test_architecture.py` is now the permanent authority for gate 3 (import direction) and gate 14 (core stdlib-only), reading `layers.json` instead of the historical map block.
+- Plan §10 already contained the success criterion for these tests, so no plan edit was needed.
+- Gates: 1 = **76 passed, 1 deselected** (updated baseline); 2 = prompt baseline unchanged; 3, 5, 9/11, 10, 12, 13a, 13b, 14, 16, 17 = pass.
 
 ## Informational baseline (before Phase 0.3)
 

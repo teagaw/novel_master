@@ -1,0 +1,24 @@
+{
+  "layers": {
+    "core": 0,
+    "llm": 1,
+    "scenes": 1,
+    "skills": 1,
+    "state": 1,
+    "canon": 2,
+    "structure": 2,
+    "events": 2,
+    "analysis": 3,
+    "generation": 3,
+    "hints": 3,
+    "chat": 4,
+    "projects": 4,
+    "import_pipeline": 5,
+    "web_ui": 6,
+    "cli": 6
+  },
+  "exempt": {
+    "studio": "compatibility facade",
+    "backfill_events": "script importing the facade"
+  }
+}
