@@ -1,0 +1,3813 @@
+{
+  "source": "studio.py",
+  "definitions": [
+    {
+      "name": "BASE",
+      "kind": "global",
+      "start": 26,
+      "end": 26,
+      "destination": "core"
+    },
+    {
+      "name": "IMPROVE_OPTIONS",
+      "kind": "global",
+      "start": 28,
+      "end": 36,
+      "destination": "core"
+    },
+    {
+      "name": "chat_path",
+      "kind": "function",
+      "start": 39,
+      "end": 40,
+      "destination": "chat"
+    },
+    {
+      "name": "_projects_dir",
+      "kind": "function",
+      "start": 43,
+      "end": 44,
+      "destination": "core"
+    },
+    {
+      "name": "_active_project_file",
+      "kind": "function",
+      "start": 47,
+      "end": 48,
+      "destination": "core"
+    },
+    {
+      "name": "project_base",
+      "kind": "function",
+      "start": 51,
+      "end": 71,
+      "destination": "core"
+    },
+    {
+      "name": "list_projects",
+      "kind": "function",
+      "start": 74,
+      "end": 78,
+      "destination": "projects"
+    },
+    {
+      "name": "_SCENE_FILE_RE",
+      "kind": "global",
+      "start": 81,
+      "end": 81,
+      "destination": "projects"
+    },
+    {
+      "name": "project_summaries",
+      "kind": "function",
+      "start": 84,
+      "end": 154,
+      "destination": "projects"
+    },
+    {
+      "name": "project_config",
+      "kind": "function",
+      "start": 157,
+      "end": 165,
+      "destination": "core"
+    },
+    {
+      "name": "project_language",
+      "kind": "function",
+      "start": 168,
+      "end": 169,
+      "destination": "core"
+    },
+    {
+      "name": "project_genre",
+      "kind": "function",
+      "start": 172,
+      "end": 173,
+      "destination": "core"
+    },
+    {
+      "name": "project_subgenre",
+      "kind": "function",
+      "start": 176,
+      "end": 177,
+      "destination": "core"
+    },
+    {
+      "name": "genre_style_rules",
+      "kind": "function",
+      "start": 180,
+      "end": 195,
+      "destination": "core"
+    },
+    {
+      "name": "active_project_name",
+      "kind": "function",
+      "start": 198,
+      "end": 206,
+      "destination": "projects"
+    },
+    {
+      "name": "switch_project",
+      "kind": "function",
+      "start": 209,
+      "end": 215,
+      "destination": "projects"
+    },
+    {
+      "name": "create_project",
+      "kind": "function",
+      "start": 218,
+      "end": 314,
+      "destination": "projects"
+    },
+    {
+      "name": "delete_project",
+      "kind": "function",
+      "start": 317,
+      "end": 337,
+      "destination": "projects"
+    },
+    {
+      "name": "EVENT_LOG_LOCK",
+      "kind": "global",
+      "start": 346,
+      "end": 346,
+      "destination": "core"
+    },
+    {
+      "name": "CONFIG",
+      "kind": "global",
+      "start": 348,
+      "end": 348,
+      "destination": "core"
+    },
+    {
+      "name": "API_KEY",
+      "kind": "global",
+      "start": 349,
+      "end": 349,
+      "destination": "llm"
+    },
+    {
+      "name": "BASE_URL",
+      "kind": "global",
+      "start": 350,
+      "end": 350,
+      "destination": "llm"
+    },
+    {
+      "name": "log_failure",
+      "kind": "function",
+      "start": 353,
+      "end": 354,
+      "destination": "core"
+    },
+    {
+      "name": "api_keys",
+      "kind": "function",
+      "start": 357,
+      "end": 370,
+      "destination": "llm"
+    },
+    {
+      "name": "atomic_write",
+      "kind": "function",
+      "start": 373,
+      "end": 387,
+      "destination": "core"
+    },
+    {
+      "name": "sha256_file",
+      "kind": "function",
+      "start": 390,
+      "end": 391,
+      "destination": "core"
+    },
+    {
+      "name": "llm_call",
+      "kind": "function",
+      "start": 394,
+      "end": 447,
+      "destination": "llm"
+    },
+    {
+      "name": "log_usage",
+      "kind": "function",
+      "start": 450,
+      "end": 465,
+      "destination": "llm"
+    },
+    {
+      "name": "next_scene_number",
+      "kind": "function",
+      "start": 468,
+      "end": 474,
+      "destination": "scenes"
+    },
+    {
+      "name": "snapshot_path",
+      "kind": "function",
+      "start": 477,
+      "end": 478,
+      "destination": "scenes"
+    },
+    {
+      "name": "save_snapshot",
+      "kind": "function",
+      "start": 481,
+      "end": 482,
+      "destination": "scenes"
+    },
+    {
+      "name": "git_commit_scene",
+      "kind": "function",
+      "start": 486,
+      "end": 497,
+      "destination": "scenes"
+    },
+    {
+      "name": "feedback_path",
+      "kind": "function",
+      "start": 500,
+      "end": 501,
+      "destination": "scenes"
+    },
+    {
+      "name": "save_feedback",
+      "kind": "function",
+      "start": 504,
+      "end": 506,
+      "destination": "scenes"
+    },
+    {
+      "name": "recent_feedback",
+      "kind": "function",
+      "start": 509,
+      "end": 517,
+      "destination": "scenes"
+    },
+    {
+      "name": "detect_edit",
+      "kind": "function",
+      "start": 520,
+      "end": 536,
+      "destination": "scenes"
+    },
+    {
+      "name": "load_state",
+      "kind": "function",
+      "start": 540,
+      "end": 548,
+      "destination": "state"
+    },
+    {
+      "name": "voice_check",
+      "kind": "function",
+      "start": 551,
+      "end": 598,
+      "destination": "analysis"
+    },
+    {
+      "name": "npc_check",
+      "kind": "function",
+      "start": 601,
+      "end": 651,
+      "destination": "analysis"
+    },
+    {
+      "name": "knowledge_check",
+      "kind": "function",
+      "start": 654,
+      "end": 681,
+      "destination": "analysis"
+    },
+    {
+      "name": "apply_audit_extras",
+      "kind": "function",
+      "start": 685,
+      "end": 731,
+      "destination": "canon"
+    },
+    {
+      "name": "showrunner_prompt",
+      "kind": "function",
+      "start": 734,
+      "end": 811,
+      "destination": "generation"
+    },
+    {
+      "name": "auditor_prompt",
+      "kind": "function",
+      "start": 814,
+      "end": 834,
+      "destination": "generation"
+    },
+    {
+      "name": "parse_json_robust",
+      "kind": "function",
+      "start": 837,
+      "end": 873,
+      "destination": "core"
+    },
+    {
+      "name": "split_scene_and_choices",
+      "kind": "function",
+      "start": 876,
+      "end": 905,
+      "destination": "generation"
+    },
+    {
+      "name": "retrieve_relevant_scenes",
+      "kind": "function",
+      "start": 909,
+      "end": 956,
+      "destination": "scenes"
+    },
+    {
+      "name": "apply_state_updates",
+      "kind": "function",
+      "start": 959,
+      "end": 976,
+      "destination": "state"
+    },
+    {
+      "name": "next_event_id",
+      "kind": "function",
+      "start": 979,
+      "end": 992,
+      "destination": "events"
+    },
+    {
+      "name": "append_event",
+      "kind": "function",
+      "start": 995,
+      "end": 1004,
+      "destination": "events"
+    },
+    {
+      "name": "rebuild_state_from_events",
+      "kind": "function",
+      "start": 1007,
+      "end": 1043,
+      "destination": "state"
+    },
+    {
+      "name": "main",
+      "kind": "function",
+      "start": 1046,
+      "end": 1180,
+      "destination": "cli"
+    },
+    {
+      "name": "reconciler_prompt",
+      "kind": "function",
+      "start": 1183,
+      "end": 1192,
+      "destination": "generation"
+    },
+    {
+      "name": "find_fact_support",
+      "kind": "function",
+      "start": 1195,
+      "end": 1221,
+      "destination": "events"
+    },
+    {
+      "name": "_nullified_ids",
+      "kind": "function",
+      "start": 1224,
+      "end": 1239,
+      "destination": "events"
+    },
+    {
+      "name": "flag_downstream",
+      "kind": "function",
+      "start": 1242,
+      "end": 1267,
+      "destination": "scenes"
+    },
+    {
+      "name": "scan_for_edits",
+      "kind": "function",
+      "start": 1270,
+      "end": 1279,
+      "destination": "scenes"
+    },
+    {
+      "name": "reconcile_scene",
+      "kind": "function",
+      "start": 1282,
+      "end": 1335,
+      "destination": "generation"
+    },
+    {
+      "name": "apply_proposals",
+      "kind": "function",
+      "start": 1338,
+      "end": 1387,
+      "destination": "events"
+    },
+    {
+      "name": "apply_reconciliation",
+      "kind": "function",
+      "start": 1390,
+      "end": 1417,
+      "destination": "generation"
+    },
+    {
+      "name": "list_branches",
+      "kind": "function",
+      "start": 1420,
+      "end": 1433,
+      "destination": "projects"
+    },
+    {
+      "name": "current_branch",
+      "kind": "function",
+      "start": 1436,
+      "end": 1447,
+      "destination": "projects"
+    },
+    {
+      "name": "create_branch",
+      "kind": "function",
+      "start": 1450,
+      "end": 1477,
+      "destination": "projects"
+    },
+    {
+      "name": "switch_branch",
+      "kind": "function",
+      "start": 1480,
+      "end": 1494,
+      "destination": "projects"
+    },
+    {
+      "name": "list_hints",
+      "kind": "function",
+      "start": 1498,
+      "end": 1500,
+      "destination": "hints"
+    },
+    {
+      "name": "_write_hints",
+      "kind": "function",
+      "start": 1503,
+      "end": 1504,
+      "destination": "hints"
+    },
+    {
+      "name": "save_hint",
+      "kind": "function",
+      "start": 1507,
+      "end": 1515,
+      "destination": "hints"
+    },
+    {
+      "name": "delete_hint",
+      "kind": "function",
+      "start": 1518,
+      "end": 1524,
+      "destination": "hints"
+    },
+    {
+      "name": "resolve_hint",
+      "kind": "function",
+      "start": 1527,
+      "end": 1535,
+      "destination": "hints"
+    },
+    {
+      "name": "hint_audit",
+      "kind": "function",
+      "start": 1538,
+      "end": 1543,
+      "destination": "hints"
+    },
+    {
+      "name": "_structure_path",
+      "kind": "function",
+      "start": 1547,
+      "end": 1548,
+      "destination": "structure"
+    },
+    {
+      "name": "_scene_numbers",
+      "kind": "function",
+      "start": 1551,
+      "end": 1557,
+      "destination": "structure"
+    },
+    {
+      "name": "_default_structure",
+      "kind": "function",
+      "start": 1560,
+      "end": 1563,
+      "destination": "structure"
+    },
+    {
+      "name": "get_structure",
+      "kind": "function",
+      "start": 1566,
+      "end": 1582,
+      "destination": "structure"
+    },
+    {
+      "name": "_save_structure",
+      "kind": "function",
+      "start": 1585,
+      "end": 1586,
+      "destination": "structure"
+    },
+    {
+      "name": "_find_part",
+      "kind": "function",
+      "start": 1589,
+      "end": 1590,
+      "destination": "structure"
+    },
+    {
+      "name": "_find_chapter",
+      "kind": "function",
+      "start": 1593,
+      "end": 1598,
+      "destination": "structure"
+    },
+    {
+      "name": "create_part",
+      "kind": "function",
+      "start": 1601,
+      "end": 1606,
+      "destination": "structure"
+    },
+    {
+      "name": "rename_part",
+      "kind": "function",
+      "start": 1609,
+      "end": 1616,
+      "destination": "structure"
+    },
+    {
+      "name": "delete_part",
+      "kind": "function",
+      "start": 1619,
+      "end": 1635,
+      "destination": "structure"
+    },
+    {
+      "name": "create_chapter",
+      "kind": "function",
+      "start": 1638,
+      "end": 1646,
+      "destination": "structure"
+    },
+    {
+      "name": "rename_chapter",
+      "kind": "function",
+      "start": 1649,
+      "end": 1656,
+      "destination": "structure"
+    },
+    {
+      "name": "delete_chapter",
+      "kind": "function",
+      "start": 1659,
+      "end": 1674,
+      "destination": "structure"
+    },
+    {
+      "name": "set_active_chapter",
+      "kind": "function",
+      "start": 1677,
+      "end": 1683,
+      "destination": "structure"
+    },
+    {
+      "name": "generate_chapter_summary",
+      "kind": "function",
+      "start": 1686,
+      "end": 1699,
+      "destination": "structure"
+    },
+    {
+      "name": "aggregated_feedback_constraints",
+      "kind": "function",
+      "start": 1703,
+      "end": 1704,
+      "destination": "scenes"
+    },
+    {
+      "name": "deterministic_scene_checks",
+      "kind": "function",
+      "start": 1707,
+      "end": 1719,
+      "destination": "analysis"
+    },
+    {
+      "name": "create_style_from_samples",
+      "kind": "function",
+      "start": 1722,
+      "end": 1740,
+      "destination": "projects"
+    },
+    {
+      "name": "analysis_prompt",
+      "kind": "function",
+      "start": 1746,
+      "end": 1807,
+      "destination": "analysis"
+    },
+    {
+      "name": "deterministic_analysis_metrics",
+      "kind": "function",
+      "start": 1810,
+      "end": 1879,
+      "destination": "analysis"
+    },
+    {
+      "name": "canon_context",
+      "kind": "function",
+      "start": 1882,
+      "end": 1903,
+      "destination": "canon"
+    },
+    {
+      "name": "ANALYSIS_PLACEHOLDERS",
+      "kind": "global",
+      "start": 1906,
+      "end": 1912,
+      "destination": "analysis"
+    },
+    {
+      "name": "_is_analysis_placeholder",
+      "kind": "function",
+      "start": 1915,
+      "end": 1920,
+      "destination": "analysis"
+    },
+    {
+      "name": "DIMENSION_KEYS",
+      "kind": "global",
+      "start": 1923,
+      "end": 1924,
+      "destination": "core"
+    },
+    {
+      "name": "normalize_analysis",
+      "kind": "function",
+      "start": 1927,
+      "end": 1976,
+      "destination": "analysis"
+    },
+    {
+      "name": "analyze_scene",
+      "kind": "function",
+      "start": 1979,
+      "end": 2021,
+      "destination": "analysis"
+    },
+    {
+      "name": "save_analysis_plan",
+      "kind": "function",
+      "start": 2024,
+      "end": 2037,
+      "destination": "analysis"
+    },
+    {
+      "name": "load_analysis",
+      "kind": "function",
+      "start": 2040,
+      "end": 2048,
+      "destination": "analysis"
+    },
+    {
+      "name": "skills_dir",
+      "kind": "function",
+      "start": 2055,
+      "end": 2056,
+      "destination": "skills"
+    },
+    {
+      "name": "list_skills",
+      "kind": "function",
+      "start": 2062,
+      "end": 2087,
+      "destination": "skills"
+    },
+    {
+      "name": "load_active_skills",
+      "kind": "function",
+      "start": 2090,
+      "end": 2101,
+      "destination": "skills"
+    },
+    {
+      "name": "skills_prompt_block",
+      "kind": "function",
+      "start": 2104,
+      "end": 2111,
+      "destination": "skills"
+    },
+    {
+      "name": "save_skill",
+      "kind": "function",
+      "start": 2114,
+      "end": 2119,
+      "destination": "skills"
+    },
+    {
+      "name": "delete_skill",
+      "kind": "function",
+      "start": 2122,
+      "end": 2127,
+      "destination": "skills"
+    },
+    {
+      "name": "kb_path",
+      "kind": "function",
+      "start": 2130,
+      "end": 2157,
+      "destination": "core"
+    },
+    {
+      "name": "delete_scene",
+      "kind": "function",
+      "start": 2160,
+      "end": 2177,
+      "destination": "structure"
+    },
+    {
+      "name": "add_scene",
+      "kind": "function",
+      "start": 2181,
+      "end": 2225,
+      "destination": "generation"
+    },
+    {
+      "name": "CHAT_ACTIONS",
+      "kind": "global",
+      "start": 2229,
+      "end": 2229,
+      "destination": "chat"
+    },
+    {
+      "name": "load_chat",
+      "kind": "function",
+      "start": 2232,
+      "end": 2245,
+      "destination": "chat"
+    },
+    {
+      "name": "append_chat",
+      "kind": "function",
+      "start": 2248,
+      "end": 2256,
+      "destination": "chat"
+    },
+    {
+      "name": "clear_chat",
+      "kind": "function",
+      "start": 2259,
+      "end": 2264,
+      "destination": "chat"
+    },
+    {
+      "name": "_validate_action",
+      "kind": "function",
+      "start": 2267,
+      "end": 2283,
+      "destination": "chat"
+    },
+    {
+      "name": "split_chat_reply",
+      "kind": "function",
+      "start": 2286,
+      "end": 2317,
+      "destination": "chat"
+    },
+    {
+      "name": "_detect_language",
+      "kind": "function",
+      "start": 2320,
+      "end": 2323,
+      "destination": "chat"
+    },
+    {
+      "name": "chat_context",
+      "kind": "function",
+      "start": 2326,
+      "end": 2367,
+      "destination": "chat"
+    },
+    {
+      "name": "chat_prompt",
+      "kind": "function",
+      "start": 2370,
+      "end": 2447,
+      "destination": "chat"
+    }
+  ],
+  "counts": {
+    "functions": 105,
+    "globals": 10,
+    "definitions": 115,
+    "cross_edges": 125,
+    "global_edges": 14
+  },
+  "layers": {
+    "core": 0,
+    "llm": 1,
+    "scenes": 1,
+    "skills": 1,
+    "state": 1,
+    "canon": 2,
+    "structure": 2,
+    "events": 2,
+    "analysis": 3,
+    "generation": 3,
+    "hints": 3,
+    "chat": 4,
+    "projects": 4,
+    "import_pipeline": 5,
+    "web_ui": 6,
+    "cli": 6
+  },
+  "exempt": {
+    "studio": "compatibility facade",
+    "backfill_events": "script importing the facade"
+  },
+  "cross_edges": [
+    {
+      "caller": "_nullified_ids",
+      "caller_module": "events",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "_save_structure",
+      "caller_module": "structure",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "_scene_numbers",
+      "caller_module": "structure",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "_structure_path",
+      "caller_module": "structure",
+      "callee": "project_base",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "_write_hints",
+      "caller_module": "hints",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "_write_hints",
+      "caller_module": "hints",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "active_project_name",
+      "caller_module": "projects",
+      "callee": "_active_project_file",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "active_project_name",
+      "caller_module": "projects",
+      "callee": "_projects_dir",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "git_commit_scene",
+      "callee_module": "scenes",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "llm_call",
+      "callee_module": "llm",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "load_state",
+      "callee_module": "state",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "next_scene_number",
+      "callee_module": "scenes",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "project_base",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "project_genre",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "project_language",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "project_subgenre",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "recent_feedback",
+      "callee_module": "scenes",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "retrieve_relevant_scenes",
+      "callee_module": "scenes",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "save_snapshot",
+      "callee_module": "scenes",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "add_scene",
+      "caller_module": "generation",
+      "callee": "sha256_file",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "analyze_scene",
+      "caller_module": "analysis",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "analyze_scene",
+      "caller_module": "analysis",
+      "callee": "canon_context",
+      "callee_module": "canon",
+      "caller_layer": 3,
+      "callee_layer": 2
+    },
+    {
+      "caller": "analyze_scene",
+      "caller_module": "analysis",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "analyze_scene",
+      "caller_module": "analysis",
+      "callee": "llm_call",
+      "callee_module": "llm",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "analyze_scene",
+      "caller_module": "analysis",
+      "callee": "parse_json_robust",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "analyze_scene",
+      "caller_module": "analysis",
+      "callee": "project_language",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "analyze_scene",
+      "caller_module": "analysis",
+      "callee": "sha256_file",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "append_event",
+      "caller_module": "events",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "apply_audit_extras",
+      "caller_module": "canon",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "apply_audit_extras",
+      "caller_module": "canon",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "apply_proposals",
+      "caller_module": "events",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "apply_reconciliation",
+      "caller_module": "generation",
+      "callee": "apply_proposals",
+      "callee_module": "events",
+      "caller_layer": 3,
+      "callee_layer": 2
+    },
+    {
+      "caller": "apply_reconciliation",
+      "caller_module": "generation",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "apply_reconciliation",
+      "caller_module": "generation",
+      "callee": "flag_downstream",
+      "callee_module": "scenes",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "apply_reconciliation",
+      "caller_module": "generation",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "apply_reconciliation",
+      "caller_module": "generation",
+      "callee": "rebuild_state_from_events",
+      "callee_module": "state",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "apply_reconciliation",
+      "caller_module": "generation",
+      "callee": "save_snapshot",
+      "callee_module": "scenes",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "apply_reconciliation",
+      "caller_module": "generation",
+      "callee": "sha256_file",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "canon_context",
+      "caller_module": "canon",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "canon_context",
+      "caller_module": "canon",
+      "callee": "load_state",
+      "callee_module": "state",
+      "caller_layer": 2,
+      "callee_layer": 1
+    },
+    {
+      "caller": "chat_context",
+      "caller_module": "chat",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "chat_context",
+      "caller_module": "chat",
+      "callee": "load_state",
+      "callee_module": "state",
+      "caller_layer": 4,
+      "callee_layer": 1
+    },
+    {
+      "caller": "chat_context",
+      "caller_module": "chat",
+      "callee": "project_language",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "chat_context",
+      "caller_module": "chat",
+      "callee": "skills_prompt_block",
+      "callee_module": "skills",
+      "caller_layer": 4,
+      "callee_layer": 1
+    },
+    {
+      "caller": "chat_path",
+      "caller_module": "chat",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "chat_prompt",
+      "caller_module": "chat",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "chat_prompt",
+      "caller_module": "chat",
+      "callee": "sha256_file",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "create_branch",
+      "caller_module": "projects",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "create_branch",
+      "caller_module": "projects",
+      "callee": "log_failure",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "create_branch",
+      "caller_module": "projects",
+      "callee": "project_base",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "create_project",
+      "caller_module": "projects",
+      "callee": "_projects_dir",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "create_style_from_samples",
+      "caller_module": "projects",
+      "callee": "save_skill",
+      "callee_module": "skills",
+      "caller_layer": 4,
+      "callee_layer": 1
+    },
+    {
+      "caller": "current_branch",
+      "caller_module": "projects",
+      "callee": "log_failure",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "current_branch",
+      "caller_module": "projects",
+      "callee": "project_base",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "delete_project",
+      "caller_module": "projects",
+      "callee": "_projects_dir",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "delete_scene",
+      "caller_module": "structure",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "detect_edit",
+      "caller_module": "scenes",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "detect_edit",
+      "caller_module": "scenes",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "detect_edit",
+      "caller_module": "scenes",
+      "callee": "sha256_file",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "feedback_path",
+      "caller_module": "scenes",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "find_fact_support",
+      "caller_module": "events",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "flag_downstream",
+      "caller_module": "scenes",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "generate_chapter_summary",
+      "caller_module": "structure",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "git_commit_scene",
+      "caller_module": "scenes",
+      "callee": "project_base",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "hint_audit",
+      "caller_module": "hints",
+      "callee": "next_scene_number",
+      "callee_module": "scenes",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "list_branches",
+      "caller_module": "projects",
+      "callee": "log_failure",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "list_branches",
+      "caller_module": "projects",
+      "callee": "project_base",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "list_hints",
+      "caller_module": "hints",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "list_projects",
+      "caller_module": "projects",
+      "callee": "_projects_dir",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "llm_call",
+      "caller_module": "llm",
+      "callee": "log_failure",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "load_analysis",
+      "caller_module": "analysis",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "load_state",
+      "caller_module": "state",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "log_usage",
+      "caller_module": "llm",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "append_event",
+      "callee_module": "events",
+      "caller_layer": 6,
+      "callee_layer": 2
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "apply_audit_extras",
+      "callee_module": "canon",
+      "caller_layer": 6,
+      "callee_layer": 2
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "apply_state_updates",
+      "callee_module": "state",
+      "caller_layer": 6,
+      "callee_layer": 1
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 6,
+      "callee_layer": 0
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "auditor_prompt",
+      "callee_module": "generation",
+      "caller_layer": 6,
+      "callee_layer": 3
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 6,
+      "callee_layer": 0
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "knowledge_check",
+      "callee_module": "analysis",
+      "caller_layer": 6,
+      "callee_layer": 3
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "llm_call",
+      "callee_module": "llm",
+      "caller_layer": 6,
+      "callee_layer": 1
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "load_state",
+      "callee_module": "state",
+      "caller_layer": 6,
+      "callee_layer": 1
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "next_event_id",
+      "callee_module": "events",
+      "caller_layer": 6,
+      "callee_layer": 2
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "next_scene_number",
+      "callee_module": "scenes",
+      "caller_layer": 6,
+      "callee_layer": 1
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "npc_check",
+      "callee_module": "analysis",
+      "caller_layer": 6,
+      "callee_layer": 3
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "parse_json_robust",
+      "callee_module": "core",
+      "caller_layer": 6,
+      "callee_layer": 0
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "project_genre",
+      "callee_module": "core",
+      "caller_layer": 6,
+      "callee_layer": 0
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "project_language",
+      "callee_module": "core",
+      "caller_layer": 6,
+      "callee_layer": 0
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "project_subgenre",
+      "callee_module": "core",
+      "caller_layer": 6,
+      "callee_layer": 0
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "recent_feedback",
+      "callee_module": "scenes",
+      "caller_layer": 6,
+      "callee_layer": 1
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "retrieve_relevant_scenes",
+      "callee_module": "scenes",
+      "caller_layer": 6,
+      "callee_layer": 1
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "save_snapshot",
+      "callee_module": "scenes",
+      "caller_layer": 6,
+      "callee_layer": 1
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "sha256_file",
+      "callee_module": "core",
+      "caller_layer": 6,
+      "callee_layer": 0
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "showrunner_prompt",
+      "callee_module": "generation",
+      "caller_layer": 6,
+      "callee_layer": 3
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "split_scene_and_choices",
+      "callee_module": "generation",
+      "caller_layer": 6,
+      "callee_layer": 3
+    },
+    {
+      "caller": "main",
+      "caller_module": "cli",
+      "callee": "voice_check",
+      "callee_module": "analysis",
+      "caller_layer": 6,
+      "callee_layer": 3
+    },
+    {
+      "caller": "next_event_id",
+      "caller_module": "events",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 2,
+      "callee_layer": 0
+    },
+    {
+      "caller": "next_scene_number",
+      "caller_module": "scenes",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "project_summaries",
+      "caller_module": "projects",
+      "callee": "_projects_dir",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "rebuild_state_from_events",
+      "caller_module": "state",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "recent_feedback",
+      "caller_module": "scenes",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "reconcile_scene",
+      "caller_module": "generation",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "reconcile_scene",
+      "caller_module": "generation",
+      "callee": "flag_downstream",
+      "callee_module": "scenes",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "reconcile_scene",
+      "caller_module": "generation",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "reconcile_scene",
+      "caller_module": "generation",
+      "callee": "llm_call",
+      "callee_module": "llm",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "reconcile_scene",
+      "caller_module": "generation",
+      "callee": "parse_json_robust",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "reconcile_scene",
+      "caller_module": "generation",
+      "callee": "save_snapshot",
+      "callee_module": "scenes",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "reconcile_scene",
+      "caller_module": "generation",
+      "callee": "sha256_file",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "reconcile_scene",
+      "caller_module": "generation",
+      "callee": "snapshot_path",
+      "callee_module": "scenes",
+      "caller_layer": 3,
+      "callee_layer": 1
+    },
+    {
+      "caller": "retrieve_relevant_scenes",
+      "caller_module": "scenes",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "save_analysis_plan",
+      "caller_module": "analysis",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "save_analysis_plan",
+      "caller_module": "analysis",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "save_feedback",
+      "caller_module": "scenes",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "save_skill",
+      "caller_module": "skills",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "save_snapshot",
+      "caller_module": "scenes",
+      "callee": "atomic_write",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "scan_for_edits",
+      "caller_module": "scenes",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "showrunner_prompt",
+      "caller_module": "generation",
+      "callee": "genre_style_rules",
+      "callee_module": "core",
+      "caller_layer": 3,
+      "callee_layer": 0
+    },
+    {
+      "caller": "skills_dir",
+      "caller_module": "skills",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "snapshot_path",
+      "caller_module": "scenes",
+      "callee": "kb_path",
+      "callee_module": "core",
+      "caller_layer": 1,
+      "callee_layer": 0
+    },
+    {
+      "caller": "switch_branch",
+      "caller_module": "projects",
+      "callee": "log_failure",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "switch_branch",
+      "caller_module": "projects",
+      "callee": "project_base",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "switch_project",
+      "caller_module": "projects",
+      "callee": "_active_project_file",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    },
+    {
+      "caller": "switch_project",
+      "caller_module": "projects",
+      "callee": "_projects_dir",
+      "callee_module": "core",
+      "caller_layer": 4,
+      "callee_layer": 0
+    }
+  ],
+  "global_edges": [
+    {
+      "reader": "add_scene",
+      "reader_module": "generation",
+      "global": "CONFIG",
+      "global_module": "core",
+      "reader_layer": 3,
+      "global_layer": 0
+    },
+    {
+      "reader": "add_scene",
+      "reader_module": "generation",
+      "global": "IMPROVE_OPTIONS",
+      "global_module": "core",
+      "reader_layer": 3,
+      "global_layer": 0
+    },
+    {
+      "reader": "analyze_scene",
+      "reader_module": "analysis",
+      "global": "CONFIG",
+      "global_module": "core",
+      "reader_layer": 3,
+      "global_layer": 0
+    },
+    {
+      "reader": "analyze_scene",
+      "reader_module": "analysis",
+      "global": "DIMENSION_KEYS",
+      "global_module": "core",
+      "reader_layer": 3,
+      "global_layer": 0
+    },
+    {
+      "reader": "api_keys",
+      "reader_module": "llm",
+      "global": "CONFIG",
+      "global_module": "core",
+      "reader_layer": 1,
+      "global_layer": 0
+    },
+    {
+      "reader": "append_chat",
+      "reader_module": "chat",
+      "global": "EVENT_LOG_LOCK",
+      "global_module": "core",
+      "reader_layer": 4,
+      "global_layer": 0
+    },
+    {
+      "reader": "append_event",
+      "reader_module": "events",
+      "global": "EVENT_LOG_LOCK",
+      "global_module": "core",
+      "reader_layer": 2,
+      "global_layer": 0
+    },
+    {
+      "reader": "log_usage",
+      "reader_module": "llm",
+      "global": "CONFIG",
+      "global_module": "core",
+      "reader_layer": 1,
+      "global_layer": 0
+    },
+    {
+      "reader": "main",
+      "reader_module": "cli",
+      "global": "API_KEY",
+      "global_module": "llm",
+      "reader_layer": 6,
+      "global_layer": 1
+    },
+    {
+      "reader": "main",
+      "reader_module": "cli",
+      "global": "CONFIG",
+      "global_module": "core",
+      "reader_layer": 6,
+      "global_layer": 0
+    },
+    {
+      "reader": "next_event_id",
+      "reader_module": "events",
+      "global": "EVENT_LOG_LOCK",
+      "global_module": "core",
+      "reader_layer": 2,
+      "global_layer": 0
+    },
+    {
+      "reader": "normalize_analysis",
+      "reader_module": "analysis",
+      "global": "DIMENSION_KEYS",
+      "global_module": "core",
+      "reader_layer": 3,
+      "global_layer": 0
+    },
+    {
+      "reader": "reconcile_scene",
+      "reader_module": "generation",
+      "global": "CONFIG",
+      "global_module": "core",
+      "reader_layer": 3,
+      "global_layer": 0
+    },
+    {
+      "reader": "showrunner_prompt",
+      "reader_module": "generation",
+      "global": "CONFIG",
+      "global_module": "core",
+      "reader_layer": 3,
+      "global_layer": 0
+    }
+  ],
+  "module_global_edges": [
+    {
+      "reader": "core.CONFIG",
+      "reader_module": "core",
+      "global": "BASE",
+      "global_module": "core"
+    },
+    {
+      "reader": "llm.BASE_URL",
+      "reader_module": "llm",
+      "global": "CONFIG",
+      "global_module": "core"
+    },
+    {
+      "reader": "llm.API_KEY",
+      "reader_module": "llm",
+      "global": "os.environ",
+      "global_module": "stdlib"
+    }
+  ],
+  "violations": [],
+  "external": {
+    "web_ui.py": {
+      "attrs": [
+        "CONFIG",
+        "active_project_name",
+        "add_scene",
+        "aggregated_feedback_constraints",
+        "analyze_scene",
+        "append_chat",
+        "append_event",
+        "apply_audit_extras",
+        "apply_reconciliation",
+        "apply_state_updates",
+        "atomic_write",
+        "auditor_prompt",
+        "chat_context",
+        "chat_prompt",
+        "clear_chat",
+        "create_branch",
+        "create_chapter",
+        "create_part",
+        "create_project",
+        "create_style_from_samples",
+        "current_branch",
+        "delete_chapter",
+        "delete_hint",
+        "delete_part",
+        "delete_project",
+        "delete_scene",
+        "delete_skill",
+        "detect_edit",
+        "deterministic_scene_checks",
+        "generate_chapter_summary",
+        "get_structure",
+        "git_commit_scene",
+        "hint_audit",
+        "kb_path",
+        "knowledge_check",
+        "list_branches",
+        "list_hints",
+        "list_skills",
+        "llm_call",
+        "load_analysis",
+        "load_chat",
+        "load_state",
+        "next_event_id",
+        "next_scene_number",
+        "npc_check",
+        "parse_json_robust",
+        "project_genre",
+        "project_language",
+        "project_subgenre",
+        "project_summaries",
+        "rebuild_state_from_events",
+        "reconcile_scene",
+        "rename_chapter",
+        "rename_part",
+        "resolve_hint",
+        "retrieve_relevant_scenes",
+        "save_analysis_plan",
+        "save_feedback",
+        "save_hint",
+        "save_skill",
+        "save_snapshot",
+        "scan_for_edits",
+        "set_active_chapter",
+        "sha256_file",
+        "showrunner_prompt",
+        "skills_prompt_block",
+        "split_chat_reply",
+        "split_scene_and_choices",
+        "switch_branch",
+        "switch_project",
+        "voice_check"
+      ],
+      "imported": {}
+    },
+    "import_pipeline.py": {
+      "attrs": [
+        "CONFIG",
+        "DIMENSION_KEYS",
+        "IMPROVE_OPTIONS",
+        "analysis_prompt",
+        "atomic_write",
+        "auditor_prompt",
+        "create_project",
+        "deterministic_analysis_metrics",
+        "git_commit_scene",
+        "kb_path",
+        "llm_call",
+        "load_state",
+        "log_failure",
+        "normalize_analysis",
+        "parse_json_robust",
+        "project_base",
+        "project_genre",
+        "project_language",
+        "project_subgenre",
+        "recent_feedback",
+        "retrieve_relevant_scenes",
+        "save_snapshot",
+        "sha256_file",
+        "showrunner_prompt",
+        "split_scene_and_choices",
+        "switch_project"
+      ],
+      "imported": {}
+    },
+    "backfill_events.py": {
+      "attrs": [
+        "atomic_write",
+        "kb_path",
+        "next_event_id"
+      ],
+      "imported": {}
+    },
+    "test_adversarial.py": {
+      "attrs": [
+        "apply_audit_extras",
+        "apply_reconciliation",
+        "detect_edit",
+        "find_fact_support",
+        "knowledge_check",
+        "reconcile_scene",
+        "showrunner_prompt",
+        "voice_check"
+      ],
+      "imported": {}
+    },
+    "test_adversarial_novels.py": {
+      "attrs": [
+        "apply_audit_extras",
+        "apply_reconciliation",
+        "auditor_prompt",
+        "detect_edit",
+        "find_fact_support",
+        "knowledge_check",
+        "npc_check",
+        "reconcile_scene",
+        "reconciler_prompt",
+        "showrunner_prompt",
+        "voice_check"
+      ],
+      "imported": {}
+    },
+    "test_analysis_context.py": {
+      "attrs": [
+        "analysis_prompt",
+        "normalize_analysis"
+      ],
+      "imported": {}
+    },
+    "test_characterization.py": {
+      "attrs": [
+        "__file__",
+        "add_scene",
+        "main"
+      ],
+      "imported": {}
+    },
+    "test_chat.py": {
+      "attrs": [
+        "append_chat",
+        "chat_context",
+        "chat_path",
+        "clear_chat",
+        "load_chat",
+        "split_chat_reply"
+      ],
+      "imported": {}
+    },
+    "test_fail_safes.py": {
+      "attrs": [
+        "genre_style_rules",
+        "log_failure"
+      ],
+      "imported": {}
+    },
+    "test_studio.py": {
+      "attrs": [
+        "apply_proposals",
+        "apply_reconciliation",
+        "apply_state_updates",
+        "atomic_write",
+        "create_project",
+        "detect_edit",
+        "find_fact_support",
+        "flag_downstream",
+        "parse_json_robust",
+        "project_summaries",
+        "rebuild_state_from_events",
+        "reconcile_scene",
+        "retrieve_relevant_scenes",
+        "scan_for_edits",
+        "sha256_file",
+        "split_scene_and_choices"
+      ],
+      "imported": {}
+    }
+  },
+  "all_accessed": [
+    "CONFIG",
+    "DIMENSION_KEYS",
+    "IMPROVE_OPTIONS",
+    "active_project_name",
+    "add_scene",
+    "aggregated_feedback_constraints",
+    "analysis_prompt",
+    "analyze_scene",
+    "append_chat",
+    "append_event",
+    "apply_audit_extras",
+    "apply_proposals",
+    "apply_reconciliation",
+    "apply_state_updates",
+    "atomic_write",
+    "auditor_prompt",
+    "chat_context",
+    "chat_path",
+    "chat_prompt",
+    "clear_chat",
+    "create_branch",
+    "create_chapter",
+    "create_part",
+    "create_project",
+    "create_style_from_samples",
+    "current_branch",
+    "delete_chapter",
+    "delete_hint",
+    "delete_part",
+    "delete_project",
+    "delete_scene",
+    "delete_skill",
+    "detect_edit",
+    "deterministic_analysis_metrics",
+    "deterministic_scene_checks",
+    "find_fact_support",
+    "flag_downstream",
+    "generate_chapter_summary",
+    "genre_style_rules",
+    "get_structure",
+    "git_commit_scene",
+    "hint_audit",
+    "kb_path",
+    "knowledge_check",
+    "list_branches",
+    "list_hints",
+    "list_skills",
+    "llm_call",
+    "load_analysis",
+    "load_chat",
+    "load_state",
+    "log_failure",
+    "main",
+    "next_event_id",
+    "next_scene_number",
+    "normalize_analysis",
+    "npc_check",
+    "parse_json_robust",
+    "project_base",
+    "project_genre",
+    "project_language",
+    "project_subgenre",
+    "project_summaries",
+    "rebuild_state_from_events",
+    "recent_feedback",
+    "reconcile_scene",
+    "reconciler_prompt",
+    "rename_chapter",
+    "rename_part",
+    "resolve_hint",
+    "retrieve_relevant_scenes",
+    "save_analysis_plan",
+    "save_feedback",
+    "save_hint",
+    "save_skill",
+    "save_snapshot",
+    "scan_for_edits",
+    "set_active_chapter",
+    "sha256_file",
+    "showrunner_prompt",
+    "skills_prompt_block",
+    "split_chat_reply",
+    "split_scene_and_choices",
+    "switch_branch",
+    "switch_project",
+    "voice_check"
+  ],
+  "guarded": [
+    {
+      "name": "ANALYSIS_PLACEHOLDERS",
+      "kind": "global",
+      "owner": "analysis",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "_is_analysis_placeholder"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "Phase 3/4 (analysis step)"
+    },
+    {
+      "name": "API_KEY",
+      "kind": "global",
+      "owner": "llm",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "api_keys",
+        "main"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "2.2"
+    },
+    {
+      "name": "BASE",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": [
+        "module_level_non_callable",
+        "patch_target"
+      ],
+      "internal_readers": [
+        "CONFIG (module-level)",
+        "_active_project_file",
+        "_projects_dir",
+        "genre_style_rules",
+        "project_base"
+      ],
+      "external_readers": [],
+      "patch_sites": 44,
+      "moves_at": "2.1"
+    },
+    {
+      "name": "BASE_URL",
+      "kind": "global",
+      "owner": "llm",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "llm_call"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "2.2"
+    },
+    {
+      "name": "CHAT_ACTIONS",
+      "kind": "global",
+      "owner": "chat",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "_validate_action"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "Phase 3/4 (chat step)"
+    },
+    {
+      "name": "CONFIG",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": [
+        "module_level_non_callable",
+        "patch_target"
+      ],
+      "internal_readers": [
+        "BASE_URL (module-level)",
+        "add_scene",
+        "analyze_scene",
+        "api_keys",
+        "log_usage",
+        "main",
+        "reconcile_scene",
+        "showrunner_prompt"
+      ],
+      "external_readers": [
+        "import_pipeline.py",
+        "web_ui.py"
+      ],
+      "patch_sites": 1,
+      "moves_at": "2.1"
+    },
+    {
+      "name": "DIMENSION_KEYS",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "parse_json_robust",
+        "normalize_analysis",
+        "analyze_scene"
+      ],
+      "external_readers": [
+        "import_pipeline.py"
+      ],
+      "patch_sites": 0,
+      "moves_at": "2.1"
+    },
+    {
+      "name": "EVENT_LOG_LOCK",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "next_event_id",
+        "append_event",
+        "append_chat"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "2.1"
+    },
+    {
+      "name": "IMPROVE_OPTIONS",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "add_scene"
+      ],
+      "external_readers": [
+        "import_pipeline.py"
+      ],
+      "patch_sites": 0,
+      "moves_at": "2.1"
+    },
+    {
+      "name": "_SCENE_FILE_RE",
+      "kind": "global",
+      "owner": "projects",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "project_summaries"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "Phase 3/4 (projects step)"
+    },
+    {
+      "name": "canon_context",
+      "kind": "function",
+      "owner": "canon",
+      "guarded_because": [
+        "patch_target"
+      ],
+      "internal_readers": [
+        "analyze_scene"
+      ],
+      "external_readers": [],
+      "patch_sites": 1,
+      "moves_at": "Phase 3 (canon step)"
+    },
+    {
+      "name": "llm_call",
+      "kind": "function",
+      "owner": "llm",
+      "guarded_because": [
+        "patch_target"
+      ],
+      "internal_readers": [
+        "add_scene",
+        "analyze_scene",
+        "main",
+        "reconcile_scene"
+      ],
+      "external_readers": [
+        "import_pipeline.py",
+        "web_ui.py"
+      ],
+      "patch_sites": 11,
+      "moves_at": "2.2"
+    }
+  ],
+  "shim_surface": [
+    "active_project_name",
+    "add_scene",
+    "aggregated_feedback_constraints",
+    "analysis_prompt",
+    "analyze_scene",
+    "append_chat",
+    "append_event",
+    "apply_audit_extras",
+    "apply_proposals",
+    "apply_reconciliation",
+    "apply_state_updates",
+    "atomic_write",
+    "auditor_prompt",
+    "chat_context",
+    "chat_path",
+    "chat_prompt",
+    "clear_chat",
+    "create_branch",
+    "create_chapter",
+    "create_part",
+    "create_project",
+    "create_style_from_samples",
+    "current_branch",
+    "delete_chapter",
+    "delete_hint",
+    "delete_part",
+    "delete_project",
+    "delete_scene",
+    "delete_skill",
+    "detect_edit",
+    "deterministic_analysis_metrics",
+    "deterministic_scene_checks",
+    "find_fact_support",
+    "flag_downstream",
+    "generate_chapter_summary",
+    "genre_style_rules",
+    "get_structure",
+    "git_commit_scene",
+    "hint_audit",
+    "kb_path",
+    "knowledge_check",
+    "list_branches",
+    "list_hints",
+    "list_skills",
+    "load_analysis",
+    "load_chat",
+    "load_state",
+    "log_failure",
+    "main",
+    "next_event_id",
+    "next_scene_number",
+    "normalize_analysis",
+    "npc_check",
+    "parse_json_robust",
+    "project_base",
+    "project_genre",
+    "project_language",
+    "project_subgenre",
+    "project_summaries",
+    "rebuild_state_from_events",
+    "recent_feedback",
+    "reconcile_scene",
+    "reconciler_prompt",
+    "rename_chapter",
+    "rename_part",
+    "resolve_hint",
+    "retrieve_relevant_scenes",
+    "save_analysis_plan",
+    "save_feedback",
+    "save_hint",
+    "save_skill",
+    "save_snapshot",
+    "scan_for_edits",
+    "set_active_chapter",
+    "sha256_file",
+    "showrunner_prompt",
+    "skills_prompt_block",
+    "split_chat_reply",
+    "split_scene_and_choices",
+    "switch_branch",
+    "switch_project",
+    "voice_check"
+  ],
+  "transition": [
+    {
+      "file": "test_adversarial.py",
+      "line": 30,
+      "test": "test_knowledge_isolation_secret_leak",
+      "tests_affected": [
+        "test_knowledge_isolation_secret_leak"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.showrunner_prompt"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 62,
+      "test": "test_knowledge_check_catches_leak",
+      "tests_affected": [
+        "test_knowledge_check_catches_leak"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.knowledge_check"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 86,
+      "test": "test_timeline_character_presence",
+      "tests_affected": [
+        "test_timeline_character_presence"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_audit_extras"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 116,
+      "test": "test_deleted_event_retcon",
+      "tests_affected": [
+        "test_deleted_event_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 156,
+      "test": "test_deleted_event_retcon",
+      "tests_affected": [
+        "test_deleted_event_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 190,
+      "test": "test_voice_differentiation",
+      "tests_affected": [
+        "test_voice_differentiation"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.voice_check"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 27,
+      "test": "test_leaky_secret_knowledge_isolation",
+      "tests_affected": [
+        "test_leaky_secret_knowledge_isolation"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.auditor_prompt",
+        "studio.reconciler_prompt",
+        "studio.showrunner_prompt"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 64,
+      "test": "test_leaky_secret_knowledge_boundary",
+      "tests_affected": [
+        "test_leaky_secret_knowledge_boundary"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.knowledge_check"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 82,
+      "test": "test_impossible_appearance_timeline",
+      "tests_affected": [
+        "test_impossible_appearance_timeline"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_audit_extras"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 131,
+      "test": "test_deleted_promise_retcon",
+      "tests_affected": [
+        "test_deleted_promise_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 170,
+      "test": "test_deleted_promise_retcon",
+      "tests_affected": [
+        "test_deleted_promise_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 201,
+      "test": "test_identical_voices_detection",
+      "tests_affected": [
+        "test_identical_voices_detection"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.voice_check"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 225,
+      "test": "test_npc_consistency_check",
+      "tests_affected": [
+        "test_npc_consistency_check"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.npc_check"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_analysis_context.py",
+      "line": 47,
+      "test": "test_analyze_novel_ignores_active_project_canon",
+      "tests_affected": [
+        "test_analyze_novel_ignores_active_project_canon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.canon_context",
+      "after_phase2": "studio.canon_context",
+      "after_phase3": "canon.canon_context",
+      "after_phase4": "canon.canon_context",
+      "consumers": [
+        "import_pipeline.analyze_novel"
+      ],
+      "exemption": "guard-style: the test asserts analyze_novel never calls canon_context; break-the-mock is a no-op by design. The patch must point at canon.canon_context."
+    },
+    {
+      "file": "test_analysis_context.py",
+      "line": 48,
+      "test": "test_analyze_novel_ignores_active_project_canon",
+      "tests_affected": [
+        "test_analyze_novel_ignores_active_project_canon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "import_pipeline.analyze_novel"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 72,
+      "test": "_pin",
+      "tests_affected": [
+        "test_add_scene_entry_point",
+        "test_analyze_novel_flat_keys",
+        "test_generate_one_stream_fast",
+        "test_improve_scene_entry_point",
+        "test_main_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "import_pipeline.analyze_novel",
+        "import_pipeline.improve_scene",
+        "studio.add_scene",
+        "studio.main",
+        "web_ui.generate_one_stream"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 73,
+      "test": "_pin",
+      "tests_affected": [
+        "test_add_scene_entry_point",
+        "test_analyze_novel_flat_keys",
+        "test_generate_one_stream_fast",
+        "test_improve_scene_entry_point",
+        "test_main_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.CONFIG",
+      "after_phase2": "core.CONFIG",
+      "after_phase3": "core.CONFIG",
+      "after_phase4": "core.CONFIG",
+      "consumers": [
+        "import_pipeline.analyze_novel",
+        "import_pipeline.improve_scene",
+        "studio.add_scene",
+        "studio.main",
+        "web_ui.generate_one_stream"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 104,
+      "test": "test_generate_one_stream_fast",
+      "tests_affected": [
+        "test_generate_one_stream_fast"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "web_ui.generate_one_stream"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 129,
+      "test": "test_main_entry_point",
+      "tests_affected": [
+        "test_main_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.main"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 131,
+      "test": "test_main_entry_point",
+      "tests_affected": [
+        "test_main_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "builtins.input",
+      "after_phase2": "builtins.input",
+      "after_phase3": "builtins.input",
+      "after_phase4": "builtins.input",
+      "consumers": [
+        "studio.main"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 144,
+      "test": "test_add_scene_entry_point",
+      "tests_affected": [
+        "test_add_scene_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.add_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 163,
+      "test": "test_improve_scene_entry_point",
+      "tests_affected": [
+        "test_improve_scene_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "import_pipeline.improve_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 176,
+      "test": "test_analyze_novel_flat_keys",
+      "tests_affected": [
+        "test_analyze_novel_flat_keys"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "import_pipeline.analyze_novel"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 17,
+      "test": "test_load_chat_empty_when_missing",
+      "tests_affected": [
+        "test_load_chat_empty_when_missing"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.load_chat"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 23,
+      "test": "test_append_and_load_chat_round_trip",
+      "tests_affected": [
+        "test_append_and_load_chat_round_trip"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.append_chat",
+        "studio.load_chat"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 33,
+      "test": "test_clear_chat_removes_file_scene_2",
+      "tests_affected": [
+        "test_clear_chat_removes_file_scene_2"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.append_chat",
+        "studio.clear_chat",
+        "studio.load_chat"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 92,
+      "test": "test_chat_context_assembles_expected_keys",
+      "tests_affected": [
+        "test_chat_context_assembles_expected_keys"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.chat_context"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 105,
+      "test": "test_chat_context_truncates_scene_text",
+      "tests_affected": [
+        "test_chat_context_truncates_scene_text"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.chat_context"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 114,
+      "test": "test_chat_context_includes_analysis_when_cached",
+      "tests_affected": [
+        "test_chat_context_includes_analysis_when_cached"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.chat_context"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 127,
+      "test": "test_chat_context_excludes_analysis_when_toggled_off",
+      "tests_affected": [
+        "test_chat_context_excludes_analysis_when_toggled_off"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.chat_context"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 137,
+      "test": "test_clear_chat_removes_file_scene_3",
+      "tests_affected": [
+        "test_clear_chat_removes_file_scene_3"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.append_chat",
+        "studio.clear_chat",
+        "studio.load_chat"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_fail_safes.py",
+      "line": 19,
+      "test": "test_genre_style_rules_degrades_on_bad_json",
+      "tests_affected": [
+        "test_genre_style_rules_degrades_on_bad_json"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.genre_style_rules"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 132,
+      "test": "test_detect_edit_clean",
+      "tests_affected": [
+        "test_detect_edit_clean"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.detect_edit"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 144,
+      "test": "test_detect_edit_dirty",
+      "tests_affected": [
+        "test_detect_edit_dirty"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.detect_edit"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 155,
+      "test": "test_detect_edit_missing_meta",
+      "tests_affected": [
+        "test_detect_edit_missing_meta"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.detect_edit"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 162,
+      "test": "test_scan_for_edits",
+      "tests_affected": [
+        "test_scan_for_edits"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.scan_for_edits"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 178,
+      "test": "test_rebuild_respects_retcon",
+      "tests_affected": [
+        "test_rebuild_respects_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.rebuild_state_from_events"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 198,
+      "test": "test_rebuild_applies_non_nullified",
+      "tests_affected": [
+        "test_rebuild_applies_non_nullified"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.rebuild_state_from_events"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 215,
+      "test": "test_flag_downstream_filters_by_scene",
+      "tests_affected": [
+        "test_flag_downstream_filters_by_scene"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.flag_downstream"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 229,
+      "test": "test_apply_proposals_skips_invalid_ids",
+      "tests_affected": [
+        "test_apply_proposals_skips_invalid_ids"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_proposals"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 239,
+      "test": "test_apply_proposals_appends_retcon",
+      "tests_affected": [
+        "test_apply_proposals_appends_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_proposals"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 256,
+      "test": "test_reconcile_scene_no_snapshot",
+      "tests_affected": [
+        "test_reconcile_scene_no_snapshot"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 266,
+      "test": "test_retrieve_relevant_scenes",
+      "tests_affected": [
+        "test_retrieve_relevant_scenes"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.retrieve_relevant_scenes"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 278,
+      "test": "test_find_fact_support",
+      "tests_affected": [
+        "test_find_fact_support"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.find_fact_support"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 293,
+      "test": "test_phase2_exit_flow",
+      "tests_affected": [
+        "test_phase2_exit_flow"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 345,
+      "test": "test_phase2_exit_flow",
+      "tests_affected": [
+        "test_phase2_exit_flow"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 382,
+      "test": "test_reconcile_scene_no_change",
+      "tests_affected": [
+        "test_reconcile_scene_no_change"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 394,
+      "test": "test_reconcile_scene_with_mock",
+      "tests_affected": [
+        "test_reconcile_scene_with_mock"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 415,
+      "test": "test_reconcile_scene_with_mock",
+      "tests_affected": [
+        "test_reconcile_scene_with_mock"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 427,
+      "test": "test_project_summaries",
+      "tests_affected": [
+        "test_project_summaries"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.project_summaries"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 472,
+      "test": "test_phase1_exit_flow",
+      "tests_affected": [
+        "test_phase1_exit_flow"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.reconcile_scene",
+        "studio.scan_for_edits"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 509,
+      "test": "test_phase1_exit_flow",
+      "tests_affected": [
+        "test_phase1_exit_flow"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.reconcile_scene",
+        "studio.scan_for_edits"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 546,
+      "test": "test_create_project_with_premise",
+      "tests_affected": [
+        "test_create_project_with_premise"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 572,
+      "test": "test_create_project_char_ids",
+      "tests_affected": [
+        "test_create_project_char_ids"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 582,
+      "test": "test_create_project_duplicate_name_rejected",
+      "tests_affected": [
+        "test_create_project_duplicate_name_rejected"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 589,
+      "test": "test_create_project_missing_fields",
+      "tests_affected": [
+        "test_create_project_missing_fields"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 604,
+      "test": "test_create_project_no_lore_template",
+      "tests_affected": [
+        "test_create_project_no_lore_template"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 611,
+      "test": "test_create_project_empty_characters_writes_empty",
+      "tests_affected": [
+        "test_create_project_empty_characters_writes_empty"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    }
+  ],
+  "module_all": {
+    "analysis": [
+      "ANALYSIS_PLACEHOLDERS",
+      "_is_analysis_placeholder",
+      "analysis_prompt",
+      "analyze_scene",
+      "deterministic_analysis_metrics",
+      "deterministic_scene_checks",
+      "knowledge_check",
+      "load_analysis",
+      "normalize_analysis",
+      "npc_check",
+      "save_analysis_plan",
+      "voice_check"
+    ],
+    "canon": [
+      "apply_audit_extras",
+      "canon_context"
+    ],
+    "chat": [
+      "CHAT_ACTIONS",
+      "_detect_language",
+      "_validate_action",
+      "append_chat",
+      "chat_context",
+      "chat_path",
+      "chat_prompt",
+      "clear_chat",
+      "load_chat",
+      "split_chat_reply"
+    ],
+    "cli": [
+      "main"
+    ],
+    "core": [
+      "BASE",
+      "CONFIG",
+      "DIMENSION_KEYS",
+      "EVENT_LOG_LOCK",
+      "IMPROVE_OPTIONS",
+      "_active_project_file",
+      "_projects_dir",
+      "atomic_write",
+      "genre_style_rules",
+      "kb_path",
+      "log_failure",
+      "parse_json_robust",
+      "project_base",
+      "project_config",
+      "project_genre",
+      "project_language",
+      "project_subgenre",
+      "sha256_file"
+    ],
+    "events": [
+      "_nullified_ids",
+      "append_event",
+      "apply_proposals",
+      "find_fact_support",
+      "next_event_id"
+    ],
+    "generation": [
+      "add_scene",
+      "apply_reconciliation",
+      "auditor_prompt",
+      "reconcile_scene",
+      "reconciler_prompt",
+      "showrunner_prompt",
+      "split_scene_and_choices"
+    ],
+    "hints": [
+      "_write_hints",
+      "delete_hint",
+      "hint_audit",
+      "list_hints",
+      "resolve_hint",
+      "save_hint"
+    ],
+    "llm": [
+      "API_KEY",
+      "BASE_URL",
+      "api_keys",
+      "llm_call",
+      "log_usage"
+    ],
+    "projects": [
+      "_SCENE_FILE_RE",
+      "active_project_name",
+      "create_branch",
+      "create_project",
+      "create_style_from_samples",
+      "current_branch",
+      "delete_project",
+      "list_branches",
+      "list_projects",
+      "project_summaries",
+      "switch_branch",
+      "switch_project"
+    ],
+    "scenes": [
+      "aggregated_feedback_constraints",
+      "detect_edit",
+      "feedback_path",
+      "flag_downstream",
+      "git_commit_scene",
+      "next_scene_number",
+      "recent_feedback",
+      "retrieve_relevant_scenes",
+      "save_feedback",
+      "save_snapshot",
+      "scan_for_edits",
+      "snapshot_path"
+    ],
+    "skills": [
+      "delete_skill",
+      "list_skills",
+      "load_active_skills",
+      "save_skill",
+      "skills_dir",
+      "skills_prompt_block"
+    ],
+    "state": [
+      "apply_state_updates",
+      "load_state",
+      "rebuild_state_from_events"
+    ],
+    "structure": [
+      "_default_structure",
+      "_find_chapter",
+      "_find_part",
+      "_save_structure",
+      "_scene_numbers",
+      "_structure_path",
+      "create_chapter",
+      "create_part",
+      "delete_chapter",
+      "delete_part",
+      "delete_scene",
+      "generate_chapter_summary",
+      "get_structure",
+      "rename_chapter",
+      "rename_part",
+      "set_active_chapter"
+    ],
+    "studio": [
+      "active_project_name",
+      "add_scene",
+      "aggregated_feedback_constraints",
+      "analysis_prompt",
+      "analyze_scene",
+      "append_chat",
+      "append_event",
+      "apply_audit_extras",
+      "apply_proposals",
+      "apply_reconciliation",
+      "apply_state_updates",
+      "atomic_write",
+      "auditor_prompt",
+      "chat_context",
+      "chat_path",
+      "chat_prompt",
+      "clear_chat",
+      "create_branch",
+      "create_chapter",
+      "create_part",
+      "create_project",
+      "create_style_from_samples",
+      "current_branch",
+      "delete_chapter",
+      "delete_hint",
+      "delete_part",
+      "delete_project",
+      "delete_scene",
+      "delete_skill",
+      "detect_edit",
+      "deterministic_analysis_metrics",
+      "deterministic_scene_checks",
+      "find_fact_support",
+      "flag_downstream",
+      "generate_chapter_summary",
+      "genre_style_rules",
+      "get_structure",
+      "git_commit_scene",
+      "hint_audit",
+      "kb_path",
+      "knowledge_check",
+      "list_branches",
+      "list_hints",
+      "list_skills",
+      "load_analysis",
+      "load_chat",
+      "load_state",
+      "log_failure",
+      "main",
+      "next_event_id",
+      "next_scene_number",
+      "normalize_analysis",
+      "npc_check",
+      "parse_json_robust",
+      "project_base",
+      "project_genre",
+      "project_language",
+      "project_subgenre",
+      "project_summaries",
+      "rebuild_state_from_events",
+      "recent_feedback",
+      "reconcile_scene",
+      "reconciler_prompt",
+      "rename_chapter",
+      "rename_part",
+      "resolve_hint",
+      "retrieve_relevant_scenes",
+      "save_analysis_plan",
+      "save_feedback",
+      "save_hint",
+      "save_skill",
+      "save_snapshot",
+      "scan_for_edits",
+      "set_active_chapter",
+      "sha256_file",
+      "showrunner_prompt",
+      "skills_prompt_block",
+      "split_chat_reply",
+      "split_scene_and_choices",
+      "switch_branch",
+      "switch_project",
+      "voice_check"
+    ]
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "guarded": [
+    {
+      "name": "ANALYSIS_PLACEHOLDERS",
+      "kind": "global",
+      "owner": "analysis",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "_is_analysis_placeholder"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "Phase 3/4 (analysis step)"
+    },
+    {
+      "name": "API_KEY",
+      "kind": "global",
+      "owner": "llm",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "api_keys",
+        "main"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "2.2"
+    },
+    {
+      "name": "BASE",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": [
+        "module_level_non_callable",
+        "patch_target"
+      ],
+      "internal_readers": [
+        "CONFIG (module-level)",
+        "_active_project_file",
+        "_projects_dir",
+        "genre_style_rules",
+        "project_base"
+      ],
+      "external_readers": [],
+      "patch_sites": 44,
+      "moves_at": "2.1"
+    },
+    {
+      "name": "BASE_URL",
+      "kind": "global",
+      "owner": "llm",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "llm_call"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "2.2"
+    },
+    {
+      "name": "CHAT_ACTIONS",
+      "kind": "global",
+      "owner": "chat",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "_validate_action"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "Phase 3/4 (chat step)"
+    },
+    {
+      "name": "CONFIG",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": [
+        "module_level_non_callable",
+        "patch_target"
+      ],
+      "internal_readers": [
+        "BASE_URL (module-level)",
+        "add_scene",
+        "analyze_scene",
+        "api_keys",
+        "log_usage",
+        "main",
+        "reconcile_scene",
+        "showrunner_prompt"
+      ],
+      "external_readers": [
+        "import_pipeline.py",
+        "web_ui.py"
+      ],
+      "patch_sites": 1,
+      "moves_at": "2.1"
+    },
+    {
+      "name": "DIMENSION_KEYS",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "parse_json_robust",
+        "normalize_analysis",
+        "analyze_scene"
+      ],
+      "external_readers": [
+        "import_pipeline.py"
+      ],
+      "patch_sites": 0,
+      "moves_at": "2.1"
+    },
+    {
+      "name": "EVENT_LOG_LOCK",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "next_event_id",
+        "append_event",
+        "append_chat"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "2.1"
+    },
+    {
+      "name": "IMPROVE_OPTIONS",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "add_scene"
+      ],
+      "external_readers": [
+        "import_pipeline.py"
+      ],
+      "patch_sites": 0,
+      "moves_at": "2.1"
+    },
+    {
+      "name": "_SCENE_FILE_RE",
+      "kind": "global",
+      "owner": "projects",
+      "guarded_because": [
+        "module_level_non_callable"
+      ],
+      "internal_readers": [
+        "project_summaries"
+      ],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "Phase 3/4 (projects step)"
+    },
+    {
+      "name": "canon_context",
+      "kind": "function",
+      "owner": "canon",
+      "guarded_because": [
+        "patch_target"
+      ],
+      "internal_readers": [
+        "analyze_scene"
+      ],
+      "external_readers": [],
+      "patch_sites": 1,
+      "moves_at": "Phase 3 (canon step)"
+    },
+    {
+      "name": "llm_call",
+      "kind": "function",
+      "owner": "llm",
+      "guarded_because": [
+        "patch_target"
+      ],
+      "internal_readers": [
+        "add_scene",
+        "analyze_scene",
+        "main",
+        "reconcile_scene"
+      ],
+      "external_readers": [
+        "import_pipeline.py",
+        "web_ui.py"
+      ],
+      "patch_sites": 11,
+      "moves_at": "2.2"
+    }
+  ],
+  "external_patch_targets": [
+    {
+      "name": "builtins.input",
+      "kind": "external",
+      "owner": "builtins",
+      "guarded_because": [
+        "patch_target"
+      ],
+      "note": "Not defined in a project module; never moves. Included so the guarded set covers every Phase 0.6 patch target."
+    }
+  ]
+}

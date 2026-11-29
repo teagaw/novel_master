@@ -1,0 +1,1058 @@
+{
+  "source": "patch_inventory.json + test AST",
+  "entries": [
+    {
+      "file": "test_adversarial.py",
+      "line": 30,
+      "test": "test_knowledge_isolation_secret_leak",
+      "tests_affected": [
+        "test_knowledge_isolation_secret_leak"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.showrunner_prompt"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 62,
+      "test": "test_knowledge_check_catches_leak",
+      "tests_affected": [
+        "test_knowledge_check_catches_leak"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.knowledge_check"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 86,
+      "test": "test_timeline_character_presence",
+      "tests_affected": [
+        "test_timeline_character_presence"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_audit_extras"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 116,
+      "test": "test_deleted_event_retcon",
+      "tests_affected": [
+        "test_deleted_event_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 156,
+      "test": "test_deleted_event_retcon",
+      "tests_affected": [
+        "test_deleted_event_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial.py",
+      "line": 190,
+      "test": "test_voice_differentiation",
+      "tests_affected": [
+        "test_voice_differentiation"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.voice_check"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 27,
+      "test": "test_leaky_secret_knowledge_isolation",
+      "tests_affected": [
+        "test_leaky_secret_knowledge_isolation"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.auditor_prompt",
+        "studio.reconciler_prompt",
+        "studio.showrunner_prompt"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 64,
+      "test": "test_leaky_secret_knowledge_boundary",
+      "tests_affected": [
+        "test_leaky_secret_knowledge_boundary"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.knowledge_check"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 82,
+      "test": "test_impossible_appearance_timeline",
+      "tests_affected": [
+        "test_impossible_appearance_timeline"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_audit_extras"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 131,
+      "test": "test_deleted_promise_retcon",
+      "tests_affected": [
+        "test_deleted_promise_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 170,
+      "test": "test_deleted_promise_retcon",
+      "tests_affected": [
+        "test_deleted_promise_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 201,
+      "test": "test_identical_voices_detection",
+      "tests_affected": [
+        "test_identical_voices_detection"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.voice_check"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_adversarial_novels.py",
+      "line": 225,
+      "test": "test_npc_consistency_check",
+      "tests_affected": [
+        "test_npc_consistency_check"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.npc_check"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_analysis_context.py",
+      "line": 47,
+      "test": "test_analyze_novel_ignores_active_project_canon",
+      "tests_affected": [
+        "test_analyze_novel_ignores_active_project_canon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.canon_context",
+      "after_phase2": "studio.canon_context",
+      "after_phase3": "canon.canon_context",
+      "after_phase4": "canon.canon_context",
+      "consumers": [
+        "import_pipeline.analyze_novel"
+      ],
+      "exemption": "guard-style: the test asserts analyze_novel never calls canon_context; break-the-mock is a no-op by design. The patch must point at canon.canon_context."
+    },
+    {
+      "file": "test_analysis_context.py",
+      "line": 48,
+      "test": "test_analyze_novel_ignores_active_project_canon",
+      "tests_affected": [
+        "test_analyze_novel_ignores_active_project_canon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "import_pipeline.analyze_novel"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 72,
+      "test": "_pin",
+      "tests_affected": [
+        "test_add_scene_entry_point",
+        "test_analyze_novel_flat_keys",
+        "test_generate_one_stream_fast",
+        "test_improve_scene_entry_point",
+        "test_main_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "import_pipeline.analyze_novel",
+        "import_pipeline.improve_scene",
+        "studio.add_scene",
+        "studio.main",
+        "web_ui.generate_one_stream"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 73,
+      "test": "_pin",
+      "tests_affected": [
+        "test_add_scene_entry_point",
+        "test_analyze_novel_flat_keys",
+        "test_generate_one_stream_fast",
+        "test_improve_scene_entry_point",
+        "test_main_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.CONFIG",
+      "after_phase2": "core.CONFIG",
+      "after_phase3": "core.CONFIG",
+      "after_phase4": "core.CONFIG",
+      "consumers": [
+        "import_pipeline.analyze_novel",
+        "import_pipeline.improve_scene",
+        "studio.add_scene",
+        "studio.main",
+        "web_ui.generate_one_stream"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 104,
+      "test": "test_generate_one_stream_fast",
+      "tests_affected": [
+        "test_generate_one_stream_fast"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "web_ui.generate_one_stream"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 129,
+      "test": "test_main_entry_point",
+      "tests_affected": [
+        "test_main_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.main"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 131,
+      "test": "test_main_entry_point",
+      "tests_affected": [
+        "test_main_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "builtins.input",
+      "after_phase2": "builtins.input",
+      "after_phase3": "builtins.input",
+      "after_phase4": "builtins.input",
+      "consumers": [
+        "studio.main"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 144,
+      "test": "test_add_scene_entry_point",
+      "tests_affected": [
+        "test_add_scene_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.add_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 163,
+      "test": "test_improve_scene_entry_point",
+      "tests_affected": [
+        "test_improve_scene_entry_point"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "import_pipeline.improve_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_characterization.py",
+      "line": 176,
+      "test": "test_analyze_novel_flat_keys",
+      "tests_affected": [
+        "test_analyze_novel_flat_keys"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "import_pipeline.analyze_novel"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 17,
+      "test": "test_load_chat_empty_when_missing",
+      "tests_affected": [
+        "test_load_chat_empty_when_missing"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.load_chat"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 23,
+      "test": "test_append_and_load_chat_round_trip",
+      "tests_affected": [
+        "test_append_and_load_chat_round_trip"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.append_chat",
+        "studio.load_chat"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 33,
+      "test": "test_clear_chat_removes_file_scene_2",
+      "tests_affected": [
+        "test_clear_chat_removes_file_scene_2"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.append_chat",
+        "studio.clear_chat",
+        "studio.load_chat"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 92,
+      "test": "test_chat_context_assembles_expected_keys",
+      "tests_affected": [
+        "test_chat_context_assembles_expected_keys"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.chat_context"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 105,
+      "test": "test_chat_context_truncates_scene_text",
+      "tests_affected": [
+        "test_chat_context_truncates_scene_text"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.chat_context"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 114,
+      "test": "test_chat_context_includes_analysis_when_cached",
+      "tests_affected": [
+        "test_chat_context_includes_analysis_when_cached"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.chat_context"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 127,
+      "test": "test_chat_context_excludes_analysis_when_toggled_off",
+      "tests_affected": [
+        "test_chat_context_excludes_analysis_when_toggled_off"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.chat_context"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_chat.py",
+      "line": 137,
+      "test": "test_clear_chat_removes_file_scene_3",
+      "tests_affected": [
+        "test_clear_chat_removes_file_scene_3"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.append_chat",
+        "studio.clear_chat",
+        "studio.load_chat"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_fail_safes.py",
+      "line": 19,
+      "test": "test_genre_style_rules_degrades_on_bad_json",
+      "tests_affected": [
+        "test_genre_style_rules_degrades_on_bad_json"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.genre_style_rules"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 132,
+      "test": "test_detect_edit_clean",
+      "tests_affected": [
+        "test_detect_edit_clean"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.detect_edit"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 144,
+      "test": "test_detect_edit_dirty",
+      "tests_affected": [
+        "test_detect_edit_dirty"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.detect_edit"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 155,
+      "test": "test_detect_edit_missing_meta",
+      "tests_affected": [
+        "test_detect_edit_missing_meta"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.detect_edit"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 162,
+      "test": "test_scan_for_edits",
+      "tests_affected": [
+        "test_scan_for_edits"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.scan_for_edits"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 178,
+      "test": "test_rebuild_respects_retcon",
+      "tests_affected": [
+        "test_rebuild_respects_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.rebuild_state_from_events"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 198,
+      "test": "test_rebuild_applies_non_nullified",
+      "tests_affected": [
+        "test_rebuild_applies_non_nullified"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.rebuild_state_from_events"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 215,
+      "test": "test_flag_downstream_filters_by_scene",
+      "tests_affected": [
+        "test_flag_downstream_filters_by_scene"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.flag_downstream"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 229,
+      "test": "test_apply_proposals_skips_invalid_ids",
+      "tests_affected": [
+        "test_apply_proposals_skips_invalid_ids"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_proposals"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 239,
+      "test": "test_apply_proposals_appends_retcon",
+      "tests_affected": [
+        "test_apply_proposals_appends_retcon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_proposals"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 256,
+      "test": "test_reconcile_scene_no_snapshot",
+      "tests_affected": [
+        "test_reconcile_scene_no_snapshot"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 266,
+      "test": "test_retrieve_relevant_scenes",
+      "tests_affected": [
+        "test_retrieve_relevant_scenes"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.retrieve_relevant_scenes"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 278,
+      "test": "test_find_fact_support",
+      "tests_affected": [
+        "test_find_fact_support"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.find_fact_support"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 293,
+      "test": "test_phase2_exit_flow",
+      "tests_affected": [
+        "test_phase2_exit_flow"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 345,
+      "test": "test_phase2_exit_flow",
+      "tests_affected": [
+        "test_phase2_exit_flow"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.find_fact_support",
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 382,
+      "test": "test_reconcile_scene_no_change",
+      "tests_affected": [
+        "test_reconcile_scene_no_change"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 394,
+      "test": "test_reconcile_scene_with_mock",
+      "tests_affected": [
+        "test_reconcile_scene_with_mock"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 415,
+      "test": "test_reconcile_scene_with_mock",
+      "tests_affected": [
+        "test_reconcile_scene_with_mock"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.reconcile_scene"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 427,
+      "test": "test_project_summaries",
+      "tests_affected": [
+        "test_project_summaries"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.project_summaries"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 472,
+      "test": "test_phase1_exit_flow",
+      "tests_affected": [
+        "test_phase1_exit_flow"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.reconcile_scene",
+        "studio.scan_for_edits"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 509,
+      "test": "test_phase1_exit_flow",
+      "tests_affected": [
+        "test_phase1_exit_flow"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.llm_call",
+      "after_phase2": "llm.llm_call",
+      "after_phase3": "llm.llm_call",
+      "after_phase4": "llm.llm_call",
+      "consumers": [
+        "studio.apply_reconciliation",
+        "studio.detect_edit",
+        "studio.reconcile_scene",
+        "studio.scan_for_edits"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 546,
+      "test": "test_create_project_with_premise",
+      "tests_affected": [
+        "test_create_project_with_premise"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 572,
+      "test": "test_create_project_char_ids",
+      "tests_affected": [
+        "test_create_project_char_ids"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 582,
+      "test": "test_create_project_duplicate_name_rejected",
+      "tests_affected": [
+        "test_create_project_duplicate_name_rejected"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 589,
+      "test": "test_create_project_missing_fields",
+      "tests_affected": [
+        "test_create_project_missing_fields"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 604,
+      "test": "test_create_project_no_lore_template",
+      "tests_affected": [
+        "test_create_project_no_lore_template"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    },
+    {
+      "file": "test_studio.py",
+      "line": 611,
+      "test": "test_create_project_empty_characters_writes_empty",
+      "tests_affected": [
+        "test_create_project_empty_characters_writes_empty"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.BASE",
+      "after_phase2": "core.BASE",
+      "after_phase3": "core.BASE",
+      "after_phase4": "core.BASE",
+      "consumers": [
+        "studio.create_project"
+      ],
+      "exemption": null
+    }
+  ],
+  "exemptions": [
+    {
+      "file": "test_analysis_context.py",
+      "line": 47,
+      "test": "test_analyze_novel_ignores_active_project_canon",
+      "tests_affected": [
+        "test_analyze_novel_ignores_active_project_canon"
+      ],
+      "kind": "setattr",
+      "target_now": "studio.canon_context",
+      "after_phase2": "studio.canon_context",
+      "after_phase3": "canon.canon_context",
+      "after_phase4": "canon.canon_context",
+      "consumers": [
+        "import_pipeline.analyze_novel"
+      ],
+      "exemption": "guard-style: the test asserts analyze_novel never calls canon_context; break-the-mock is a no-op by design. The patch must point at canon.canon_context."
+    }
+  ],
+  "note": "after_phaseN is the patch target once that phase's extraction has landed. A target that has not moved yet keeps its current module. builtins.input never moves."
+}

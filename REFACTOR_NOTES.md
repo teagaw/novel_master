@@ -167,6 +167,21 @@ Gate 12 verification after Phase 0: live `projects/` and the external backup bot
 
 Phase 0 complete. Phase 1 is read-only and ends the agent's run; Phase 2 starts only on the human's explicit instruction.
 
+## Phase 1 — dependency map (read-only)
+
+Created: `REFACTOR_MAP.md`; `refactor_snapshots/build_refactor_map.py`, `build_refactor_map_md.py`, `gate18_map_completeness.py`; `refactor_snapshots/refactor_map_data.json`, `guarded_names.json`, `shim_surface.json`, `transition_table.json`, `module_all.json`. Modified: this notes file. No runtime file changed.
+
+- 115 definitions (105 functions, 10 globals), each with exactly one destination: core 18, llm 5, scenes 12, skills 6, state 3, canon 2, structure 16, events 5, analysis 12, generation 7, hints 6, chat 10, projects 12, cli 1.
+- Derived graph: 125 cross-module call edges, 14 global-read edges, **0** upward/sideways edges. `REFACTOR_MAP.md` §1.4 records the nine candidate placements that would have created one and the placement that breaks it.
+- Decisions: `apply_audit_extras` → canon (canon-state writes, not event log); `git_commit_scene` → scenes (`add_scene` L3 calls it, so projects L4 would be upward); branch helpers → projects (git ops, only web_ui calls them); `_SCENE_FILE_RE` → projects (only reader `project_summaries`); `main` → cli (135 lines, exceeds the ≤50-line shim rule).
+- Debt recorded, not fixed: the event-log JSONL parse is duplicated in `canon_context`, `rebuild_state_from_events`, and `find_fact_support`/`_nullified_ids`. No shared `read_events()` was introduced (move-only rule).
+- Guarded set: 12 names (10 globals plus `llm_call` and `canon_context`) plus external `builtins.input`. Shim surface: 82 unguarded names. Transition table: 58 patch sites with one guard exemption.
+- `__all__` listed for 15 destination modules plus the facade; `studio.__all__` equals the 82-name surface.
+
+Gates: 18 = 115/115 names, 0 missing, 0 duplicates; 1 = 74 passed, 1 deselected; 2 = prompt baseline matches; 4 = studio/web_ui/import_pipeline/backfill_events import cleanly; 12 = live and backup `projects/` both hash to `30a1c68d…409f` over 125 files. Gates 9/11 are in scope: the only `projects/` and dependency-file paths in `git diff 58880d5` were already dirty before this step and are unchanged (checksum proves it). Code-scoped status contains only the Phase 1 artifacts.
+
+Phase 1 exit gate: all items pass. Phase 2 starts only on the human's explicit instruction.
+
 ## Informational baseline (before Phase 0.3)
 
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
