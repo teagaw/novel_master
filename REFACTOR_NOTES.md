@@ -367,3 +367,19 @@ Result: `studio.py` is a 103-line facade; 14 implementation modules exist at lay
 - `python -m pytest --collect-only -q -p no:cov`: 68 tests collected, 1 deselected (`test_generate_one_stream`, slow).
 - `python -m pytest -q -p no:cov`: 68 passed, 1 deselected in 6.61s.
 - This is informational. Phase 0.9 records the final baseline that gates compare against.
+
+## Phase 6.0.1 — baseline
+
+Branch `phase6/extensibility` created from tag `refactor-phase4-done` (`7b570ea`) in an isolated worktree. The three frozen `projects/` files were restored into the worktree as unstaged data so gate 12 could match the backup; no other file differs from the tag.
+
+Gates run from `products/novel_master`:
+
+- Gate 1: `python -m pytest -q -p no:cov` → **76 passed, 1 deselected**.
+- Gate 2: `python refactor_snapshots/prompt_snapshot.py` → baseline matches (five prompt hashes unchanged). Gate 2 uses the legacy hardcoded baseline until step 6.0.5 rewires it.
+- Gates 3/5/9/10/11/12/13a/13b/14/16/17: `python refactor_snapshots/gates_phase2.py` → all PASS, including gate 12 checksum `30a1c68de2616a1c12eda39fd4cb28488af8cd076594dd990390f6ca544e409f` over 125 files, matching the external backup.
+- Gate 4: fresh-interpreter `import` of all 18 implementation modules → all exit 0.
+- Gates 8 and 15a/15b: `python refactor_snapshots/check_facade.py` → all PASS (103-line facade, 82-name surface, no guarded re-export).
+- Gate 20: `python refactor_snapshots/replay_entry_points.py` → records identical, rc 0, baseline restored.
+- Gate 6 is not applicable; gate 18 is historical and not run; gate 7 is recorded from earlier phases. Gates 21/23/24/25/26 do not exist until their named steps.
+
+Server on port 8765: not listening. Code-scoped tree clean except the three frozen files. No runtime code or prompt string changed.
