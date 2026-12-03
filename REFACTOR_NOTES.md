@@ -393,3 +393,12 @@ Deleted: none.
 `prompt_baseline.json` SHA-256 before and after: `e215cd6072efc4a7d8b8fc8978acb3fbb4dfc34f07952cd3243ac879881e2c5f` (byte-unchanged).
 
 Scratch proofs (all passed on copies, no shipped prompt changed): unmodified tree green with the seed entry; a one-character prompt change turns gate 2 red with MISMATCH; an extra approved entry with inline hashes is selected only when its file is shipped; the immutable `prompt_baseline.json` is unchanged. Gate 23(c)'s file-list rule is exempt at this seed-creation commit because it also rewires the selector; from 6.0.6 onward the rule applies without exemption.
+
+## Phase 6.0.6 — header checker (gate 26)
+
+Created: `refactor_snapshots/check_headers.py` and `refactor_snapshots/header_allowlist.json`.
+Modified: this notes file. Deleted: none. No runtime module changed.
+
+Binding categories are recorded in `PHASE6_MAP.md`. Command `python refactor_snapshots/check_headers.py <18 module files>` → PASS: every module imports in a fresh interpreter and no unbound name was found outside the allowlist. Scratch proof: a copy of `analysis.py` with `import canon` removed produced a FAIL finding; an unmodified tree stayed green.
+
+The allowlist holds five pre-existing findings with reasons: `llm.py:111 json`, `structure.py:18 re`, and `structure.py:40/61/98 uuid`. Those are true missing imports in untouched functions that are only reached at call time; fixing them would change runtime code in a no-behavior-change step, so they are recorded as debt. Gate 26 still fails on any new unbound name.

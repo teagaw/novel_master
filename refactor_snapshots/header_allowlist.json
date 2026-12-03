@@ -1,0 +1,16 @@
+{
+  "allow": [
+    "llm.py:111 json",
+    "structure.py:18 re",
+    "structure.py:40 uuid",
+    "structure.py:61 uuid",
+    "structure.py:98 uuid"
+  ],
+  "reasons": {
+    "llm.py:111 json": "Pre-existing missing import in log_usage; the module imports cleanly because log_usage is deferred until called. Fixing it would change runtime code in a no-behavior-change step; recorded as debt, not a Phase 6 regression.",
+    "structure.py:18 re": "Pre-existing missing import in _scene_numbers; same accepted debt as above.",
+    "structure.py:40 uuid": "Pre-existing missing import in _default_structure; same accepted debt as above.",
+    "structure.py:61 uuid": "Pre-existing missing import in _default_structure; same accepted debt as above.",
+    "structure.py:98 uuid": "Pre-existing missing import in _default_structure; same accepted debt as above."
+  }
+}
