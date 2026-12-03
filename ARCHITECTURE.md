@@ -49,6 +49,12 @@ imported directly, and most importers still reach them through the facade.
 When a guarded name moves, every reader and every test patch moves in the same
 commit.
 
+Phase 6 guarded values (added at 6.1.1):
+
+- `core.EXTENSIONS` — owner `core`; readers `build_dimension_order`, `load_extensions`; no patch sites; phase 6.1.1.
+- `core.EXTENSION_LIMITS` — owner `core`; reader `validate_extensions`; no patch sites; phase 6.1.1.
+- `core.DIMENSION_ORDER` — owner `core`; readers `analysis.py`, `test_extensibility.py`; no patch sites; phase 6.1.1.
+
 ## Frozen-at-import values
 
 `llm.API_KEY` and `llm.BASE_URL` are evaluated once when `llm.py` is imported,

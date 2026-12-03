@@ -1052,6 +1052,51 @@
         "import_pipeline.analyze_novel"
       ],
       "exemption": "guard-style: the test asserts analyze_novel never calls canon_context; break-the-mock is a no-op by design. The patch must point at canon.canon_context."
+    },
+    {
+      "file": null,
+      "line": null,
+      "test": null,
+      "tests_affected": [],
+      "kind": "module_level_non_callable",
+      "target_now": "core.EXTENSIONS",
+      "after_phase2": null,
+      "after_phase3": null,
+      "after_phase4": null,
+      "consumers": ["build_dimension_order", "load_extensions"],
+      "exemption": null,
+      "phase": "6.1.1",
+      "reason": "new guarded value with no patch sites at creation"
+    },
+    {
+      "file": null,
+      "line": null,
+      "test": null,
+      "tests_affected": [],
+      "kind": "module_level_non_callable",
+      "target_now": "core.EXTENSION_LIMITS",
+      "after_phase2": null,
+      "after_phase3": null,
+      "after_phase4": null,
+      "consumers": ["validate_extensions"],
+      "exemption": null,
+      "phase": "6.1.1",
+      "reason": "new guarded value with no patch sites at creation"
+    },
+    {
+      "file": null,
+      "line": null,
+      "test": null,
+      "tests_affected": [],
+      "kind": "module_level_non_callable",
+      "target_now": "core.DIMENSION_ORDER",
+      "after_phase2": null,
+      "after_phase3": null,
+      "after_phase4": null,
+      "consumers": ["analysis.py", "test_extensibility.py"],
+      "exemption": null,
+      "phase": "6.1.1",
+      "reason": "new guarded value with no patch sites at creation"
     }
   ],
   "note": "after_phaseN is the patch target once that phase's extraction has landed. A target that has not moved yet keeps its current module. builtins.input never moves."

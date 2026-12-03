@@ -4,6 +4,8 @@ These tests pin behavior that exists today; they are not TDD red tests for new c
 """
 import json
 
+import pytest
+
 import core
 import generation
 import import_pipeline
@@ -84,3 +86,54 @@ def test_unknown_improve_key_silently_dropped(tmp_path, monkeypatch):
     improve_dir = captured["improve_dir"]
     assert "not_a_real_option" not in improve_dir
     assert core.IMPROVE_OPTIONS["add_details"] in improve_dir
+
+
+BASE_ORDER = ("prose_quality", "dialogue", "pacing", "character_voice",
+              "continuity", "immersion", "motivation", "power_balance")
+
+
+def test_load_default_bytes_and_base_values(tmp_path):
+    path = tmp_path / "extensions.json"
+    path.write_bytes(b'{"version": 1}\n')
+    data = core.load_extensions(path)
+    assert data["analysis_dimensions"] == []
+    assert data["improve_options"] == []
+    assert core.build_dimension_order(data) == BASE_ORDER
+    assert {k for d in data["analysis_dimensions"] for k in (d["key"],)} == set()
+
+
+def test_missing_file_means_no_extensions(tmp_path):
+    data = core.load_extensions(tmp_path / "absent.json")
+    assert data["analysis_dimensions"] == []
+    assert data["improve_options"] == []
+
+
+def test_validation_names_the_bad_entry(tmp_path):
+    bad = {"version": 1, "analysis_dimensions": [
+        {"key": "point_of_view", "label": "Point of View",
+         "prompt_hint": "1-10", "surprise": "x"}]}
+    path = tmp_path / "extensions.json"
+    path.write_text(json.dumps(bad), encoding="utf-8")
+    with pytest.raises(core.ExtensionsError) as exc:
+        core.load_extensions(path)
+    assert "analysis_dimensions" in str(exc.value)
+    assert "point_of_view" in str(exc.value)
+    assert "surprise" in str(exc.value)
+
+
+def test_extension_dimension_appends_in_file_order():
+    data = {"version": 1, "analysis_dimensions": [
+        {"key": "point_of_view", "label": "Point of View", "prompt_hint": "1-10"}]}
+    assert core.build_dimension_order(data) == BASE_ORDER + ("point_of_view",)
+
+
+def test_collision_and_oversize_are_rejected(tmp_path):
+    collision = {"version": 1, "analysis_dimensions": [
+        {"key": "dialogue", "label": "Dialogue", "prompt_hint": "1-10"}]}
+    with pytest.raises(core.ExtensionsError):
+        core.validate_extensions(collision)
+    valid = {"version": 1, "analysis_dimensions": []}
+    path = tmp_path / "big.json"
+    path.write_text(json.dumps(valid) + " " * 1100000, encoding="utf-8")
+    with pytest.raises(core.ExtensionsError):
+        core.validate_extensions(valid, path=path)

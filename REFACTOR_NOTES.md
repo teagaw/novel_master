@@ -133,7 +133,7 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 
 ## Phase 0.9 — final baseline (gate 1)
 
-`python -m pytest -q -p no:cov`: **78 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests and at 6.0.7 for `test_extensibility.py`'s 2 tests; was 74 passed at Phase 0.9).
+`python -m pytest -q -p no:cov`: **83 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests, at 6.0.7 for `test_extensibility.py`'s 2 tests, and at 6.1.1 for 5 loader tests; was 74 passed at Phase 0.9).
 
 | File | Tests |
 | --- | --- |
@@ -145,8 +145,8 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 | `test_analysis_context.py` | 4 |
 | `test_fail_safes.py` | 2 |
 | `test_architecture.py` | 2 |
-| `test_extensibility.py` | 2 |
-| **Total** | **78** |
+| `test_extensibility.py` | 7 |
+| **Total** | **83** |
 
 Deselected: `test_generate_one_stream` (slow, network). Every later gate compares against this table.
 
@@ -411,3 +411,11 @@ Modified: this notes file (Phase 0.9 baseline table now 78 passed, 1 deselected)
 Deleted: none. No runtime code changed.
 
 Test 1 pins that an old-format cache (no signature) is returned as-is by `load_analysis` and by a cache hit in `analyze_scene`, with `llm.llm_call` patched to fail if called. Test 2 pins that an unknown improve-option key is silently dropped by both `import_pipeline.improve_scene` and `generation.add_scene`, while a known key's instruction still reaches the prompt. Both passed on their first run by design: these characterize current behavior rather than drive a change.
+
+## Phase 6.1.1 — loader and fallback
+
+Created: `products/novel_master/extensions.json` (default bytes `{"version": 1}` + LF) and `refactor_snapshots/extensions_default.sha256` (`cedb60dfefb0ead1fa5a3ccb3c68e0ceaf4bb3415df80c79863092f362bd5ab9`).
+Modified: `core.py` (pure `load_extensions`, `validate_extensions`, `base_dimension_order`, `build_dimension_order`, `ExtensionsError`, `EXTENSIONS`, `EXTENSION_LIMITS`, `DIMENSION_ORDER`, derived `DIMENSION_KEYS`; import-time fallback logs through `core.log_failure`); `refactor_snapshots/guarded_names.json`, `refactor_snapshots/transition_table.json`, `ARCHITECTURE.md` (three new guarded values); `test_extensibility.py` (5 new loader tests); this notes file (baseline 83).
+Deleted: none.
+
+Data field names follow `PHASE6_RECONCILIATION.md`: section `analysis_dimensions`, entry fields `key`/`label`/`prompt_hint`; `default_weight` is rejected. `validate_extensions` takes an optional `path` for the byte cap. The five new tests were RED for missing functions, then GREEN after implementation: default bytes, missing file, named bad entry, append order, collision and oversize.

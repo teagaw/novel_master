@@ -155,8 +155,94 @@ def parse_json_robust(text: str) -> dict:
         return best
     raise json.JSONDecodeError("No valid JSON object found", text, 0)
 
-DIMENSION_KEYS = {"prose_quality", "dialogue", "pacing", "character_voice",
-                  "continuity", "immersion", "motivation", "power_balance"}
+class ExtensionsError(ValueError):
+    pass
+
+
+EXTENSION_LIMITS = {
+    "max_bytes": 1048576,
+    "max_entries": 200,
+    "label_max": 60,
+    "hint_max": 400,
+    "instruction_max": 2000,
+}
+
+
+def base_dimension_order():
+    return ("prose_quality", "dialogue", "pacing", "character_voice",
+            "continuity", "immersion", "motivation", "power_balance")
+
+
+def build_dimension_order(extensions):
+    return base_dimension_order() + tuple(
+        entry["key"] for entry in extensions.get("analysis_dimensions", []))
+
+
+def validate_extensions(data, *, path=None):
+    if not isinstance(data, dict):
+        raise ExtensionsError("file: root must be an object")
+    if data.get("version") != 1:
+        raise ExtensionsError("file: version must be 1")
+    sections = {"analysis_dimensions", "improve_options"}
+    for name in sorted(set(data) - {"version"} - sections):
+        raise ExtensionsError(f"file: unknown section {name}")
+    rules = {
+        "analysis_dimensions": {"key", "label", "prompt_hint"},
+        "improve_options": {"key", "label", "instruction"},
+    }
+    for section, allowed in rules.items():
+        entries = data.get(section, [])
+        if not isinstance(entries, list):
+            raise ExtensionsError(f"{section}: must be a list")
+        if len(entries) > EXTENSION_LIMITS["max_entries"]:
+            raise ExtensionsError(f"{section}: too many entries")
+        seen = set()
+        for entry in entries:
+            if not isinstance(entry, dict):
+                raise ExtensionsError(f"{section}: entry must be an object")
+            for field in sorted(set(entry) - allowed):
+                raise ExtensionsError(f"{section} entry {entry.get('key', '?')}: unknown field {field}")
+            key = entry.get("key")
+            if not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9_]{1,31}", key):
+                raise ExtensionsError(f"{section} entry {key!r}: invalid key")
+            if key in seen:
+                raise ExtensionsError(f"{section} entry {key}: duplicate key")
+            seen.add(key)
+            if key in base_dimension_order() or key in IMPROVE_OPTIONS:
+                raise ExtensionsError(f"{section} entry {key}: collides with a base key")
+            label = entry.get("label")
+            if not isinstance(label, str) or not 1 <= len(label) <= EXTENSION_LIMITS["label_max"]:
+                raise ExtensionsError(f"{section} entry {key}: invalid label")
+            field, cap = (("prompt_hint", "hint_max") if section == "analysis_dimensions"
+                          else ("instruction", "instruction_max"))
+            value = entry.get(field)
+            if not isinstance(value, str) or not 1 <= len(value) <= EXTENSION_LIMITS[cap]:
+                raise ExtensionsError(f"{section} entry {key}: invalid {field}")
+    if path is not None and Path(path).exists() and Path(path).stat().st_size > EXTENSION_LIMITS["max_bytes"]:
+        raise ExtensionsError("file: exceeds byte limit")
+
+
+def load_extensions(path):
+    path = Path(path)
+    if not path.exists():
+        return {"analysis_dimensions": [], "improve_options": []}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        validate_extensions(data, path=path)
+    except (json.JSONDecodeError, ExtensionsError) as exc:
+        raise ExtensionsError(f"{path.name}: {exc}") from exc
+    return {"analysis_dimensions": data.get("analysis_dimensions", []),
+            "improve_options": data.get("improve_options", [])}
+
+
+try:
+    EXTENSIONS = load_extensions(BASE / "extensions.json")
+except ExtensionsError as exc:
+    log_failure("extensions load", exc)
+    EXTENSIONS = {"analysis_dimensions": [], "improve_options": []}
+
+DIMENSION_ORDER = build_dimension_order(EXTENSIONS)
+DIMENSION_KEYS = set(DIMENSION_ORDER)
 
 def kb_path(key: str) -> "Path":
     base = project_base()
@@ -193,6 +279,9 @@ __all__ = [
     "CONFIG",
     "DIMENSION_KEYS",
     "EVENT_LOG_LOCK",
+    "DIMENSION_ORDER",
+    "EXTENSIONS",
+    "EXTENSION_LIMITS",
     "IMPROVE_OPTIONS",
     "_active_project_file",
     "_projects_dir",

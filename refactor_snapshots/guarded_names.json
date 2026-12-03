@@ -198,6 +198,36 @@
       ],
       "patch_sites": 11,
       "moves_at": "2.2"
+    },
+    {
+      "name": "EXTENSIONS",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": ["module_level_non_callable"],
+      "internal_readers": ["build_dimension_order", "load_extensions"],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "6.1.1"
+    },
+    {
+      "name": "EXTENSION_LIMITS",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": ["module_level_non_callable"],
+      "internal_readers": ["validate_extensions"],
+      "external_readers": [],
+      "patch_sites": 0,
+      "moves_at": "6.1.1"
+    },
+    {
+      "name": "DIMENSION_ORDER",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": ["module_level_non_callable"],
+      "internal_readers": ["build_dimension_order", "analysis_signature"],
+      "external_readers": ["analysis.py", "test_extensibility.py"],
+      "patch_sites": 0,
+      "moves_at": "6.1.1"
     }
   ],
   "external_patch_targets": [
