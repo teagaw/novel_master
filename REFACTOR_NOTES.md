@@ -133,7 +133,7 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 
 ## Phase 0.9 — final baseline (gate 1)
 
-`python -m pytest -q -p no:cov`: **76 passed, 1 deselected** (baseline updated at 4.x to include `test_architecture.py`'s 2 tests; was 74 passed at Phase 0.9).
+`python -m pytest -q -p no:cov`: **78 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests and at 6.0.7 for `test_extensibility.py`'s 2 tests; was 74 passed at Phase 0.9).
 
 | File | Tests |
 | --- | --- |
@@ -145,7 +145,8 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 | `test_analysis_context.py` | 4 |
 | `test_fail_safes.py` | 2 |
 | `test_architecture.py` | 2 |
-| **Total** | **76** |
+| `test_extensibility.py` | 2 |
+| **Total** | **78** |
 
 Deselected: `test_generate_one_stream` (slow, network). Every later gate compares against this table.
 
@@ -402,3 +403,11 @@ Modified: this notes file. Deleted: none. No runtime module changed.
 Binding categories are recorded in `PHASE6_MAP.md`. Command `python refactor_snapshots/check_headers.py <18 module files>` → PASS: every module imports in a fresh interpreter and no unbound name was found outside the allowlist. Scratch proof: a copy of `analysis.py` with `import canon` removed produced a FAIL finding; an unmodified tree stayed green.
 
 The allowlist holds five pre-existing findings with reasons: `llm.py:111 json`, `structure.py:18 re`, and `structure.py:40/61/98 uuid`. Those are true missing imports in untouched functions that are only reached at call time; fixing them would change runtime code in a no-behavior-change step, so they are recorded as debt. Gate 26 still fails on any new unbound name.
+
+## Phase 6.0.7 — characterization tests
+
+Created: `test_extensibility.py` with two tests.
+Modified: this notes file (Phase 0.9 baseline table now 78 passed, 1 deselected).
+Deleted: none. No runtime code changed.
+
+Test 1 pins that an old-format cache (no signature) is returned as-is by `load_analysis` and by a cache hit in `analyze_scene`, with `llm.llm_call` patched to fail if called. Test 2 pins that an unknown improve-option key is silently dropped by both `import_pipeline.improve_scene` and `generation.add_scene`, while a known key's instruction still reaches the prompt. Both passed on their first run by design: these characterize current behavior rather than drive a change.
