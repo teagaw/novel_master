@@ -149,3 +149,77 @@ def test_schema_includes_extension_dimension_text(monkeypatch):
     assert "point_of_view" in text
     assert "Point of View" in text
     assert "1-10" in text
+
+
+def test_signature_functions(monkeypatch):
+    assert core.base_signature() == core.analysis_signature()
+    monkeypatch.setattr(core, "DIMENSION_ORDER", BASE_ORDER + ("point_of_view",))
+    assert core.analysis_signature() != core.base_signature()
+
+
+def _scene_with_meta(tmp_path, analysis_data, signature=None):
+    scenes = tmp_path / "scenes"
+    scenes.mkdir()
+    scene = scenes / "scene_01.md"
+    scene.write_text("Scene text", encoding="utf-8")
+    analysis_data = dict(analysis_data)
+    analysis_data["scene_hash"] = core.sha256_file(scene)
+    memo = {"analysis": analysis_data}
+    if signature is not None:
+        memo["analysis_signature"] = signature
+    (scenes / "scene_01_meta.json").write_text(json.dumps(memo), encoding="utf-8")
+    return analysis_data
+
+
+def test_stale_fields_are_json_safe(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "BASE", tmp_path)
+    monkeypatch.setattr(core, "DIMENSION_ORDER", BASE_ORDER + ("point_of_view",))
+    _scene_with_meta(tmp_path, {
+        "overall_rating": 7, "dimensions": {"prose_quality": 7}, "scene": 1,
+        "level": "developmental", "analysis_run": 1,
+    }, signature=core.base_signature())
+    result = analysis.load_analysis(1)
+    assert result["stale"] is True
+    assert "point_of_view" in result["missing_dimensions"]
+    assert isinstance(result["missing_dimensions"], list)
+    assert result["rated_total"] == 1 and result["rated_denominator"] == 9
+    json.dumps(result)
+    meta = json.loads((tmp_path / "scenes" / "scene_01_meta.json").read_text(encoding="utf-8"))
+    assert meta["analysis_signature"] == core.base_signature()
+    assert "stale" not in meta["analysis"]
+
+
+def test_signature_mismatch_forces_fresh_analysis(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "BASE", tmp_path)
+    monkeypatch.setattr(core, "DIMENSION_ORDER", BASE_ORDER + ("point_of_view",))
+    _scene_with_meta(tmp_path, {
+        "overall_rating": 7, "dimensions": {"prose_quality": 7}, "scene": 1,
+        "level": "developmental", "analysis_run": 1,
+    }, signature=core.base_signature())
+    calls = []
+
+    def fake_llm(model, msgs, *args, **kwargs):
+        calls.append(msgs)
+        if kwargs.get("json_mode"):
+            return json.dumps({"overall_rating": 8,
+                               "dimensions": {"prose_quality": 8, "point_of_view": 8}})
+        return "SCENE:\nFresh text.\n\nCHOICES:\n1. Go\n"
+
+    monkeypatch.setattr(llm, "llm_call", fake_llm)
+    result = analysis.analyze_scene(1)
+    assert calls
+    assert result["dimensions"].get("point_of_view") == 8
+    meta = json.loads((tmp_path / "scenes" / "scene_01_meta.json").read_text(encoding="utf-8"))
+    assert meta["analysis_signature"] == core.analysis_signature()
+
+
+def test_save_plan_preserves_signature(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "BASE", tmp_path)
+    _scene_with_meta(tmp_path, {
+        "overall_rating": 7, "dimensions": {"prose_quality": 7}, "scene": 1,
+        "level": "developmental", "analysis_run": 1,
+    }, signature=core.base_signature())
+    assert analysis.save_analysis_plan(1, "A better plan")
+    meta = json.loads((tmp_path / "scenes" / "scene_01_meta.json").read_text(encoding="utf-8"))
+    assert meta["analysis_signature"] == core.base_signature()
+    assert meta["analysis"]["improvement_plan"] == "A better plan"

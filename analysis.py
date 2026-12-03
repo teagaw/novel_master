@@ -374,7 +374,8 @@ def analyze_scene(n: int, level: str = "developmental") -> dict | None:
     current_hash = sha256_file(scene_path)
     cached = meta.get("analysis")
     if cached and cached.get("scene_hash") == current_hash:
-        return cached
+        if cached.get("analysis_signature", core.base_signature()) == core.analysis_signature():
+            return cached
     lore, chars, state, all_events = canon.canon_context()
     events = [ev for ev in all_events if ev.get("scene") == n]
     metrics = deterministic_analysis_metrics(scene_text, chars)
@@ -405,6 +406,7 @@ def analyze_scene(n: int, level: str = "developmental") -> dict | None:
     data["analysis_run"] = run
     if data.get("overall_rating") is not None:
         meta["analysis"] = data
+        meta["analysis_signature"] = core.analysis_signature()
         atomic_write(meta_path, json.dumps(meta, indent=2))
     return data
 
@@ -431,7 +433,19 @@ def load_analysis(n: int) -> dict | None:
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):
         return None
-    return meta.get("analysis")
+    data = meta.get("analysis")
+    if not isinstance(data, dict):
+        return data
+    stored = meta.get("analysis_signature", core.base_signature())
+    if stored == core.analysis_signature():
+        return data
+    result = dict(data)
+    dims = data.get("dimensions") if isinstance(data.get("dimensions"), dict) else {}
+    result["stale"] = True
+    result["missing_dimensions"] = sorted(k for k in core.DIMENSION_ORDER if k not in dims)
+    result["rated_total"] = len(dims)
+    result["rated_denominator"] = len(core.DIMENSION_ORDER)
+    return result
 
 __all__ = [
     "ANALYSIS_PLACEHOLDERS",

@@ -244,6 +244,14 @@ except ExtensionsError as exc:
 DIMENSION_ORDER = build_dimension_order(EXTENSIONS)
 DIMENSION_KEYS = set(DIMENSION_ORDER)
 
+
+def analysis_signature():
+    return hashlib.sha256("\n".join(DIMENSION_ORDER).encode("utf-8")).hexdigest()
+
+
+def base_signature():
+    return hashlib.sha256("\n".join(base_dimension_order()).encode("utf-8")).hexdigest()
+
 def kb_path(key: str) -> "Path":
     base = project_base()
     kb = base / "kb"

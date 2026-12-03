@@ -133,7 +133,7 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 
 ## Phase 0.9 — final baseline (gate 1)
 
-`python -m pytest -q -p no:cov`: **84 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests, at 6.0.7 for `test_extensibility.py`'s 2 tests, and at 6.1.1/6.1.2 for 6 more; was 74 passed at Phase 0.9).
+`python -m pytest -q -p no:cov`: **88 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests, at 6.0.7 for `test_extensibility.py`'s 2 tests, and at 6.1.1–6.1.3 for 10 more; was 74 passed at Phase 0.9).
 
 | File | Tests |
 | --- | --- |
@@ -145,8 +145,8 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 | `test_analysis_context.py` | 4 |
 | `test_fail_safes.py` | 2 |
 | `test_architecture.py` | 2 |
-| `test_extensibility.py` | 8 |
-| **Total** | **84** |
+| `test_extensibility.py` | 12 |
+| **Total** | **88** |
 
 Deselected: `test_generate_one_stream` (slow, network). Every later gate compares against this table.
 
@@ -425,3 +425,9 @@ Data field names follow `PHASE6_RECONCILIATION.md`: section `analysis_dimensions
 Modified: `analysis.py` (new pure `dimension_schema()`; `analysis_prompt` now builds the `dimensions` fragment from `core.DIMENSION_ORDER` plus each extension entry's `label` and `prompt_hint`), `test_extensibility.py` (1 new test), this notes file (baseline 84). Created/deleted: none.
 
 The new test was RED because the schema was hardcoded, then GREEN after the change. Gate 2 still matches the immutable baseline: with default bytes the generated fragment is byte-identical to the old string.
+
+## Phase 6.1.3 — signature, stale marking and retention
+
+Modified: `core.py` (pure `analysis_signature()` and `base_signature()` reading `DIMENSION_ORDER` at call time); `analysis.py` (cache hit requires a matching stored signature, fresh writes store `meta["analysis_signature"]`, `load_analysis` adds JSON-safe stale fields on mismatch, `save_analysis_plan` leaves the stored signature alone); `test_extensibility.py` (4 tests); this notes file (baseline 88). Created/deleted: none.
+
+Three tests were RED for missing signature functions and behavior, then GREEN: signature functions, stale fields serialized with a list of missing dimensions, and a signature mismatch forcing a fresh model call. A fourth test guards that editing an improvement plan preserves the stored signature; it passed on first run because `save_analysis_plan` never wrote a signature.
