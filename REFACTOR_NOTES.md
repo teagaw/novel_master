@@ -439,3 +439,7 @@ Modified: `test_extensibility.py` (5 new tests plus conditioning of the 6.0.7 ch
 The 6.0.7 cache test now pins `core.DIMENSION_ORDER` to the eight base keys and `core.EXTENSIONS` to empty before building its fixture, so it stays a base-only characterization after 6.1.6 ships a real dimension. New tests cover default derived values, normalization accepting an extension dimension, the minimum-issues prompt instruction, a plan edit leaving a cache stale and still forcing a fresh analysis, and signature stability across two processes. Five guard/pinning tests passed on first run: RED was not applicable because they record current behavior rather than drive new code.
 
 Break-the-mock (gate 7, manual): patching `core.DIMENSION_ORDER = None` and `core.DIMENSION_KEYS = None` makes `analysis.dimension_schema()` raise `TypeError: 'NoneType' object is not iterable`, so the dimension tests fail. Recorded manually because the gate 7 script only accepts `BASE` and `CONFIG`.
+
+## Phase 6.1.5 approval
+
+Human approval line: **approve 6.1.5 point_of_view baseline**. The entry in `refactor_snapshots/prompt_baselines.json` uses that exact string as its `approval` reference. Computed from a scratch copy; the shipped `extensions.json` is still the default bytes and gate 2 still selects the seed entry.
