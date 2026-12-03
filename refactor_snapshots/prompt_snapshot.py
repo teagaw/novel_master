@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-BASELINE = ROOT / "refactor_snapshots" / "prompt_baseline.json"
+INDEX = ROOT / "refactor_snapshots" / "prompt_baselines.json"
+DEFAULT_EXTENSIONS = b'{"version": 1}\n'
 REAL_GENRES = ROOT / "genres.json"
 
 CHARS = [
@@ -75,6 +76,23 @@ def build(tmp):
     return {name: digest(messages) for name, messages in builders.items()}
 
 
+def shipped_extension_key():
+    path = ROOT / "extensions.json"
+    if not path.exists() or path.read_bytes() == DEFAULT_EXTENSIONS:
+        return "absent-or-default"
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def selected_entry():
+    key = shipped_extension_key()
+    entries = [e for e in json.loads(INDEX.read_text(encoding="utf-8"))["entries"]
+               if e["extensions_sha256"] == key]
+    if len(entries) != 1:
+        print(f"NO BASELINE ENTRY for extensions {key}", file=sys.stderr)
+        return None
+    return entries[0]
+
+
 def main():
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
@@ -85,19 +103,15 @@ def main():
         print("NONDETERMINISTIC: two runs in one process differ", file=sys.stderr)
         print(json.dumps({"first": first, "second": second}, indent=2), file=sys.stderr)
         return 1
-    if BASELINE.exists():
-        old = json.loads(BASELINE.read_text(encoding="utf-8"))
-        if old.get("hashes") != first:
-            print("MISMATCH against immutable baseline", file=sys.stderr)
-            print(json.dumps({"baseline": old.get("hashes"), "now": first}, indent=2),
-                  file=sys.stderr)
-            return 1
-        print("baseline matches:", json.dumps(first, sort_keys=True))
-        return 0
-    BASELINE.parent.mkdir(parents=True, exist_ok=True)
-    BASELINE.write_text(json.dumps({"hashes": first}, indent=2, sort_keys=True) + "\n",
-                        encoding="utf-8")
-    print("wrote immutable baseline:", json.dumps(first, sort_keys=True))
+    entry = selected_entry()
+    if entry is None:
+        return 1
+    if first != entry["prompt_hashes"]:
+        print(f"MISMATCH against baseline entry {entry['name']}", file=sys.stderr)
+        print(json.dumps({"baseline": entry["prompt_hashes"], "now": first}, indent=2),
+              file=sys.stderr)
+        return 1
+    print(f"baseline matches [{entry['name']}]:", json.dumps(first, sort_keys=True))
     return 0
 
 

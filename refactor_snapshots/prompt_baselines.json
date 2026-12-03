@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "name": "default",
+      "extensions_sha256": "absent-or-default",
+      "extension_keys": [],
+      "prompt_hashes": {
+        "analysis_prompt": "5750eb9797bdbbf94306b5bd2d0dc1c92e40c889dd4fb5364fe0c817bff9be5d",
+        "auditor_prompt": "cebee993f2ca5c3f2bfe06b22188bf503daa2f642c9c293a4750c565d9a0ca60",
+        "chat_prompt": "7ac64b6d4ae32728a40575b7b80576e902c443bccfb51e534ef26fee1c569e0c",
+        "reconciler_prompt": "4bce732b4c93603a0f876868e6a5b9a079c4deab136aa0cfb42db8541ebf72f2",
+        "showrunner_prompt": "debb4cd8308e9a0b6d08db28338c26f22f4e27afc60e3dc9de2009d7df01940b"
+      },
+      "approval": "seed"
+    }
+  ]
+}

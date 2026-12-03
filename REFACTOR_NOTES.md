@@ -383,3 +383,13 @@ Gates run from `products/novel_master`:
 - Gate 6 is not applicable; gate 18 is historical and not run; gate 7 is recorded from earlier phases. Gates 21/23/24/25/26 do not exist until their named steps.
 
 Server on port 8765: not listening. Code-scoped tree clean except the three frozen files. No runtime code or prompt string changed.
+
+## Phase 6.0.5 — prompt baseline index
+
+Created: `refactor_snapshots/prompt_baselines.json` with one seed entry (`name` `default`, `extensions_sha256` `absent-or-default`, `extension_keys` empty, inline prompt hashes, approval `seed`).
+Modified: `refactor_snapshots/prompt_snapshot.py` — gate 2 now selects the entry matching the shipped `extensions.json` hash; a missing file or the exact default bytes select the seed. This notes file records the proofs.
+Deleted: none.
+
+`prompt_baseline.json` SHA-256 before and after: `e215cd6072efc4a7d8b8fc8978acb3fbb4dfc34f07952cd3243ac879881e2c5f` (byte-unchanged).
+
+Scratch proofs (all passed on copies, no shipped prompt changed): unmodified tree green with the seed entry; a one-character prompt change turns gate 2 red with MISMATCH; an extra approved entry with inline hashes is selected only when its file is shipped; the immutable `prompt_baseline.json` is unchanged. Gate 23(c)'s file-list rule is exempt at this seed-creation commit because it also rewires the selector; from 6.0.6 onward the rule applies without exemption.
