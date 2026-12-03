@@ -443,3 +443,9 @@ Break-the-mock (gate 7, manual): patching `core.DIMENSION_ORDER = None` and `cor
 ## Phase 6.1.5 approval
 
 Human approval line: **approve 6.1.5 point_of_view baseline**. The entry in `refactor_snapshots/prompt_baselines.json` uses that exact string as its `approval` reference. Computed from a scratch copy; the shipped `extensions.json` is still the default bytes and gate 2 still selects the seed entry.
+
+## Phase 6.1.4a — pre-ship test fix
+
+Modified: `test_extensibility.py` (two assertions are now independent of the shipped file), this notes file. Created/deleted: none. `extensions.json` was restored to the default bytes by rule 8 after the first 6.1.6 attempt turned gates 21/1 red.
+
+The two failing tests were `test_signature_functions`, which assumed the current dimension order equalled the base order, and `test_default_derived_values_equal_today`, which asserted the module-level `core.DIMENSION_ORDER` rather than the order derived from the default bytes. Both now pin the base order explicitly or derive it from the temporary default file. No runtime code changed; the feature commit will still touch only `extensions.json`.

@@ -158,6 +158,7 @@ def test_schema_includes_extension_dimension_text(monkeypatch):
 
 
 def test_signature_functions(monkeypatch):
+    monkeypatch.setattr(core, "DIMENSION_ORDER", BASE_ORDER)
     assert core.base_signature() == core.analysis_signature()
     monkeypatch.setattr(core, "DIMENSION_ORDER", BASE_ORDER + ("point_of_view",))
     assert core.analysis_signature() != core.base_signature()
@@ -236,7 +237,7 @@ def test_default_derived_values_equal_today(tmp_path):
     path.write_bytes(b'{"version": 1}\n')
     data = core.load_extensions(path)
     assert core.build_dimension_order(data) == BASE_ORDER
-    assert set(core.DIMENSION_ORDER) == set(BASE_ORDER)
+    assert set(core.build_dimension_order(data)) == set(BASE_ORDER)
     assert set(core.IMPROVE_OPTIONS) == {
         "add_details", "add_characters", "fix_continuity", "expand",
         "rewrite_dialogue", "change_tone", "tighten_pacing",
