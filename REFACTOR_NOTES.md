@@ -133,7 +133,7 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 
 ## Phase 0.9 — final baseline (gate 1)
 
-`python -m pytest -q -p no:cov`: **88 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests, at 6.0.7 for `test_extensibility.py`'s 2 tests, and at 6.1.1–6.1.3 for 10 more; was 74 passed at Phase 0.9).
+`python -m pytest -q -p no:cov`: **93 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests and at 6.0.7–6.1.4 for 17 extension tests; was 74 passed at Phase 0.9).
 
 | File | Tests |
 | --- | --- |
@@ -145,8 +145,8 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 | `test_analysis_context.py` | 4 |
 | `test_fail_safes.py` | 2 |
 | `test_architecture.py` | 2 |
-| `test_extensibility.py` | 12 |
-| **Total** | **88** |
+| `test_extensibility.py` | 17 |
+| **Total** | **93** |
 
 Deselected: `test_generate_one_stream` (slow, network). Every later gate compares against this table.
 
@@ -431,3 +431,11 @@ The new test was RED because the schema was hardcoded, then GREEN after the chan
 Modified: `core.py` (pure `analysis_signature()` and `base_signature()` reading `DIMENSION_ORDER` at call time); `analysis.py` (cache hit requires a matching stored signature, fresh writes store `meta["analysis_signature"]`, `load_analysis` adds JSON-safe stale fields on mismatch, `save_analysis_plan` leaves the stored signature alone); `test_extensibility.py` (4 tests); this notes file (baseline 88). Created/deleted: none.
 
 Three tests were RED for missing signature functions and behavior, then GREEN: signature functions, stale fields serialized with a list of missing dimensions, and a signature mismatch forcing a fresh model call. A fourth test guards that editing an improvement plan preserves the stored signature; it passed on first run because `save_analysis_plan` never wrote a signature.
+
+## Phase 6.1.4 — extension tests
+
+Modified: `test_extensibility.py` (5 new tests plus conditioning of the 6.0.7 characterization), this notes file (baseline 93). Created/deleted: none.
+
+The 6.0.7 cache test now pins `core.DIMENSION_ORDER` to the eight base keys and `core.EXTENSIONS` to empty before building its fixture, so it stays a base-only characterization after 6.1.6 ships a real dimension. New tests cover default derived values, normalization accepting an extension dimension, the minimum-issues prompt instruction, a plan edit leaving a cache stale and still forcing a fresh analysis, and signature stability across two processes. Five guard/pinning tests passed on first run: RED was not applicable because they record current behavior rather than drive new code.
+
+Break-the-mock (gate 7, manual): patching `core.DIMENSION_ORDER = None` and `core.DIMENSION_KEYS = None` makes `analysis.dimension_schema()` raise `TypeError: 'NoneType' object is not iterable`, so the dimension tests fail. Recorded manually because the gate 7 script only accepts `BASE` and `CONFIG`.

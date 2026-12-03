@@ -15,6 +15,12 @@ import analysis
 
 
 def test_old_cache_returned_as_is(tmp_path, monkeypatch):
+    # Conditioned at 6.1.4: this characterization stays base-only after a real
+    # dimension is shipped in 6.1.6.
+    monkeypatch.setattr(core, "DIMENSION_ORDER", BASE_ORDER)
+    monkeypatch.setattr(core, "EXTENSIONS",
+                        {"analysis_dimensions": [], "improve_options": []},
+                        raising=False)
     monkeypatch.setattr(core, "BASE", tmp_path)
     scenes = tmp_path / "scenes"
     scenes.mkdir()
@@ -223,3 +229,60 @@ def test_save_plan_preserves_signature(tmp_path, monkeypatch):
     meta = json.loads((tmp_path / "scenes" / "scene_01_meta.json").read_text(encoding="utf-8"))
     assert meta["analysis_signature"] == core.base_signature()
     assert meta["analysis"]["improvement_plan"] == "A better plan"
+
+
+def test_default_derived_values_equal_today(tmp_path):
+    path = tmp_path / "extensions.json"
+    path.write_bytes(b'{"version": 1}\n')
+    data = core.load_extensions(path)
+    assert core.build_dimension_order(data) == BASE_ORDER
+    assert set(core.DIMENSION_ORDER) == set(BASE_ORDER)
+    assert set(core.IMPROVE_OPTIONS) == {
+        "add_details", "add_characters", "fix_continuity", "expand",
+        "rewrite_dialogue", "change_tone", "tighten_pacing",
+    }
+
+
+def test_normalization_accepts_extension_dimension(monkeypatch):
+    monkeypatch.setattr(core, "DIMENSION_KEYS", set(BASE_ORDER) | {"point_of_view"})
+    data = analysis.normalize_analysis(
+        {"dimensions": {"prose_quality": 8, "point_of_view": 6}}, {})
+    assert data["dimensions"]["point_of_view"] == 6
+    assert data["overall_rating"] == 7
+
+
+def test_minimum_issues_instruction_is_in_prompt():
+    prompt = analysis.analysis_prompt("A scene.", [], "developmental")
+    assert "3-5 issues" in json.dumps(prompt, ensure_ascii=False)
+
+
+def test_plan_edit_keeps_cache_stale_and_forces_rerun(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "BASE", tmp_path)
+    monkeypatch.setattr(core, "DIMENSION_ORDER", BASE_ORDER + ("point_of_view",))
+    _scene_with_meta(tmp_path, {
+        "overall_rating": 7, "dimensions": {"prose_quality": 7}, "scene": 1,
+        "level": "developmental", "analysis_run": 1,
+    }, signature=core.base_signature())
+    assert analysis.save_analysis_plan(1, "A better plan")
+    assert analysis.load_analysis(1)["stale"] is True
+    calls = []
+
+    def fake_llm(model, msgs, *args, **kwargs):
+        calls.append(msgs)
+        if kwargs.get("json_mode"):
+            return json.dumps({"overall_rating": 8,
+                               "dimensions": {"prose_quality": 8, "point_of_view": 8}})
+        return "SCENE:\nFresh text.\n\nCHOICES:\n1. Go\n"
+
+    monkeypatch.setattr(llm, "llm_call", fake_llm)
+    assert analysis.analyze_scene(1)["dimensions"].get("point_of_view") == 8
+    assert calls
+
+
+def test_signature_stable_across_two_processes():
+    import subprocess
+    import sys
+    code = "import core; print(core.analysis_signature())"
+    outs = [subprocess.check_output([sys.executable, "-c", code], cwd=core.BASE,
+                                    text=True).strip() for _ in range(2)]
+    assert outs[0] == outs[1]
