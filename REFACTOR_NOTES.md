@@ -458,6 +458,10 @@ The tests exercise an extension option through both real readers: `import_pipeli
 
 Break-the-mock (gate 7, manual): patching `core.IMPROVE_OPTIONS = None` makes the reader expression raise `TypeError: argument of type 'NoneType' is not iterable`, so the option tests fail. Recorded manually because the gate 7 script only accepts `BASE` and `CONFIG`.
 
+## Phase 6.2.3 approval
+
+Human approval line: **approve 6.2.3 clarify_pov baseline**. The entry in `refactor_snapshots/prompt_baselines.json` uses that exact string as its `approval` reference. Computed from the shipped `point_of_view` file plus the `clarify_pov` option; its SHA-256 is `1f2a440218394b7f44d6a5eeb4f0787140cce4de150261a960a467c151afde7e`. Prompt hashes are unchanged from 6.1.5. The shipped `extensions.json` is untouched and gate 2 still selects the 6.1.5 entry.
+
 ## Phase 6.1.4a — pre-ship test fix
 
 Modified: `test_extensibility.py` (two assertions are now independent of the shipped file), this notes file. Created/deleted: none. `extensions.json` was restored to the default bytes by rule 8 after the first 6.1.6 attempt turned gates 21/1 red.
