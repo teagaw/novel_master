@@ -157,6 +157,13 @@ def deterministic_scene_checks(scene_text: str, chars: list, genre: str = "") ->
         checks.append("repeated consecutive words")
     return checks
 
+def dimension_schema():
+    parts = [f'"{key}":1-10' for key in core.DIMENSION_ORDER]
+    for entry in core.EXTENSIONS.get("analysis_dimensions", []):
+        parts.append(f'"{entry["key"]}":1-10 ({entry["label"]}: {entry["prompt_hint"]})')
+    return "{" + ",".join(parts) + "}"
+
+
 def analysis_prompt(scene_text: str, chars: list, level: str = "developmental",
                     language: str = "en", lore: str = "", state: dict = None,
                     events: list = None, metrics: dict = None) -> list:
@@ -181,7 +188,7 @@ def analysis_prompt(scene_text: str, chars: list, level: str = "developmental",
         "No thinking, no explanation, no markdown. Just JSON.\n\n"
         ""
         "NOW ANALYZE THIS SCENE. Output JSON only. No thinking. Just JSON.\n"
-        "Schema: {\"overall_rating\":1-10,\"dimensions\":{\"prose_quality\":1-10,\"dialogue\":1-10,\"pacing\":1-10,\"character_voice\":1-10,\"continuity\":1-10,\"immersion\":1-10,\"motivation\":1-10,\"power_balance\":1-10},"
+        "Schema: {\"overall_rating\":1-10,\"dimensions\":" + dimension_schema() + ","
         "\"strengths\":[\"<exact quote from THIS text>\"],"
         "\"weaknesses\":[{\"issue\":\"<exact quote from THIS text>\",\"severity\":\"major|minor\"}],"
         "\"improvement_plan\":\"<1. concrete change for THIS text>\\n2. <another change>\","

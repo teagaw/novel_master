@@ -133,7 +133,7 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 
 ## Phase 0.9 — final baseline (gate 1)
 
-`python -m pytest -q -p no:cov`: **83 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests, at 6.0.7 for `test_extensibility.py`'s 2 tests, and at 6.1.1 for 5 loader tests; was 74 passed at Phase 0.9).
+`python -m pytest -q -p no:cov`: **84 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests, at 6.0.7 for `test_extensibility.py`'s 2 tests, and at 6.1.1/6.1.2 for 6 more; was 74 passed at Phase 0.9).
 
 | File | Tests |
 | --- | --- |
@@ -145,8 +145,8 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 | `test_analysis_context.py` | 4 |
 | `test_fail_safes.py` | 2 |
 | `test_architecture.py` | 2 |
-| `test_extensibility.py` | 7 |
-| **Total** | **83** |
+| `test_extensibility.py` | 8 |
+| **Total** | **84** |
 
 Deselected: `test_generate_one_stream` (slow, network). Every later gate compares against this table.
 
@@ -419,3 +419,9 @@ Modified: `core.py` (pure `load_extensions`, `validate_extensions`, `base_dimens
 Deleted: none.
 
 Data field names follow `PHASE6_RECONCILIATION.md`: section `analysis_dimensions`, entry fields `key`/`label`/`prompt_hint`; `default_weight` is rejected. `validate_extensions` takes an optional `path` for the byte cap. The five new tests were RED for missing functions, then GREEN after implementation: default bytes, missing file, named bad entry, append order, collision and oversize.
+
+## Phase 6.1.2 — data-driven schema
+
+Modified: `analysis.py` (new pure `dimension_schema()`; `analysis_prompt` now builds the `dimensions` fragment from `core.DIMENSION_ORDER` plus each extension entry's `label` and `prompt_hint`), `test_extensibility.py` (1 new test), this notes file (baseline 84). Created/deleted: none.
+
+The new test was RED because the schema was hardcoded, then GREEN after the change. Gate 2 still matches the immutable baseline: with default bytes the generated fragment is byte-identical to the old string.

@@ -137,3 +137,15 @@ def test_collision_and_oversize_are_rejected(tmp_path):
     path.write_text(json.dumps(valid) + " " * 1100000, encoding="utf-8")
     with pytest.raises(core.ExtensionsError):
         core.validate_extensions(valid, path=path)
+
+
+def test_schema_includes_extension_dimension_text(monkeypatch):
+    monkeypatch.setattr(core, "DIMENSION_ORDER", BASE_ORDER + ("point_of_view",))
+    monkeypatch.setattr(core, "EXTENSIONS", {"analysis_dimensions": [
+        {"key": "point_of_view", "label": "Point of View",
+         "prompt_hint": "1-10"}]}, raising=False)
+    prompt = analysis.analysis_prompt("A scene.", [], "developmental")
+    text = json.dumps(prompt, ensure_ascii=False)
+    assert "point_of_view" in text
+    assert "Point of View" in text
+    assert "1-10" in text
