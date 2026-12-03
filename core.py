@@ -17,15 +17,16 @@ from pathlib import Path
 
 BASE = Path(__file__).parent
 
-IMPROVE_OPTIONS = {
-    "add_details": "Add more sensory details, description, and atmosphere. Expand thin passages.",
-    "add_characters": "Introduce or develop minor characters. Add NPC interactions.",
-    "fix_continuity": "Fix any continuity errors, contradictions, or timeline issues.",
-    "expand": "Expand the scene. Add more content, dialogue, and action. Target 800-1000 words.",
-    "rewrite_dialogue": "Rewrite all dialogue to be sharper, more natural, and more distinct per character voice.",
-    "change_tone": "Adjust the tone to be more dramatic and intense.",
-    "tighten_pacing": "Tighten the pacing. Cut filler, make every sentence earn its place. Target 400-600 words.",
-}
+def base_improve_options():
+    return {
+        "add_details": "Add more sensory details, description, and atmosphere. Expand thin passages.",
+        "add_characters": "Introduce or develop minor characters. Add NPC interactions.",
+        "fix_continuity": "Fix any continuity errors, contradictions, or timeline issues.",
+        "expand": "Expand the scene. Add more content, dialogue, and action. Target 800-1000 words.",
+        "rewrite_dialogue": "Rewrite all dialogue to be sharper, more natural, and more distinct per character voice.",
+        "change_tone": "Adjust the tone to be more dramatic and intense.",
+        "tighten_pacing": "Tighten the pacing. Cut filler, make every sentence earn its place. Target 400-600 words.",
+    }
 
 def _projects_dir() -> Path:
     return BASE / "projects"
@@ -208,7 +209,7 @@ def validate_extensions(data, *, path=None):
             if key in seen:
                 raise ExtensionsError(f"{section} entry {key}: duplicate key")
             seen.add(key)
-            if key in base_dimension_order() or key in IMPROVE_OPTIONS:
+            if key in base_dimension_order() or key in base_improve_options():
                 raise ExtensionsError(f"{section} entry {key}: collides with a base key")
             label = entry.get("label")
             if not isinstance(label, str) or not 1 <= len(label) <= EXTENSION_LIMITS["label_max"]:
@@ -243,6 +244,28 @@ except ExtensionsError as exc:
 
 DIMENSION_ORDER = build_dimension_order(EXTENSIONS)
 DIMENSION_KEYS = set(DIMENSION_ORDER)
+
+
+def build_improve_options(extensions):
+    options = base_improve_options()
+    for entry in extensions.get("improve_options", []):
+        options[entry["key"]] = entry["instruction"]
+    return options
+
+
+def improve_option_labels():
+    return {
+        "add_details": "Add details & description",
+        "rewrite_dialogue": "Rewrite dialogue",
+        "fix_continuity": "Fix continuity",
+        "expand": "Expand scenes",
+        "tighten_pacing": "Tighten pacing",
+        "change_tone": "Change tone",
+        "add_characters": "Add characters",
+    }
+
+
+IMPROVE_OPTIONS = build_improve_options(EXTENSIONS)
 
 
 def analysis_signature():

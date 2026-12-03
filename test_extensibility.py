@@ -287,3 +287,17 @@ def test_signature_stable_across_two_processes():
     outs = [subprocess.check_output([sys.executable, "-c", code], cwd=core.BASE,
                                     text=True).strip() for _ in range(2)]
     assert outs[0] == outs[1]
+
+
+def test_improve_options_derived_from_data():
+    options = core.build_improve_options({"version": 1, "improve_options": [
+        {"key": "clarify_pov", "label": "Clarify point of view",
+         "instruction": "Make the viewpoint explicit."}]})
+    assert "add_details" in options
+    assert options["clarify_pov"] == "Make the viewpoint explicit."
+
+
+def test_base_improve_labels_are_pinned():
+    labels = core.improve_option_labels()
+    assert set(labels) == set(core.base_improve_options())
+    assert labels["add_characters"] == "Add characters"

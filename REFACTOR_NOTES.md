@@ -133,7 +133,7 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 
 ## Phase 0.9 — final baseline (gate 1)
 
-`python -m pytest -q -p no:cov`: **93 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests and at 6.0.7–6.1.4 for 17 extension tests; was 74 passed at Phase 0.9).
+`python -m pytest -q -p no:cov`: **95 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests and at 6.0.7–6.2.1 for 19 extension tests; was 74 passed at Phase 0.9).
 
 | File | Tests |
 | --- | --- |
@@ -145,8 +145,8 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 | `test_analysis_context.py` | 4 |
 | `test_fail_safes.py` | 2 |
 | `test_architecture.py` | 2 |
-| `test_extensibility.py` | 17 |
-| **Total** | **93** |
+| `test_extensibility.py` | 19 |
+| **Total** | **95** |
 
 Deselected: `test_generate_one_stream` (slow, network). Every later gate compares against this table.
 
@@ -442,7 +442,13 @@ Break-the-mock (gate 7, manual): patching `core.DIMENSION_ORDER = None` and `cor
 
 ## Phase 6.1.5 approval
 
-Human approval line: **approve 6.1.5 point_of_view baseline**. The entry in `refactor_snapshots/prompt_baselines.json` uses that exact string as its `approval` reference. Computed from a scratch copy; the shipped `extensions.json` is still the default bytes and gate 2 still selects the seed entry.
+Human approval line: **approve 6.1.5 point_of_view baseline**. The entry in `refactor_snapshots/prompt_baselines.json` uses that exact string as its `approval` reference. Computed from a scratch copy; the shipped `extensions.json` is still the default bytes and gate 2 still selects the seed entry. The dimension file shipped at 6.1.6.
+
+## Phase 6.2.1 — derived improve options
+
+Modified: `core.py` (base improve options in a pure function, `build_improve_options`, `improve_option_labels`, derived `IMPROVE_OPTIONS`; collision checks use the pure base-options function), `test_extensibility.py` (2 tests), this notes file (baseline 95). Created/deleted: none.
+
+The two tests were RED for missing functions, then GREEN. An import-time `NameError` surfaced because `validate_extensions` referenced the not-yet-derived `IMPROVE_OPTIONS`; the root fix was to compare against `base_improve_options()` instead. Seven base labels are pinned from `PHASE6_MAP.md`, including `Add characters` for the key absent from `index.html`.
 
 ## Phase 6.1.4a — pre-ship test fix
 
