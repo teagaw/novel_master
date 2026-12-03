@@ -301,3 +301,53 @@ def test_base_improve_labels_are_pinned():
     labels = core.improve_option_labels()
     assert set(labels) == set(core.base_improve_options())
     assert labels["add_characters"] == "Add characters"
+
+
+def test_extension_option_used_by_both_readers(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "BASE", tmp_path)
+    monkeypatch.setattr(core, "IMPROVE_OPTIONS", core.build_improve_options({
+        "improve_options": [{"key": "clarify_pov", "label": "Clarify point of view",
+                             "instruction": "Make the viewpoint explicit."}]}))
+    scenes = tmp_path / "scenes"
+    scenes.mkdir()
+    (scenes / "scene_01.md").write_text("Scene text", encoding="utf-8")
+    captured = {}
+
+    def fake_showrunner(*args):
+        captured["dir"] = args[4]
+        return ["fake", "messages"]
+
+    def fake_llm(model, msgs, *args, **kwargs):
+        if kwargs.get("json_mode"):
+            return json.dumps({"overall_rating": 6, "dimensions": {"prose_quality": 6}})
+        return "SCENE:\nImproved text.\n\nCHOICES:\n1. Go\n"
+
+    monkeypatch.setattr(studio, "showrunner_prompt", fake_showrunner)
+    monkeypatch.setattr(llm, "llm_call", fake_llm)
+    import_pipeline.improve_scene(1, ["clarify_pov"])
+    assert "Make the viewpoint explicit." in captured["dir"]
+
+    captured.clear()
+    monkeypatch.setattr(generation, "project_base", lambda: tmp_path)
+    monkeypatch.setattr(generation, "next_scene_number", lambda: 2)
+    monkeypatch.setattr(generation, "kb_path",
+                        lambda key: scenes if key == "scenes" else tmp_path / f"{key}.json")
+    monkeypatch.setattr(generation, "load_state", lambda: {})
+    monkeypatch.setattr(generation, "retrieve_relevant_scenes", lambda *a, **k: [])
+    monkeypatch.setattr(generation, "recent_feedback", lambda *a, **k: [])
+    monkeypatch.setattr(generation, "showrunner_prompt", fake_showrunner)
+    monkeypatch.setattr(generation, "atomic_write", lambda *a, **k: None)
+    monkeypatch.setattr(generation, "save_snapshot", lambda *a, **k: None)
+    monkeypatch.setattr(generation, "sha256_file", lambda *a, **k: "hash")
+    monkeypatch.setattr(generation, "project_language", lambda: "en")
+    monkeypatch.setattr(generation, "project_genre", lambda: "Adventure")
+    monkeypatch.setattr(generation, "project_subgenre", lambda: "")
+    generation.add_scene("Draft text", improve=True, options=["clarify_pov"])
+    assert "Make the viewpoint explicit." in captured["dir"]
+
+
+def test_default_improve_options_equal_today(tmp_path):
+    path = tmp_path / "extensions.json"
+    path.write_bytes(b'{"version": 1}\n')
+    options = core.build_improve_options(core.load_extensions(path))
+    assert options == core.base_improve_options()
