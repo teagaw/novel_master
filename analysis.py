@@ -158,7 +158,7 @@ def deterministic_scene_checks(scene_text: str, chars: list, genre: str = "") ->
     return checks
 
 def dimension_schema():
-    parts = [f'"{key}":1-10' for key in core.DIMENSION_ORDER]
+    parts = [f'"{key}":1-10' for key in core.base_dimension_order()]
     for entry in core.EXTENSIONS.get("analysis_dimensions", []):
         parts.append(f'"{entry["key"]}":1-10 ({entry["label"]}: {entry["prompt_hint"]})')
     return "{" + ",".join(parts) + "}"

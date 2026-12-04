@@ -395,3 +395,59 @@ def test_extension_options_route(monkeypatch):
     handler.do_GET()
     assert b"clarify_pov" in handler.wfile.getvalue()
     assert b"point_of_view" in handler.wfile.getvalue()
+
+
+def test_schema_has_one_key_per_extension_dimension():
+    prompt = json.dumps(analysis.analysis_prompt("A scene.", [], "developmental"),
+                        ensure_ascii=False)
+    assert prompt.count('\\"point_of_view\\":') == 1
+
+
+def test_invalid_utf8_file_raises_extensions_error(tmp_path):
+    (tmp_path / "extensions.json").write_bytes(b'{"version": 1}\xff')
+    with pytest.raises(core.ExtensionsError):
+        core.load_extensions(tmp_path / "extensions.json")
+
+
+def test_boolean_version_is_rejected():
+    with pytest.raises(core.ExtensionsError):
+        core.validate_extensions({"version": True})
+
+
+def test_route_uses_extension_dimension_label():
+    payload = web_ui.extension_options_payload()
+    labels = {d["key"]: d["label"] for d in payload["dimensions"]}
+    assert labels["point_of_view"] == "Point of View"
+
+
+def test_route_has_no_duplicate_options():
+    payload = web_ui.extension_options_payload()
+    keys = [o["key"] for o in payload["improve_options"]]
+    assert len(keys) == len(set(keys))
+
+
+def test_missing_file_route_has_no_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "BASE", tmp_path)
+    assert web_ui.extension_options_payload()["error"] is None
+
+
+def test_analysis_route_serializes_stale_payload(tmp_path, monkeypatch):
+    import io
+    monkeypatch.setattr(core, "BASE", tmp_path)
+    scenes = tmp_path / "scenes"
+    scenes.mkdir()
+    (scenes / "scene_01.md").write_text("A scene", encoding="utf-8")
+    meta = {"analysis": {"overall_rating": 7, "dimensions": {"prose_quality": 7},
+                         "scene": 1, "level": "developmental", "analysis_run": 1},
+            "analysis_signature": core.base_signature()}
+    (scenes / "scene_01_meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    handler = object.__new__(web_ui.Handler)
+    handler.path = "/api/analysis/1"
+    handler.wfile = io.BytesIO()
+    monkeypatch.setattr(handler, "send_response", lambda code: None)
+    monkeypatch.setattr(handler, "send_header", lambda *args: None)
+    monkeypatch.setattr(handler, "end_headers", lambda: None)
+    handler.do_GET()
+    body = handler.wfile.getvalue()
+    assert b'"stale": true' in body
+    assert b"missing_dimensions" in body

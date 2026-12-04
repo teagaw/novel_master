@@ -182,7 +182,8 @@ def build_dimension_order(extensions):
 def validate_extensions(data, *, path=None):
     if not isinstance(data, dict):
         raise ExtensionsError("file: root must be an object")
-    if data.get("version") != 1:
+    version = data.get("version")
+    if type(version) is not int or version != 1:
         raise ExtensionsError("file: version must be 1")
     sections = {"analysis_dimensions", "improve_options"}
     for name in sorted(set(data) - {"version"} - sections):
@@ -230,7 +231,7 @@ def load_extensions(path):
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         validate_extensions(data, path=path)
-    except (json.JSONDecodeError, ExtensionsError) as exc:
+    except (json.JSONDecodeError, ExtensionsError, UnicodeDecodeError, OSError) as exc:
         raise ExtensionsError(f"{path.name}: {exc}") from exc
     return {"analysis_dimensions": data.get("analysis_dimensions", []),
             "improve_options": data.get("improve_options", [])}

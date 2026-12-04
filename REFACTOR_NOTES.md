@@ -133,7 +133,7 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 
 ## Phase 0.9 — final baseline (gate 1)
 
-`python -m pytest -q -p no:cov`: **101 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests and at 6.0.7–6.2.5 for 25 extension tests; was 74 passed at Phase 0.9).
+`python -m pytest -q -p no:cov`: **108 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests and at 6.0.7–final-review for 32 extension tests; was 74 passed at Phase 0.9).
 
 | File | Tests |
 | --- | --- |
@@ -145,8 +145,8 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 | `test_analysis_context.py` | 4 |
 | `test_fail_safes.py` | 2 |
 | `test_architecture.py` | 2 |
-| `test_extensibility.py` | 25 |
-| **Total** | **101** |
+| `test_extensibility.py` | 32 |
+| **Total** | **108** |
 
 Deselected: `test_generate_one_stream` (slow, network). Every later gate compares against this table.
 
@@ -473,6 +473,14 @@ The first 6.2.4 ship turned gate 21 red because `test_default_derived_values_equ
 Modified: `web_ui.py` (pure `extension_options_payload()` and a new read-only `/api/extension_options` route), `index.html` (option checkboxes rendered from that response with `key` as the posted value, stale-analysis badge, extension error text), `test_extensibility.py` (4 tests), this notes file (baseline 101). Created/deleted: none. No existing route or payload shape changed.
 
 The tests were RED for the missing helper and template hooks, then GREEN. Two root-cause fixes were found by tests: the helper first validated normalized sections instead of the raw file (no `version`), then reported an invalid file without its name; it now validates raw JSON and prefixes `extensions.json:` to the error. A stubbed `Handler.do_GET()` proves the new route serves both shipped keys.
+
+## Final review fixes (human directed 2026-12-05)
+
+Human approval line: **fix 2 duplicate schema key (human directed 2026-12-05)**. Both shipped baseline entries use that string as their `approval` reference; their inline `analysis_prompt` hash is now `8d52b1b9fd55eed682a67f2969720cf2edc177adcf1a8d39096f5d627af12322`. No shipped file changed, so no new feature commit was needed. The `clarify_pov` entry's `extension_keys` is now ordered `["point_of_view", "clarify_pov"]`.
+
+Applied: `analysis.py` builds the plain schema from `core.base_dimension_order()` and appends each extension dimension once, removing the duplicate key; `core.py` wraps `UnicodeDecodeError` and `OSError` as `ExtensionsError` so an unreadable runtime file falls back instead of crashing import, and rejects a boolean `version`; `web_ui.py` uses extension dimension labels and treats a missing file as the valid no-extensions state. Seven regression tests were added (duplicate key, invalid UTF-8, boolean version, dimension label, no duplicate options, missing-file error, stale analysis GET serialization). The user deferred reviewer issue 1 (the `prompt_hint` wording) to a separate later change.
+
+Ruling: the code fix and the baseline hash correction are coupled in one commit because gate 2 cannot be green with the old hashes after the schema change; gate 23(c)'s baseline-only rule cannot be satisfied atomically. Cost: this corrective commit touches `analysis.py`, `core.py`, `web_ui.py`, the tests, the index and this notes file together; the human-directed approval line is the safeguard.
 
 ## Phase 6.1.4a — pre-ship test fix
 

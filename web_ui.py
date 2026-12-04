@@ -145,14 +145,17 @@ def extension_options_payload() -> dict:
     options = [{"key": k, "label": labels[k]} for k in labels]
     options += [{"key": e["key"], "label": e["label"]}
                 for e in core.EXTENSIONS.get("improve_options", [])]
-    dimensions = [{"key": k, "label": k.replace("_", " ")}
+    dim_labels = {d["key"]: d["label"]
+                  for d in core.EXTENSIONS.get("analysis_dimensions", [])}
+    dimensions = [{"key": k, "label": dim_labels.get(k, k.replace("_", " "))}
                   for k in core.DIMENSION_ORDER]
     error = None
-    try:
-        path = core.BASE / "extensions.json"
-        core.validate_extensions(json.loads(path.read_text(encoding="utf-8")), path=path)
-    except Exception as exc:
-        error = f"extensions.json: {exc}"
+    path = core.BASE / "extensions.json"
+    if path.exists():
+        try:
+            core.validate_extensions(json.loads(path.read_text(encoding="utf-8")), path=path)
+        except Exception as exc:
+            error = f"extensions.json: {exc}"
     return {"improve_options": options, "dimensions": dimensions, "error": error}
 
 
