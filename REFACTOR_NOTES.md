@@ -460,7 +460,13 @@ Break-the-mock (gate 7, manual): patching `core.IMPROVE_OPTIONS = None` makes th
 
 ## Phase 6.2.3 approval
 
-Human approval line: **approve 6.2.3 clarify_pov baseline**. The entry in `refactor_snapshots/prompt_baselines.json` uses that exact string as its `approval` reference. Computed from the shipped `point_of_view` file plus the `clarify_pov` option; its SHA-256 is `1f2a440218394b7f44d6a5eeb4f0787140cce4de150261a960a467c151afde7e`. Prompt hashes are unchanged from 6.1.5. The shipped `extensions.json` is untouched and gate 2 still selects the 6.1.5 entry.
+Human approval line: **approve 6.2.3 clarify_pov baseline**. The entry in `refactor_snapshots/prompt_baselines.json` uses that exact string as its `approval` reference. Computed from the shipped `point_of_view` file plus the `clarify_pov` option; its SHA-256 is `1f2a440218394b7f44d6a5eeb4f0787140cce4de150261a960a467c151afde7e`. Prompt hashes are unchanged from 6.1.5. Shipped `extensions.json` was still the 6.1.6 file and gate 2 selected the 6.1.5 entry.
+
+## Phase 6.2.2a — pre-ship E2 test fix
+
+Modified: `test_extensibility.py` (default-values assertion now uses the derivation from temporary default bytes, not the module-level `IMPROVE_OPTIONS`), this notes file. Created/deleted: none. `extensions.json` was restored by rule 8 to the 6.1.6 bytes (SHA `12f1668d...`), not to the original default.
+
+The first 6.2.4 ship turned gate 21 red because `test_default_derived_values_equal_today` assumed the module-level option map still held only base options. The fix belongs in a test step, not in the feature commit; no runtime code changed.
 
 ## Phase 6.1.4a — pre-ship test fix
 

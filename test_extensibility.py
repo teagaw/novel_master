@@ -238,7 +238,7 @@ def test_default_derived_values_equal_today(tmp_path):
     data = core.load_extensions(path)
     assert core.build_dimension_order(data) == BASE_ORDER
     assert set(core.build_dimension_order(data)) == set(BASE_ORDER)
-    assert set(core.IMPROVE_OPTIONS) == {
+    assert set(core.build_improve_options(data)) == {
         "add_details", "add_characters", "fix_continuity", "expand",
         "rewrite_dialogue", "change_tone", "tighten_pacing",
     }
