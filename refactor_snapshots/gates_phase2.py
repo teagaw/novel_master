@@ -6,6 +6,7 @@ results are in REFACTOR_NOTES.md.
 import ast
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -13,6 +14,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 fails = []
+
+
+def backup_root() -> Path:
+    value = os.environ.get("NOVEL_MASTER_BACKUP")
+    return Path(value) if value else Path(r"C:\Users\QQQ\Desktop\JUST MONEY-backups\pre-refactor\projects")
 
 
 def check(name, ok, detail=""):
@@ -88,7 +94,7 @@ def checksum(root):
     return hashlib.sha256(("\n".join(rows) + "\n").encode("utf-8")).hexdigest(), len(rows)
 
 live = checksum(ROOT / "projects")
-backup = checksum(Path(r"C:\Users\QQQ\Desktop\JUST MONEY-backups\pre-refactor\projects"))
+backup = checksum(backup_root())
 recorded = "30a1c68de2616a1c12eda39fd4cb28488af8cd076594dd990390f6ca544e409f"
 check("gate12 backup integrity", live == backup == (recorded, 125), str(live))
 
@@ -152,5 +158,6 @@ for p in files:
 check("gate17 lock sites", sorted(s.split(":")[0] for s in lock_sites) == ["core.py", "web_ui.py"],
       ", ".join(lock_sites))
 
-print("\nFAILED GATES:", fails if fails else "none")
-sys.exit(1 if fails else 0)
+if __name__ == "__main__":
+    print("\nFAILED GATES:", fails if fails else "none")
+    sys.exit(1 if fails else 0)

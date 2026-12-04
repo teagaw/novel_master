@@ -1,0 +1,17 @@
+"""Tests for the repository relocation gate configuration."""
+from pathlib import Path
+
+import pytest
+
+from refactor_snapshots import gates_phase2
+
+
+def test_backup_root_uses_env(monkeypatch, tmp_path):
+    monkeypatch.setenv("NOVEL_MASTER_BACKUP", str(tmp_path))
+    assert gates_phase2.backup_root() == tmp_path
+
+
+def test_backup_root_falls_back_to_machine_path(monkeypatch):
+    monkeypatch.delenv("NOVEL_MASTER_BACKUP", raising=False)
+    path = gates_phase2.backup_root()
+    assert isinstance(path, Path) and path.name == "projects"

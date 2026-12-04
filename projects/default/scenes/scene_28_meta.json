@@ -9,5 +9,61 @@
     "<choice>",
     "<choice>",
     "<choice>"
-  ]
+  ],
+  "chat_run_counter": 3,
+  "analysis": {
+    "overall_rating": 5,
+    "dimensions": {
+      "prose_quality": 5,
+      "dialogue": 6,
+      "pacing": 5,
+      "character_voice": 7,
+      "continuity": 4,
+      "immersion": 5,
+      "motivation": 5,
+      "power_balance": 6
+    },
+    "strengths": [
+      "Maren's terse dialogue creates tension",
+      "Tovin's nervous rambling provides contrast"
+    ],
+    "weaknesses": [
+      {
+        "issue": "Scene truncated mid-action",
+        "severity": "major"
+      },
+      {
+        "issue": "Maren's forbidden words usage needs monitoring",
+        "severity": "minor"
+      }
+    ],
+    "improvement_plan": "1. Complete the truncated scene with Maren's door request\n2. Ensure all character voices match their contracts consistently\n3. Ground magic usage in stamina consequences",
+    "level": "developmental",
+    "metrics": {
+      "word_count": 877,
+      "sentence_count": 89,
+      "avg_sentence_length": 9.9,
+      "dialogue_ratio": 84.7,
+      "top_words": [
+        "maren",
+        "old",
+        "door",
+        "tovin",
+        "rope-seller",
+        "maren's",
+        "rope",
+        "scene",
+        "need",
+        "second"
+      ],
+      "character_mentions": {
+        "Maren": 24,
+        "Tovin": 10,
+        "Warden Sable": 2
+      }
+    },
+    "scene": 28,
+    "scene_hash": "4cea00d88865432f253c2827ae0353d3c3ef54a5289679fdd70f03d3bb3b4e3e",
+    "analysis_run": 3
+  }
 }
