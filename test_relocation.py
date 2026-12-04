@@ -15,3 +15,8 @@ def test_backup_root_falls_back_to_machine_path(monkeypatch):
     monkeypatch.delenv("NOVEL_MASTER_BACKUP", raising=False)
     path = gates_phase2.backup_root()
     assert isinstance(path, Path) and path.name == "projects"
+
+
+def test_status_root_is_repository_root(monkeypatch, tmp_path):
+    monkeypatch.setattr(gates_phase2, "ROOT", tmp_path)
+    assert gates_phase2.status_root() == tmp_path

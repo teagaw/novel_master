@@ -21,6 +21,10 @@ def backup_root() -> Path:
     return Path(value) if value else Path(r"C:\Users\QQQ\Desktop\JUST MONEY-backups\pre-refactor\projects")
 
 
+def status_root() -> Path:
+    return ROOT
+
+
 def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + (" | " + detail if detail else ""))
     if not ok:
@@ -33,9 +37,9 @@ layers = next(json.loads(b) for b in blocks if '"layers"' in b)
 guarded = json.loads((ROOT / "refactor_snapshots" / "guarded_names.json").read_text(encoding="utf-8"))["guarded"]
 owners = {g["name"]: g["owner"] for g in guarded}
 moved = {n for n, owner in owners.items() if owner in {"core", "llm"}}
-frozen = {"products/novel_master/projects/default/kb/characters/state.json",
-          "products/novel_master/projects/default/scenes/scene_28_meta.json",
-          "products/novel_master/projects/default/usage_log.jsonl"}
+frozen = {"projects/default/kb/characters/state.json",
+          "projects/default/scenes/scene_28_meta.json",
+          "projects/default/usage_log.jsonl"}
 
 files = sorted(ROOT.glob("*.py"))
 mod_of = {p.stem: p.stem for p in files}
@@ -70,11 +74,11 @@ for p in files:
 check("gate5 rule A import", not bad, ", ".join(bad))
 
 # Gate 9/11: no data/config/dependency paths changed (working tree scope).
-out = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT.parent.parent,
+out = subprocess.run(["git", "status", "--porcelain"], cwd=status_root(),
                      capture_output=True, text=True).stdout
 paths = [ln[3:] for ln in out.splitlines()]
 blocked = [p for p in paths if p not in frozen and (
-    p.startswith("products/novel_master/projects/")
+    p.startswith("projects/")
     or p.endswith(("config.json", "genres.json", "characters.json",
                    "requirements.txt", "pyproject.toml"))
     or "/skills/" in p and p.endswith(".md"))]
