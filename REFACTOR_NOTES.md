@@ -133,7 +133,7 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 
 ## Phase 0.9 — final baseline (gate 1)
 
-`python -m pytest -q -p no:cov`: **111 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests, at 6.0.7–final-review for 32 extension tests, and at relocation for 3 gate-config tests; was 74 passed at Phase 0.9).
+`python -m pytest -q -p no:cov`: **112 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests, at 6.0.7–final-review for 32 extension tests, and at relocation for 4 relocation tests; was 74 passed at Phase 0.9).
 
 | File | Tests |
 | --- | --- |
@@ -146,8 +146,8 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 | `test_fail_safes.py` | 2 |
 | `test_architecture.py` | 2 |
 | `test_extensibility.py` | 32 |
-| `test_relocation.py` | 3 |
-| **Total** | **111** |
+| `test_relocation.py` | 4 |
+| **Total** | **112** |
 
 Deselected: `test_generate_one_stream` (slow, network). Every later gate compares against this table.
 

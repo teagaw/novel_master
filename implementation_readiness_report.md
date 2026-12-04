@@ -3,7 +3,7 @@
 **Target:** `failsafe_plan.md` (final completion report)
 **Reviewers:** egm-implementation-readiness, egm-codebase-details, egm-style
 **GoldfishContext:** project codebase at
-`C:\Users\QQQ\Desktop\JUST MONEY\products\novel_master`
+`C:\Users\QQQ\Desktop\novel_master`
 
 ## Verdict
 

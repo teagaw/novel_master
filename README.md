@@ -8,7 +8,7 @@ Projects live under `projects/<name>/`; scene files are authoritative and author
 Double-click the **Novel Studio** icon on your desktop, or:
 
 ```powershell
-cd "C:\Users\QQQ\Desktop\JUST MONEY\products\novel_master"
+cd "C:\Users\QQQ\Desktop\novel_master"
 python web_ui.py
 ```
 Then open http://127.0.0.1:8765 in your browser.
@@ -16,7 +16,7 @@ Then open http://127.0.0.1:8765 in your browser.
 ## Run (terminal)
 
 ```powershell
-cd "C:\Users\QQQ\Desktop\JUST MONEY\products\novel_master"
+cd "C:\Users\QQQ\Desktop\novel_master"
 python studio.py
 
 The backend is layered; see `ARCHITECTURE.md`. `studio.py` is a compatibility facade, not the implementation.
