@@ -12,6 +12,7 @@ import import_pipeline
 import llm
 import studio
 import analysis
+import web_ui
 
 
 def test_old_cache_returned_as_is(tmp_path, monkeypatch):
@@ -351,3 +352,46 @@ def test_default_improve_options_equal_today(tmp_path):
     path.write_bytes(b'{"version": 1}\n')
     options = core.build_improve_options(core.load_extensions(path))
     assert options == core.base_improve_options()
+
+
+def test_extension_options_payload_covers_base_and_extension():
+    payload = web_ui.extension_options_payload()
+    keys = {o["key"] for o in payload["improve_options"]}
+    assert set(core.base_improve_options()) <= keys
+    assert "clarify_pov" in keys
+    assert all(o["label"] for o in payload["improve_options"])
+    dimensions = {d["key"] for d in payload["dimensions"]}
+    assert "point_of_view" in dimensions
+    assert payload["error"] is None
+
+
+def test_template_renders_options_badge_and_error():
+    html = (core.BASE / "index.html").read_text(encoding="utf-8")
+    assert "/api/extension_options" in html
+    assert "o.key" in html
+    assert "d.stale" in html
+    assert "extensionOptionsError" in html
+
+
+def test_extension_options_payload_reports_invalid_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "BASE", tmp_path)
+    (tmp_path / "extensions.json").write_text(json.dumps({
+        "version": 1,
+        "analysis_dimensions": [
+            {"key": "Bad", "label": "Bad", "prompt_hint": "1-10"}],
+    }), encoding="utf-8")
+    payload = web_ui.extension_options_payload()
+    assert payload["error"] and "extensions.json" in payload["error"]
+
+
+def test_extension_options_route(monkeypatch):
+    import io
+    handler = object.__new__(web_ui.Handler)
+    handler.path = "/api/extension_options"
+    handler.wfile = io.BytesIO()
+    monkeypatch.setattr(handler, "send_response", lambda code: None)
+    monkeypatch.setattr(handler, "send_header", lambda *args: None)
+    monkeypatch.setattr(handler, "end_headers", lambda: None)
+    handler.do_GET()
+    assert b"clarify_pov" in handler.wfile.getvalue()
+    assert b"point_of_view" in handler.wfile.getvalue()

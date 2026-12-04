@@ -648,14 +648,8 @@
 <div id="improveSceneModal" class="modal-overlay hidden">
   <div class="modal">
     <h2>Improve Scene <span id="improveSceneNum2"></span></h2>
-    <div style="margin-bottom:var(--sp-3);">
-      <label style="display:block; margin:4px 0;"><input type="checkbox" value="add_details" checked> Add details &amp; description</label>
-      <label style="display:block; margin:4px 0;"><input type="checkbox" value="rewrite_dialogue"> Rewrite dialogue</label>
-      <label style="display:block; margin:4px 0;"><input type="checkbox" value="fix_continuity"> Fix continuity</label>
-      <label style="display:block; margin:4px 0;"><input type="checkbox" value="expand"> Expand scenes</label>
-      <label style="display:block; margin:4px 0;"><input type="checkbox" value="tighten_pacing"> Tighten pacing</label>
-      <label style="display:block; margin:4px 0;"><input type="checkbox" value="change_tone"> Change tone</label>
-    </div>
+    <div id="improveSceneOptions" style="margin-bottom:var(--sp-3);"></div>
+    <div id="extensionOptionsError" style="display:none; color:var(--danger); font-size:12px; margin-bottom:var(--sp-3);"></div>
     <div style="margin-bottom:var(--sp-3);">
     <label style="font-size:12px; color:var(--text-muted);">Critique level</label>
     <select id="improveSceneLevel" style="width:100%; padding:6px; background:var(--bg-input); color:var(--text); border:1px solid var(--border); border-radius:var(--r-sm); font-size:13px;">
@@ -1181,6 +1175,9 @@ async function analyzeScene(){
 }
 function analysisHtml(d, withSceneButtons, planId){
   let html = '';
+  if(d.stale){
+    html += '<div style="color:var(--warning); font-size:12px; margin-bottom:12px;">Stale analysis: new dimensions are not rated yet. Run Analyze again to update.</div>';
+  }
   if(d.overall_rating == null){
     html += '<div style="color:var(--warning); font-size:13px; margin-bottom:12px;">Deep analysis unavailable'+(d.llm_error ? ': '+esc(d.llm_error) : '')+'. Showing deterministic metrics only.</div>';
   } else {
@@ -2058,9 +2055,37 @@ async function saveChars(){
   } catch(e){ alert('Save failed: '+e); }
   finally { hideLoading(); }
 }
+async function loadExtensionOptions(){
+  try {
+    const r = await fetch('/api/extension_options');
+    const d = await r.json();
+    const box = document.getElementById('improveSceneOptions');
+    box.innerHTML = '';
+    (d.improve_options || []).forEach(o=>{
+      const label = document.createElement('label');
+      label.style.display = 'block';
+      label.style.margin = '4px 0';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = o.key;
+      if(o.key === 'add_details') cb.checked = true;
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(' ' + o.label));
+      box.appendChild(label);
+    });
+    const err = document.getElementById('extensionOptionsError');
+    if(d.error){ err.style.display = 'block'; err.textContent = 'Extensions not loaded: ' + d.error; }
+    else { err.style.display = 'none'; err.textContent = ''; }
+  } catch(e) {
+    const err = document.getElementById('extensionOptionsError');
+    err.style.display = 'block';
+    err.textContent = 'Could not load extension options: ' + e;
+  }
+}
 function openImproveSceneModal(){
   if(!currentScene){ alert('No scene selected.'); return; }
   document.getElementById('improveSceneNum2').textContent = currentScene;
+  loadExtensionOptions();
   document.getElementById('improveSceneModal').classList.remove('hidden');
 }
 function closeImproveSceneModal(){

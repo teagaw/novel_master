@@ -133,7 +133,7 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 
 ## Phase 0.9 — final baseline (gate 1)
 
-`python -m pytest -q -p no:cov`: **97 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests and at 6.0.7–6.2.2 for 21 extension tests; was 74 passed at Phase 0.9).
+`python -m pytest -q -p no:cov`: **101 passed, 1 deselected** (baseline updated at 4.x for `test_architecture.py`'s 2 tests and at 6.0.7–6.2.5 for 25 extension tests; was 74 passed at Phase 0.9).
 
 | File | Tests |
 | --- | --- |
@@ -145,8 +145,8 @@ The delta is exactly the patches added by 0.5: one `studio.BASE` in the shared p
 | `test_analysis_context.py` | 4 |
 | `test_fail_safes.py` | 2 |
 | `test_architecture.py` | 2 |
-| `test_extensibility.py` | 21 |
-| **Total** | **97** |
+| `test_extensibility.py` | 25 |
+| **Total** | **101** |
 
 Deselected: `test_generate_one_stream` (slow, network). Every later gate compares against this table.
 
@@ -467,6 +467,12 @@ Human approval line: **approve 6.2.3 clarify_pov baseline**. The entry in `refac
 Modified: `test_extensibility.py` (default-values assertion now uses the derivation from temporary default bytes, not the module-level `IMPROVE_OPTIONS`), this notes file. Created/deleted: none. `extensions.json` was restored by rule 8 to the 6.1.6 bytes (SHA `12f1668d...`), not to the original default.
 
 The first 6.2.4 ship turned gate 21 red because `test_default_derived_values_equal_today` assumed the module-level option map still held only base options. The fix belongs in a test step, not in the feature commit; no runtime code changed.
+
+## Phase 6.2.5 — UI options, stale badge and error display
+
+Modified: `web_ui.py` (pure `extension_options_payload()` and a new read-only `/api/extension_options` route), `index.html` (option checkboxes rendered from that response with `key` as the posted value, stale-analysis badge, extension error text), `test_extensibility.py` (4 tests), this notes file (baseline 101). Created/deleted: none. No existing route or payload shape changed.
+
+The tests were RED for the missing helper and template hooks, then GREEN. Two root-cause fixes were found by tests: the helper first validated normalized sections instead of the raw file (no `version`), then reported an invalid file without its name; it now validates raw JSON and prefixes `extensions.json:` to the error. A stubbed `Handler.do_GET()` proves the new route serves both shipped keys.
 
 ## Phase 6.1.4a — pre-ship test fix
 

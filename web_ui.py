@@ -140,6 +140,22 @@ def generate_one_stream(direction: str, brief: str = "", feedback: str = ""):
     })
 
 
+def extension_options_payload() -> dict:
+    labels = core.improve_option_labels()
+    options = [{"key": k, "label": labels[k]} for k in labels]
+    options += [{"key": e["key"], "label": e["label"]}
+                for e in core.EXTENSIONS.get("improve_options", [])]
+    dimensions = [{"key": k, "label": k.replace("_", " ")}
+                  for k in core.DIMENSION_ORDER]
+    error = None
+    try:
+        path = core.BASE / "extensions.json"
+        core.validate_extensions(json.loads(path.read_text(encoding="utf-8")), path=path)
+    except Exception as exc:
+        error = f"extensions.json: {exc}"
+    return {"improve_options": options, "dimensions": dimensions, "error": error}
+
+
 def status_payload() -> dict:
     state = studio.load_state() if studio.kb_path("state").exists() else None
     _cp = studio.kb_path("characters")
@@ -219,6 +235,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/hints":
             self._send(200, "application/json", json.dumps({"hints": studio.list_hints()}))
+            return
+        if path == "/api/extension_options":
+            self._send(200, "application/json", json.dumps(extension_options_payload()))
             return
         if path == "/api/structure":
             self._send(200, "application/json", json.dumps({"structure": studio.get_structure()}))
