@@ -1,1 +1,1 @@
-{"version":1,"analysis_dimensions":[{"key":"point_of_view","label":"Point of View","prompt_hint":"1-10"}]}
+{"version":1,"analysis_dimensions":[{"key":"point_of_view","label":"Point of View","prompt_hint":"1-10"}],"improve_options":[{"key":"clarify_pov","label":"Clarify point of view","instruction":"Make the narrative viewpoint explicit and consistent. Remove head-hopping and any shift in what the narrator knows or perceives."}]}
