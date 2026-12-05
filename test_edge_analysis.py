@@ -306,6 +306,20 @@ def test_analyze_scene_success_writes_meta(project, monkeypatch):
     assert meta["analysis"]["overall_rating"] == 8
 
 
+def test_analyze_scene_returns_cache_when_meta_signature_matches(project, monkeypatch):
+    scene = project / "scenes" / "scene_01.md"
+    scene.write_text("prose", encoding="utf-8")
+    cached = {"overall_rating": 9, "dimensions": {"pacing": 9},
+              "scene_hash": core.sha256_file(scene)}
+    (project / "scenes" / "scene_01_meta.json").write_text(
+        json.dumps({"analysis": cached, "analysis_signature": core.analysis_signature()}),
+        encoding="utf-8")
+    _patch_canon(monkeypatch)
+    monkeypatch.setattr(analysis.llm, "llm_call",
+                        lambda *a, **k: json.dumps({"dimensions": {"pacing": 1}}))
+    assert analysis.analyze_scene(1)["overall_rating"] == 9
+
+
 def test_analyze_scene_injects_skills_into_prompt(project, monkeypatch):
     (project / "scenes" / "scene_01.md").write_text("A fight breaks out.", encoding="utf-8")
     _patch_canon(monkeypatch)

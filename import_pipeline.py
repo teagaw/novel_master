@@ -142,14 +142,16 @@ def improve_scene(n: int, options: list, direction: str = "", level: str = "deve
     improve_dir = "Improve this scene. " + " ".join(instructions) if instructions else "Improve this scene's prose quality."
     if level_focus:
         improve_dir += " " + level_focus
+    skills_block = studio.skills_prompt_block(improve_dir + " " + original[:500])
 
     snap = studio.kb_path("scenes") / ("scene_%02d_snapshot.md" % n)
     if not snap.exists():
         studio.save_snapshot(n, original)
 
     history = studio.retrieve_relevant_scenes(improve_dir, chars, 3)
-    msgs = studio.showrunner_prompt(lore, chars, state, history, improve_dir, "", studio.recent_feedback(3),
-                                     npc_registry, plot_threads, timeline, language, genre, subgenre)
+    msgs = studio.showrunner_prompt(lore, chars, state, history, improve_dir, "", "",
+                                     npc_registry, plot_threads, timeline, language, genre, subgenre,
+                                     skills_block, feedback_constraints=studio.recent_feedback(3))
     raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
     improved, choices = studio.split_scene_and_choices(raw)
     if not improved:

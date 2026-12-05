@@ -11,6 +11,7 @@ import llm
 from core import atomic_write, genre_style_rules, kb_path, parse_json_robust, project_base, project_genre, project_language, project_subgenre, sha256_file
 from events import apply_proposals
 from scenes import flag_downstream, git_commit_scene, next_scene_number, recent_feedback, retrieve_relevant_scenes, save_snapshot, snapshot_path
+from skills import skills_prompt_block
 from state import apply_state_updates, load_state, rebuild_state_from_events
 
 
@@ -271,9 +272,11 @@ def add_scene(text: str, improve: bool = False, options: list = None, direction:
         if direction:
             instructions.append(direction)
         improve_dir = "Improve this scene. " + " ".join(instructions) if instructions else "Improve this scene's prose quality."
+        skills_block = skills_prompt_block(improve_dir + " " + text[:500])
         history = retrieve_relevant_scenes(improve_dir, chars, 3)
-        msgs = showrunner_prompt(lore, chars, state, history, improve_dir, "", recent_feedback(3),
-                                 npc_registry, plot_threads, timeline, language, genre, subgenre)
+        msgs = showrunner_prompt(lore, chars, state, history, improve_dir, "", "",
+                                 npc_registry, plot_threads, timeline, language, genre, subgenre,
+                                 skills_block, feedback_constraints=recent_feedback(3))
         raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
         text, choices = split_scene_and_choices(raw)
     else:

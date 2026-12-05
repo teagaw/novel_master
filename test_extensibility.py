@@ -54,7 +54,7 @@ def test_unknown_improve_key_silently_dropped(tmp_path, monkeypatch):
 
     captured = {}
 
-    def fake_showrunner(*args):
+    def fake_showrunner(*args, **kwargs):
         captured["improve_dir"] = args[4]
         return ["fake", "messages"]
 
@@ -314,7 +314,7 @@ def test_extension_option_used_by_both_readers(tmp_path, monkeypatch):
     (scenes / "scene_01.md").write_text("Scene text", encoding="utf-8")
     captured = {}
 
-    def fake_showrunner(*args):
+    def fake_showrunner(*args, **kwargs):
         captured["dir"] = args[4]
         return ["fake", "messages"]
 

@@ -380,7 +380,7 @@ def analyze_scene(n: int, level: str = "developmental") -> dict | None:
     current_hash = sha256_file(scene_path)
     cached = meta.get("analysis")
     if cached and cached.get("scene_hash") == current_hash:
-        if cached.get("analysis_signature", core.base_signature()) == core.analysis_signature():
+        if meta.get("analysis_signature", core.base_signature()) == core.analysis_signature():
             if not skills_block or cached.get("skills_sig") == skills_sig:
                 return cached
     lore, chars, state, all_events = canon.canon_context()

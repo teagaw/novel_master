@@ -4,6 +4,7 @@ import json
 
 import core
 import cli
+import skills
 
 
 def _patch(monkeypatch, inputs, llm_calls, audit=None):
@@ -80,6 +81,34 @@ def test_main_state_updates_event_and_scene_level(project, monkeypatch):
     assert record["state_updates"] == {"c1": {"location": "x"}}
     state = json.loads(core.kb_path("state").read_text(encoding="utf-8"))
     assert state["c1"]["status"] == "hurt"
+
+
+def _capture_prompt(monkeypatch, inputs, replies):
+    answers = iter(inputs)
+    monkeypatch.setattr(builtins, "input", lambda prompt="": next(answers))
+    calls = iter(replies)
+    captured = {}
+
+    def fake_llm(model, messages, *a, **k):
+        captured.setdefault("messages", messages)
+        return next(calls)
+
+    monkeypatch.setattr(cli.llm, "llm_call", fake_llm)
+    return captured
+
+
+def test_main_injects_skills_into_prompt(project, monkeypatch):
+    skills.save_skill("style.md", "Style", "always", True, "Keep spatial clarity.")
+    captured = _capture_prompt(monkeypatch, ["", "", "q"], [_scene_raw(), "{}"])
+    cli.main()
+    assert "Keep spatial clarity." in captured["messages"][0]["content"]
+
+
+def test_main_passes_feedback_as_constraints(project, monkeypatch):
+    monkeypatch.setattr(cli, "recent_feedback", lambda n=5: "FEEDBACK_MARKER")
+    captured = _capture_prompt(monkeypatch, ["", "", "q"], [_scene_raw(), "{}"])
+    cli.main()
+    assert "FEEDBACK CONSTRAINTS" in captured["messages"][0]["content"]
 
 
 def test_main_prints_rule_based_issues(project, monkeypatch, capsys):

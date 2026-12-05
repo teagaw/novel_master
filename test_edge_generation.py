@@ -5,6 +5,7 @@ import pytest
 
 import core
 import generation
+import skills
 
 
 def _scene(project, n=1, text="Edited prose.", snapshot="Original prose.", meta=None):
@@ -173,6 +174,32 @@ def test_add_scene_plain(project):
     result = generation.add_scene("Prose.")
     assert result == {"ok": True, "scene": 1, "text": "Prose.", "choices": []}
     assert (core.kb_path("scenes") / "scene_01.md").read_text(encoding="utf-8") == "Prose."
+
+
+def test_add_scene_improve_injects_skills(project, monkeypatch):
+    skills.save_skill("style.md", "Style", "always", True, "Keep spatial clarity.")
+    captured = {}
+
+    def fake_llm(model, messages, *a, **k):
+        captured["messages"] = messages
+        return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
+
+    monkeypatch.setattr(generation.llm, "llm_call", fake_llm)
+    generation.add_scene("draft", improve=True)
+    assert "Keep spatial clarity." in captured["messages"][0]["content"]
+
+
+def test_add_scene_improve_passes_feedback_as_constraints(project, monkeypatch):
+    captured = {}
+
+    def fake_llm(model, messages, *a, **k):
+        captured["messages"] = messages
+        return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
+
+    monkeypatch.setattr(generation.llm, "llm_call", fake_llm)
+    monkeypatch.setattr(generation, "recent_feedback", lambda n=5: "FEEDBACK_MARKER")
+    generation.add_scene("draft", improve=True)
+    assert "FEEDBACK CONSTRAINTS" in captured["messages"][0]["content"]
 
 
 def test_add_scene_improve_with_direction(project):

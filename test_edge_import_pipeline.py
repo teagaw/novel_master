@@ -274,6 +274,39 @@ def test_improve_happy_path(project, monkeypatch):
     assert "Focus on prose quality" in improve_dir
 
 
+def test_improve_injects_skills_into_prompt(project, monkeypatch):
+    _scene(project, text="A fight breaks out.")
+    skills.save_skill("style.md", "Style", "always", True, "Keep spatial clarity.")
+    captured = {}
+
+    def fake_llm(model, messages, *a, **k):
+        captured.setdefault("messages", messages)
+        return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
+
+    monkeypatch.setattr(import_pipeline.llm, "llm_call", fake_llm)
+    monkeypatch.setattr(studio, "retrieve_relevant_scenes", lambda *a: "HISTORY")
+    monkeypatch.setattr(studio, "recent_feedback", lambda n=5: "FEEDBACK")
+    monkeypatch.setattr(studio, "auditor_prompt", lambda *a: [])
+    import_pipeline.improve_scene(1, [])
+    assert "Keep spatial clarity." in captured["messages"][0]["content"]
+
+
+def test_improve_passes_feedback_as_constraints(project, monkeypatch):
+    _scene(project)
+    captured = {}
+
+    def fake_llm(model, messages, *a, **k):
+        captured.setdefault("messages", messages)
+        return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
+
+    monkeypatch.setattr(import_pipeline.llm, "llm_call", fake_llm)
+    monkeypatch.setattr(studio, "retrieve_relevant_scenes", lambda *a: "HISTORY")
+    monkeypatch.setattr(studio, "recent_feedback", lambda n=5: "FEEDBACK_MARKER")
+    monkeypatch.setattr(studio, "auditor_prompt", lambda *a: [])
+    import_pipeline.improve_scene(1, [])
+    assert "FEEDBACK CONSTRAINTS" in captured["messages"][0]["content"]
+
+
 def test_improve_unknown_option_dropped(project, monkeypatch):
     _scene(project)
     _, captured = _patch_improve(monkeypatch)

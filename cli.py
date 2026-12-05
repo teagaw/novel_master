@@ -16,6 +16,7 @@ from core import atomic_write, kb_path, parse_json_robust, project_genre, projec
 from events import append_event, next_event_id
 from generation import auditor_prompt, showrunner_prompt, split_scene_and_choices
 from scenes import next_scene_number, recent_feedback, retrieve_relevant_scenes, save_snapshot
+from skills import skills_prompt_block
 from state import apply_state_updates, load_state
 
 
@@ -55,10 +56,12 @@ def main():
         language = project_language()
         genre = project_genre()
         subgenre = project_subgenre()
+        skills_block = skills_prompt_block(direction + " " + brief + " " + genre)
 
         history = retrieve_relevant_scenes(direction, chars, 5)
-        msgs = showrunner_prompt(lore, chars, state, history, direction, brief, recent_feedback(5),
-                                 npc_registry, plot_threads, timeline, language, genre, subgenre)
+        msgs = showrunner_prompt(lore, chars, state, history, direction, brief, "",
+                                 npc_registry, plot_threads, timeline, language, genre, subgenre,
+                                 skills_block, feedback_constraints=recent_feedback(5))
         print("Calling Showrunner...")
         try:
             raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"], scene_ref=n)
