@@ -4,6 +4,8 @@ Extracted verbatim from studio.py. Imports only core (downward).
 delete_scene lives here because it needs _structure_path/_save_structure.
 """
 import json
+import re
+import uuid
 from pathlib import Path
 
 from core import atomic_write, kb_path, project_base

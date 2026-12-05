@@ -211,7 +211,7 @@ def create_project(name: str, language: str = "en", genre: str = "", subgenre: s
 
 def delete_project(name: str) -> bool:
     """Delete a novel project (cannot delete the last/active one without switching first)."""
-    name = name.strip()
+    name = name.strip() if isinstance(name, str) else ""
     if not name or "/" in name or "\\" in name or ".." in name:
         return False
     pd = _projects_dir()
@@ -265,7 +265,7 @@ def create_branch(name: str, from_scene: int = None) -> bool:
     base = project_base()
     if not (base / ".git").exists():
         return False
-    name = name.strip()
+    name = name.strip() if isinstance(name, str) else ""
     if not name or "/" in name or "\\" in name or ".." in name or " " in name:
         return False
     # check if branch already exists

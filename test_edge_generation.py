@@ -1,0 +1,193 @@
+"""Edge cases for generation.py: prompts, reconcile, apply, add_scene."""
+import json
+
+import pytest
+
+import core
+import generation
+
+
+def _scene(project, n=1, text="Edited prose.", snapshot="Original prose.", meta=None):
+    d = core.kb_path("scenes")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"scene_{n:02d}.md").write_text(text, encoding="utf-8")
+    if snapshot is not None:
+        (d / f"scene_{n:02d}_snapshot.md").write_text(snapshot, encoding="utf-8")
+    if meta is not None:
+        (d / f"scene_{n:02d}_meta.json").write_text(
+            meta if isinstance(meta, str) else json.dumps(meta), encoding="utf-8")
+    return d
+
+
+# ---------- prompts ----------
+
+def test_showrunner_prompt_arabic_and_optional_blocks():
+    msgs = generation.showrunner_prompt(
+        "lore", [{"name": "Ada", "secrets": ["hidden"]}], {"c1": {}}, "history",
+        "go", brief="b", feedback="f", npc_registry={"n": {}}, plot_threads=[{"t": 1}],
+        timeline=[{"s": 1}], language="ar-eg", genre="fantasy", subgenre="epic",
+        skills_block="SKILLS", feedback_constraints="FEEDBACK")
+    system, user = msgs[0]["content"], msgs[1]["content"]
+    assert "Egyptian Arabic" in system
+    assert "hidden" not in system
+    assert "GENRE STYLE RULES (fantasy / epic)" not in system  # no genres.json in tmp
+    assert "SKILLS" in system and "FEEDBACK" in system
+    assert "SCENE BRIEF" in user and "AUTHOR FEEDBACK" in user
+
+
+def test_showrunner_prompt_empty_optional_blocks():
+    msgs = generation.showrunner_prompt("", [], {}, "", "go")
+    system, user = msgs[0]["content"], msgs[1]["content"]
+    assert "LANGUAGE: Write in English." in system
+    assert "(none)" in system
+    assert "SCENE BRIEF" not in user
+    assert "AUTHOR FEEDBACK ON RECENT SCENES" not in user
+
+
+def test_auditor_prompt_language_notes():
+    ar = generation.auditor_prompt("scene", [{"id": "c1", "secrets": ["s"]}], "ar-eg")
+    assert "Egyptian Arabic" in ar[0]["content"]
+    assert "secrets" not in ar[0]["content"]
+    assert "Egyptian Arabic" not in generation.auditor_prompt("s", [])[0]["content"]
+
+
+def test_reconciler_prompt_truncates():
+    msgs = generation.reconciler_prompt("x" * 2000, "y" * 2000,
+                                        [{"secrets": ["s"]}], [{"e": 1}] * 20)
+    user = msgs[1]["content"]
+    assert "x" * 1200 in user and "x" * 1201 not in user
+    assert "y" * 1200 in user
+
+
+# ---------- reconcile_scene ----------
+
+def test_reconcile_missing_files(project):
+    assert generation.reconcile_scene(1) is None
+
+
+def test_reconcile_identical_text_resets_meta(project):
+    d = _scene(project, text="Same.", snapshot="Same.", meta={})
+    assert generation.reconcile_scene(1) is None
+    meta = json.loads((d / "scene_01_meta.json").read_text(encoding="utf-8"))
+    assert meta["status"] == "accepted"
+    assert len(meta["hash"]) == 64
+    assert (d / "scene_01_snapshot.md").read_text(encoding="utf-8") == "Same."
+
+
+def test_reconcile_identical_text_bad_meta_is_swallowed(project):
+    _scene(project, text="Same.", snapshot="Same.", meta="{bad")
+    assert generation.reconcile_scene(1) is None
+
+
+def test_reconcile_uses_event_log_and_flags_downstream(project):
+    d = _scene(project, meta={})
+    (d / "scene_02.md").write_text("the storm hits", encoding="utf-8")
+    log = core.kb_path("events") / "event_log.jsonl"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text("\nnot json\n" + json.dumps(
+        {"event_id": 1, "scene": 1, "summary": "kept"}) + "\n"
+        + json.dumps({"event_id": 2, "scene": 9, "summary": "other"}) + "\n",
+        encoding="utf-8")
+    captured = {}
+
+    def fake_llm(model, messages, *a, **k):
+        captured["messages"] = messages
+        return json.dumps({"summary": "diff", "downstream_entities": ["storm"]})
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(generation.llm, "llm_call", fake_llm)
+    try:
+        data = generation.reconcile_scene(1)
+    finally:
+        monkeypatch.undo()
+    assert data["summary"] == "diff"
+    assert data["scene"] == 1
+    assert data["downstream_scenes"] == ["scene_02.md"]
+    assert '"kept"' in captured["messages"][1]["content"]
+
+
+def test_reconcile_falls_back_to_meta_events(project):
+    _scene(project, meta={"events": [{"event_id": 5, "scene": 1}]})
+
+    def fake_llm(model, messages, *a, **k):
+        assert '"event_id": 5' in messages[1]["content"]
+        return json.dumps({"summary": "x"})
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(generation.llm, "llm_call", fake_llm)
+    try:
+        assert generation.reconcile_scene(1)["summary"] == "x"
+    finally:
+        monkeypatch.undo()
+
+
+def test_reconcile_llm_error_returns_error(project):
+    _scene(project, meta={})
+
+    def boom(*a, **k):
+        raise RuntimeError("offline")
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(generation.llm, "llm_call", boom)
+    try:
+        assert generation.reconcile_scene(1) == {"error": "offline"}
+    finally:
+        monkeypatch.undo()
+
+
+# ---------- apply_reconciliation ----------
+
+def test_apply_reconciliation_updates_scene_and_meta(project):
+    d = _scene(project, text="new text", meta={"status": "dirty"})
+    result = generation.apply_reconciliation([], scene=1)
+    assert result["rebuilt"] is True
+    assert result["applied"] == 0
+    assert result["flagged_scenes"] == []
+    meta = json.loads((d / "scene_01_meta.json").read_text(encoding="utf-8"))
+    assert meta["status"] == "reconciled"
+    assert (d / "scene_01_snapshot.md").read_text(encoding="utf-8") == "new text"
+
+
+def test_apply_reconciliation_bad_meta_is_swallowed(project):
+    _scene(project, meta="{bad")
+    assert generation.apply_reconciliation([], scene=1)["rebuilt"] is True
+
+
+def test_apply_reconciliation_flags_entities(project):
+    d = _scene(project, meta={})
+    (d / "scene_02.md").write_text("stormy weather", encoding="utf-8")
+    result = generation.apply_reconciliation(
+        [{"accepted": True, "op": "add", "description": "x",
+          "downstream_entities": ["storm"]}], scene=1)
+    assert result["applied"] == 1
+    assert result["flagged_scenes"] == ["scene_02.md"]
+
+
+# ---------- add_scene ----------
+
+def test_add_scene_empty_text(project):
+    assert generation.add_scene("   ") == {"ok": False, "error": "Empty text"}
+
+
+def test_add_scene_plain(project):
+    result = generation.add_scene("Prose.")
+    assert result == {"ok": True, "scene": 1, "text": "Prose.", "choices": []}
+    assert (core.kb_path("scenes") / "scene_01.md").read_text(encoding="utf-8") == "Prose."
+
+
+def test_add_scene_improve_with_direction(project):
+    captured = {}
+
+    def fake_llm(model, messages, *a, **k):
+        captured["messages"] = messages
+        return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(generation.llm, "llm_call", fake_llm)
+    try:
+        result = generation.add_scene("draft", improve=True, direction="Add rain")
+    finally:
+        monkeypatch.undo()
+    assert result["text"] == "Improved."
+    assert result["choices"] == ["Go"]
+    assert "Add rain" in captured["messages"][1]["content"]

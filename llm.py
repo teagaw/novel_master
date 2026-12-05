@@ -4,6 +4,7 @@ Extracted verbatim from studio.py in Phase 2.2. Owns API_KEY and BASE_URL
 (frozen at import, after both load_dotenv calls) and the three transport
 functions. Reads core.CONFIG through the module; no second config load.
 """
+import json
 import os
 import time
 from datetime import datetime, timezone

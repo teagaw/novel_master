@@ -829,9 +829,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(500, "application/json", json.dumps({"error": str(e)}))
             return
         if path == "/api/generate":
-            direction = (body.get("direction") or "").strip() or "Continue the story naturally."
+            direction = body.get("direction") or ""
             if not isinstance(direction, str):
                 direction = "Continue the story naturally."
+            direction = direction.strip() or "Continue the story naturally."
             direction = direction[:4000]
             brief = body.get("brief") or ""
             if not isinstance(brief, str):
