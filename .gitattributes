@@ -1,0 +1,5 @@
+extensions.json -text
+refactor_snapshots/prompt_baseline.json -text
+refactor_snapshots/prompt_baselines.json -text
+refactor_snapshots/extensions_default.sha256 -text
+projects/default/usage_log.jsonl -text
