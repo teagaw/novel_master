@@ -77,7 +77,8 @@ def analyze_novel(text: str) -> dict:
     lore, chars, state, events = "", [], None, []
     language = "ar-eg" if any('\u0600' <= c <= '\u06ff' for c in text) else studio.project_language()
     metrics = studio.deterministic_analysis_metrics(text, chars)
-    msgs = studio.analysis_prompt(text, chars, "developmental", language, lore, state, events, metrics)
+    msgs = studio.analysis_prompt(text, chars, "developmental", language, lore, state, events, metrics,
+                                  studio.skills_prompt_block(text[:500]))
     data = {}
     error = ""
     for _attempt in range(2):

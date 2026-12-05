@@ -6,6 +6,7 @@ import pytest
 import analysis
 import canon
 import core
+import skills
 
 
 # ---------- voice_check ----------
@@ -303,6 +304,44 @@ def test_analyze_scene_success_writes_meta(project, monkeypatch):
     meta = json.loads((project / "scenes" / "scene_01_meta.json").read_text(encoding="utf-8"))
     assert meta["chat_run_counter"] == 1
     assert meta["analysis"]["overall_rating"] == 8
+
+
+def test_analyze_scene_injects_skills_into_prompt(project, monkeypatch):
+    (project / "scenes" / "scene_01.md").write_text("A fight breaks out.", encoding="utf-8")
+    _patch_canon(monkeypatch)
+    skills.save_skill("fight.md", "Fight rules", "fight", True, "Keep spatial clarity.")
+    captured = {}
+
+    def fake_llm(model, messages, *a, **k):
+        captured["messages"] = messages
+        return json.dumps({"dimensions": {"pacing": 7}})
+
+    monkeypatch.setattr(analysis.llm, "llm_call", fake_llm)
+    analysis.analyze_scene(1)
+    assert "Keep spatial clarity." in captured["messages"][0]["content"]
+
+
+def test_analyze_scene_reruns_when_skills_change(project, monkeypatch):
+    monkeypatch.setattr(core, "DIMENSION_ORDER", core.base_dimension_order())
+    monkeypatch.setattr(core, "EXTENSIONS", {"analysis_dimensions": [],
+                                             "improve_options": []}, raising=False)
+    (project / "scenes" / "scene_01.md").write_text("prose", encoding="utf-8")
+    _patch_canon(monkeypatch)
+    skills.save_skill("style.md", "Style", "always", True, "First body")
+    calls = []
+
+    def fake_llm(model, messages, *a, **k):
+        calls.append(messages)
+        return json.dumps({"dimensions": {"pacing": 7}})
+
+    monkeypatch.setattr(analysis.llm, "llm_call", fake_llm)
+    analysis.analyze_scene(1)
+    analysis.analyze_scene(1)
+    assert len(calls) == 1
+    skills.save_skill("style.md", "Style", "always", True, "Second body")
+    analysis.analyze_scene(1)
+    assert len(calls) == 2
+    assert "Second body" in calls[1][0]["content"]
 
 
 def test_analyze_scene_retries_after_empty_payload(project, monkeypatch):

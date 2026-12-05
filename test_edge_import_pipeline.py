@@ -5,6 +5,7 @@ import pytest
 
 import core
 import import_pipeline
+import skills
 import studio
 
 
@@ -151,7 +152,7 @@ def _patch_analysis(monkeypatch):
     fake_llm.responses = []
     monkeypatch.setattr(import_pipeline.llm, "llm_call", fake_llm)
     monkeypatch.setattr(studio, "deterministic_analysis_metrics", lambda text, chars: {"words": len(text.split())})
-    monkeypatch.setattr(studio, "analysis_prompt", lambda text, chars, level, language, lore, state, events, metrics: [{"role": "user", "content": text}])
+    monkeypatch.setattr(studio, "analysis_prompt", lambda text, chars, level, language, lore, state, events, metrics, skills_block="": [{"role": "user", "content": text + skills_block}])
     monkeypatch.setattr(studio, "normalize_analysis", lambda data, metrics: dict(data))
     return fake_llm, calls
 
@@ -171,6 +172,14 @@ def test_analyze_success_sets_level_and_estimate(project, monkeypatch):
     assert result["llm_enhanced"] is True
     assert "llm_error" not in result
     assert calls[0]["json_mode"] is True
+
+
+def test_analyze_novel_injects_skills(project, monkeypatch):
+    skills.save_skill("fight.md", "Fight rules", "fight", True, "Keep spatial clarity.")
+    fake, calls = _patch_analysis(monkeypatch)
+    fake.responses = [json.dumps({"dimensions": {"prose_quality": 7}, "overall_rating": 7})]
+    import_pipeline.analyze_novel("A fight breaks out.")
+    assert "Keep spatial clarity." in calls[0]["messages"][0]["content"]
 
 
 def test_analyze_retries_after_error_payload(project, monkeypatch):

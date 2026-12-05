@@ -3,6 +3,7 @@
 Extracted verbatim from studio.py. Reads canon/llm/state/core (downward).
 ANALYSIS_PLACEHOLDERS is guarded and is not re-exported by the facade.
 """
+import hashlib
 import json
 import re
 
@@ -10,6 +11,7 @@ import canon
 import core
 import llm
 from core import atomic_write, kb_path, parse_json_robust, project_language, sha256_file
+from skills import skills_prompt_block
 from state import load_state
 
 
@@ -166,7 +168,8 @@ def dimension_schema():
 
 def analysis_prompt(scene_text: str, chars: list, level: str = "developmental",
                     language: str = "en", lore: str = "", state: dict = None,
-                    events: list = None, metrics: dict = None) -> list:
+                    events: list = None, metrics: dict = None,
+                    skills_block: str = "") -> list:
     safe_chars = [{k: v for k, v in c.items() if k not in ("secrets",)} for c in (chars or [])]
     purity = (" Do not mix languages. Keep every word in the requested language, except short direct "
               "quotations copied verbatim from the source text.")
@@ -200,6 +203,7 @@ def analysis_prompt(scene_text: str, chars: list, level: str = "developmental",
         "Check: motivations, power balance, unmotivated decisions, emotional arc. "
         "If Arabic: check grammar, spelling, dialect naturalness. "
         f"Critique level: {level}. {level_focus}. "
+        + (skills_block + "\n" if skills_block else "")
         + ("Ground in provided lore, characters, events. Do not invent canon. "
            if (lore or chars or state or events) else
            "No external canon is supplied. Treat the text as self-contained: judge only its own internal "
@@ -369,18 +373,22 @@ def analyze_scene(n: int, level: str = "developmental") -> dict | None:
     if not scene_path.exists():
         return None
     scene_text = scene_path.read_text(encoding="utf-8")
+    skills_block = skills_prompt_block(scene_text[:500])
+    skills_sig = hashlib.sha256(skills_block.encode("utf-8")).hexdigest()
     meta_path = kb_path("scenes") / f"scene_{n:02d}_meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     current_hash = sha256_file(scene_path)
     cached = meta.get("analysis")
     if cached and cached.get("scene_hash") == current_hash:
         if cached.get("analysis_signature", core.base_signature()) == core.analysis_signature():
-            return cached
+            if not skills_block or cached.get("skills_sig") == skills_sig:
+                return cached
     lore, chars, state, all_events = canon.canon_context()
     events = [ev for ev in all_events if ev.get("scene") == n]
     metrics = deterministic_analysis_metrics(scene_text, chars)
     language = project_language()
-    msgs = analysis_prompt(scene_text, chars, level, language, lore, state, events, metrics)
+    msgs = analysis_prompt(scene_text, chars, level, language, lore, state, events, metrics,
+                           skills_block)
     data = {}
     error = ""
     for _attempt in range(2):
@@ -404,6 +412,7 @@ def analyze_scene(n: int, level: str = "developmental") -> dict | None:
     data["level"] = level
     data["scene_hash"] = current_hash
     data["analysis_run"] = run
+    data["skills_sig"] = skills_sig
     if data.get("overall_rating") is not None:
         meta["analysis"] = data
         meta["analysis_signature"] = core.analysis_signature()
