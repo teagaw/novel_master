@@ -4,6 +4,7 @@ import json
 import pytest
 
 import core
+import events
 import generation
 import skills
 
@@ -168,6 +169,38 @@ def test_apply_reconciliation_flags_entities(project):
           "downstream_entities": ["storm"]}], scene=1)
     assert result["applied"] == 1
     assert result["flagged_scenes"] == ["scene_02.md"]
+
+
+# ---------- apply_scene_audit ----------
+
+def test_apply_scene_audit_appends_events_and_rebuilds_state(project):
+    (project / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Ada"}]), encoding="utf-8")
+    audit = {"events": [{"type": "action", "summary": "Ada finds a key",
+                         "state_updates": {"c1": {"inventory_add": ["key"]}}}]}
+    state = generation.apply_scene_audit(1, audit)
+    log = [json.loads(l) for l in (core.kb_path("events") / "event_log.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert log[0]["scene"] == 1
+    assert log[0]["state_updates"]["c1"]["inventory_add"] == ["key"]
+    assert state["c1"]["inventory"] == ["key"]
+
+
+def test_apply_scene_audit_replace_nullifies_old_events(project):
+    (project / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Ada"}]), encoding="utf-8")
+    events.append_event({"event_id": 1, "scene": 1, "type": "action", "summary": "old",
+                         "state_updates": {"c1": {"inventory_add": ["old"]}}})
+    state = generation.apply_scene_audit(
+        1, {"events": [{"type": "action", "summary": "new",
+                        "state_updates": {"c1": {"inventory_add": ["new"]}}}]}, replace=True)
+    log = [json.loads(l) for l in (core.kb_path("events") / "event_log.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert any(e["type"] == "retcon" and e["nullifies_event_id"] == 1 for e in log)
+    assert "old" not in state["c1"]["inventory"]
+    assert "new" in state["c1"]["inventory"]
+
+
+def test_apply_scene_audit_scene_level_updates_survive_rebuild(project):
+    (project / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Ada"}]), encoding="utf-8")
+    state = generation.apply_scene_audit(1, {"state_updates": {"c1": {"location": "tower"}}})
+    assert state["c1"]["location"] == "tower"
 
 
 # ---------- add_scene ----------

@@ -5,11 +5,13 @@ Extracted verbatim from studio.py. Reads scenes/state/events/llm/core
 """
 import json
 import re
+from datetime import datetime, timezone
 
 import core
 import llm
+from canon import apply_audit_extras
 from core import atomic_write, genre_style_rules, kb_path, parse_json_robust, project_base, project_genre, project_language, project_subgenre, project_writing_directives, sha256_file
-from events import apply_proposals
+from events import append_event, apply_proposals, next_event_id
 from scenes import flag_downstream, git_commit_scene, next_scene_number, recent_feedback, retrieve_relevant_scenes, save_snapshot, snapshot_path
 from skills import skills_prompt_block
 from state import apply_state_updates, load_state, rebuild_state_from_events
@@ -245,6 +247,46 @@ def apply_reconciliation(proposals: list[dict], scene: int | None = None,
     flagged = flag_downstream(entities, after_scene=scene) if entities else []
     return {"applied": applied, "rebuilt": True, "flagged_scenes": flagged}
 
+def apply_scene_audit(n: int, audit: dict | None, replace: bool = False) -> dict:
+    """Append an auditor result's events for scene n, then rebuild and persist state."""
+    audit = audit or {}
+    if replace:
+        log_path = kb_path("events") / "event_log.jsonl"
+        stale = []
+        if log_path.exists():
+            for line in log_path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    ev = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if ev.get("scene") == n and ev.get("type") != "retcon":
+                    stale.append(ev.get("event_id"))
+        apply_proposals([{"op": "nullify", "target_event_id": eid, "scene": n} for eid in stale])
+    now = datetime.now(timezone.utc).isoformat()
+    scene_updates = audit.get("state_updates") or {}
+    if not isinstance(scene_updates, dict):
+        scene_updates = {}
+    carried = False
+    for ev in audit.get("events") or []:
+        su = ev.get("state_updates")
+        if su is None:
+            su = scene_updates
+            carried = True
+        record = {"event_id": next_event_id(), "scene": n, "ts": now, **ev}
+        record["state_updates"] = su if isinstance(su, dict) else {}
+        append_event(record)
+    if scene_updates and not carried:
+        append_event({"event_id": next_event_id(), "scene": n, "ts": now, "type": "state",
+                      "state_updates": scene_updates})
+    if audit:
+        apply_audit_extras(audit)
+    new_state = rebuild_state_from_events()
+    atomic_write(kb_path("state"), json.dumps(new_state, indent=2))
+    return new_state
+
 def add_scene(text: str, improve: bool = False, options: list = None, direction: str = "") -> dict:
     """Add a new scene to the current project from draft text. Optionally improve it."""
     if options is None:
@@ -297,6 +339,7 @@ def add_scene(text: str, improve: bool = False, options: list = None, direction:
 __all__ = [
     "add_scene",
     "apply_reconciliation",
+    "apply_scene_audit",
     "auditor_prompt",
     "reconcile_scene",
     "reconciler_prompt",
