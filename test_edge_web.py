@@ -8,6 +8,7 @@ import json
 import pytest
 
 import core
+import events
 import studio
 import web_ui
 
@@ -610,6 +611,31 @@ def test_save_scene_validation_and_outcomes(project, monkeypatch):
     h, data = _post(monkeypatch, "/api/save_scene", body={"scene": 1, "text": "new"})
     assert h.status == 200
     assert (project / "scenes" / "scene_01.md").read_text(encoding="utf-8") == "new"
+
+
+def test_save_scene_with_audit_replaces_events_and_meta(project, monkeypatch):
+    (project / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Ada"}]), encoding="utf-8")
+    (project / "scenes" / "scene_01.md").write_text("old", encoding="utf-8")
+    (project / "scenes" / "scene_01_meta.json").write_text(json.dumps(
+        {"scene": 1, "hash": "old", "status": "accepted", "events": [], "analysis": {"overall_rating": 5}}),
+        encoding="utf-8")
+    events.append_event({"event_id": 1, "scene": 1, "type": "action", "summary": "old",
+                         "state_updates": {"c1": {"inventory_add": ["old"]}}})
+    h, data = _post(monkeypatch, "/api/save_scene", body={
+        "scene": 1, "text": "new",
+        "audit": {"events": [{"type": "action", "summary": "new",
+                              "state_updates": {"c1": {"inventory_add": ["new"]}}}]}})
+    assert h.status == 200 and data["ok"] is True
+    meta = json.loads((project / "scenes" / "scene_01_meta.json").read_text(encoding="utf-8"))
+    assert meta["status"] == "accepted" and "analysis" not in meta
+    log = [json.loads(l) for l in (core.kb_path("events") / "event_log.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert any(e["type"] == "retcon" and e["nullifies_event_id"] == 1 for e in log)
+
+
+def test_save_scene_rejects_non_dict_audit(project, monkeypatch):
+    (project / "scenes" / "scene_01.md").write_text("old", encoding="utf-8")
+    h, data = _post(monkeypatch, "/api/save_scene", body={"scene": 1, "text": "new", "audit": "x"})
+    assert h.status == 400
 
 
 # ---------- projects / branches ----------

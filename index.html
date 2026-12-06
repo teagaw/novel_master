@@ -2121,6 +2121,7 @@ function showImproveBanner(d){
   window._originalSceneText = document.getElementById('scene').innerHTML;
   window._improvedText = d.improved;
   window._improvedScene = d.scene;
+  window._improvedAudit = d.audit || null;
   renderScene(d.improved);
   const banner = document.createElement('div');
   banner.id = 'improveBanner';
@@ -2158,12 +2159,13 @@ async function runImproveScene(){
 async function acceptImproved(n){
   const text = window._improvedText;
   if(!text) return;
-  const r = await fetch('/api/save_scene', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({scene:n, text})});
+  const r = await fetch('/api/save_scene', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({scene:n, text, audit:window._improvedAudit})});
   const d = await r.json();
   if(d.ok){
     // remove banner
     const banner = document.getElementById('improveBanner');
     if(banner) banner.remove();
+    window._improvedAudit = null;
     renderScene(text);
     alert('Scene ' + n + ' replaced with improved version.');
     if(d.dirty) await checkEdits();
@@ -2178,6 +2180,7 @@ function rejectImproved(){
   }
   window._improvedText = null;
   window._originalSceneText = null;
+  window._improvedAudit = null;
 }
 function showStyleModal(){ document.getElementById('styleModal').classList.remove('hidden'); }
 function closeStyleModal(){ document.getElementById('styleModal').classList.add('hidden'); }

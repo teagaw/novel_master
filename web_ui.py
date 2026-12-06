@@ -16,6 +16,7 @@ import studio
 import llm
 import core
 import import_pipeline
+from generation import apply_scene_audit
 
 HOST = "127.0.0.1"
 PORT = 8765
@@ -657,11 +658,31 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(text, str):
                 self._send(400, "application/json", json.dumps({"error": "text must be a string"}))
                 return
+            audit = body.get("audit")
+            if audit is not None and not isinstance(audit, dict):
+                self._send(400, "application/json", json.dumps({"error": "audit must be a dict"}))
+                return
             p = studio.kb_path("scenes") / f"scene_{scene:02d}.md"
             if not p.exists():
                 self._send(404, "application/json", json.dumps({"error": "scene not found"}))
                 return
             studio.atomic_write(p, text)
+            if audit:
+                apply_scene_audit(scene, audit, replace=True)
+                mp = studio.kb_path("scenes") / f"scene_{scene:02d}_meta.json"
+                try:
+                    meta = json.loads(mp.read_text(encoding="utf-8"))
+                except (json.JSONDecodeError, OSError):
+                    meta = {"scene": scene}
+                meta.update({"hash": studio.sha256_file(p), "status": "accepted",
+                             "characters_present": audit.get("characters_present", []),
+                             "location": audit.get("location"),
+                             "events": audit.get("events", [])})
+                meta.pop("analysis", None)
+                meta.pop("analysis_signature", None)
+                studio.atomic_write(mp, json.dumps(meta, indent=2))
+                self._send(200, "application/json", json.dumps({"ok": True, "dirty": False}))
+                return
             dirty = studio.detect_edit(scene)
             self._send(200, "application/json", json.dumps({"ok": True, "dirty": dirty}))
             return
