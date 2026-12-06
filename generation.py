@@ -8,7 +8,7 @@ import re
 
 import core
 import llm
-from core import atomic_write, genre_style_rules, kb_path, parse_json_robust, project_base, project_genre, project_language, project_subgenre, sha256_file
+from core import atomic_write, genre_style_rules, kb_path, parse_json_robust, project_base, project_genre, project_language, project_subgenre, project_writing_directives, sha256_file
 from events import apply_proposals
 from scenes import flag_downstream, git_commit_scene, next_scene_number, recent_feedback, retrieve_relevant_scenes, save_snapshot, snapshot_path
 from skills import skills_prompt_block
@@ -18,7 +18,8 @@ from state import apply_state_updates, load_state, rebuild_state_from_events
 def showrunner_prompt(lore: str, chars: list, state: dict, history: str, direction: str, brief: str = "",
                       feedback: str = "", npc_registry: dict = None, plot_threads: list = None,
                       timeline: list = None, language: str = "en", genre: str = "",
-                      subgenre: str = "", skills_block: str = "", feedback_constraints: str = "") -> list:
+                      subgenre: str = "", skills_block: str = "", feedback_constraints: str = "",
+                      writing_directives: str = "") -> list:
     # Strip private fields (secrets) so character knowledge stays isolated (§7.1/§10).
     safe_chars = [{k: v for k, v in c.items() if k not in ("secrets",)} for c in chars]
     char_block = json.dumps(safe_chars, indent=2)
@@ -38,9 +39,11 @@ def showrunner_prompt(lore: str, chars: list, state: dict, history: str, directi
     style_block = f"GENRE STYLE RULES ({genre}" + (f" / {subgenre}" if subgenre else "") + "):\n" + style_rules if style_rules else ""
     skills_block_full = skills_block if skills_block else ""
     feedback_block = f"FEEDBACK CONSTRAINTS (from reader ratings — address these):\n{feedback_constraints}" if feedback_constraints else ""
+    writing_block = (f"\nWRITING CONSTRAINTS (from project settings — obey strictly):\n{writing_directives}"
+                     if writing_directives else "")
     system = f"""You are the Showrunner of a novel. You write ONE scene at a time.
 
-{lang_directive}
+{lang_directive}{writing_block}
 
 {style_block}
 
@@ -276,7 +279,8 @@ def add_scene(text: str, improve: bool = False, options: list = None, direction:
         history = retrieve_relevant_scenes(improve_dir, chars, 3)
         msgs = showrunner_prompt(lore, chars, state, history, improve_dir, "", "",
                                  npc_registry, plot_threads, timeline, language, genre, subgenre,
-                                 skills_block, feedback_constraints=recent_feedback(3))
+                                 skills_block, feedback_constraints=recent_feedback(3),
+                                 writing_directives=project_writing_directives())
         raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
         text, choices = split_scene_and_choices(raw)
     else:

@@ -36,6 +36,12 @@ def test_showrunner_prompt_arabic_and_optional_blocks():
     assert "SCENE BRIEF" in user and "AUTHOR FEEDBACK" in user
 
 
+def test_showrunner_prompt_includes_writing_directives():
+    msgs = generation.showrunner_prompt("", [], {}, "", "go",
+                                        writing_directives="POV: first person")
+    assert "POV: first person" in msgs[0]["content"]
+
+
 def test_showrunner_prompt_empty_optional_blocks():
     msgs = generation.showrunner_prompt("", [], {}, "", "go")
     system, user = msgs[0]["content"], msgs[1]["content"]
@@ -200,6 +206,20 @@ def test_add_scene_improve_passes_feedback_as_constraints(project, monkeypatch):
     monkeypatch.setattr(generation, "recent_feedback", lambda n=5: "FEEDBACK_MARKER")
     generation.add_scene("draft", improve=True)
     assert "FEEDBACK CONSTRAINTS" in captured["messages"][0]["content"]
+
+
+def test_add_scene_improve_passes_writing_directives(project, monkeypatch):
+    (project / "project_config.json").write_text(
+        json.dumps({"pov": "first person"}), encoding="utf-8")
+    captured = {}
+
+    def fake_llm(model, messages, *a, **k):
+        captured["messages"] = messages
+        return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
+
+    monkeypatch.setattr(generation.llm, "llm_call", fake_llm)
+    generation.add_scene("draft", improve=True)
+    assert "POV: first person" in captured["messages"][0]["content"]
 
 
 def test_add_scene_improve_with_direction(project):

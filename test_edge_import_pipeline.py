@@ -307,6 +307,24 @@ def test_improve_passes_feedback_as_constraints(project, monkeypatch):
     assert "FEEDBACK CONSTRAINTS" in captured["messages"][0]["content"]
 
 
+def test_improve_passes_writing_directives(project, monkeypatch):
+    _scene(project)
+    (project / "project_config.json").write_text(
+        json.dumps({"pov": "first person"}), encoding="utf-8")
+    captured = {}
+
+    def fake_llm(model, messages, *a, **k):
+        captured.setdefault("messages", messages)
+        return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
+
+    monkeypatch.setattr(import_pipeline.llm, "llm_call", fake_llm)
+    monkeypatch.setattr(studio, "retrieve_relevant_scenes", lambda *a: "HISTORY")
+    monkeypatch.setattr(studio, "recent_feedback", lambda n=5: "FEEDBACK")
+    monkeypatch.setattr(studio, "auditor_prompt", lambda *a: [])
+    import_pipeline.improve_scene(1, [])
+    assert "POV: first person" in captured["messages"][0]["content"]
+
+
 def test_improve_unknown_option_dropped(project, monkeypatch):
     _scene(project)
     _, captured = _patch_improve(monkeypatch)

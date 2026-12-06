@@ -895,6 +895,22 @@ def test_generate_one_stream_happy_path(project, monkeypatch):
         "c1": {"location": "deck", "inventory": [], "relationships": {}, "status": "alive"}}
 
 
+def test_generate_one_stream_passes_writing_directives(project, monkeypatch):
+    _files(project)
+    (project / "project_config.json").write_text(
+        json.dumps({"tense": "past"}), encoding="utf-8")
+    _patch_stream(monkeypatch)
+    captured = {}
+
+    def fake_prompt(*a, **k):
+        captured.update(k)
+        return []
+
+    monkeypatch.setattr(studio, "showrunner_prompt", fake_prompt)
+    list(web_ui.generate_one_stream("go"))
+    assert captured["writing_directives"] == "Tense: past"
+
+
 def test_generate_one_stream_rejects_reasoning_output(project, monkeypatch):
     _files(project)
     _patch_stream(monkeypatch, scene="Here's a thinking process:\nno prose")

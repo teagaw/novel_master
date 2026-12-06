@@ -46,11 +46,13 @@ def generate_one_stream(direction: str, brief: str = "", feedback: str = ""):
     subgenre = studio.project_subgenre()
     skills = studio.skills_prompt_block(direction + " " + brief + " " + genre)
     feedback_constraints = studio.aggregated_feedback_constraints()
+    writing_directives = core.project_writing_directives()
 
     history = studio.retrieve_relevant_scenes(direction, chars, 5)
     msgs = studio.showrunner_prompt(lore, chars, state, history, direction, brief, feedback,
                                     npc_registry, plot_threads, timeline, language, genre, subgenre, skills,
-                                    feedback_constraints=feedback_constraints)
+                                    feedback_constraints=feedback_constraints,
+                                    writing_directives=writing_directives)
 
     yield ("stage", {"message": "Calling Showrunner (writing the scene)...", "progress": 5})
     _check_timeout()

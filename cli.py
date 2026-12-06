@@ -12,7 +12,7 @@ from canon import apply_audit_extras
 import core
 import llm
 from analysis import knowledge_check, npc_check, voice_check
-from core import atomic_write, kb_path, parse_json_robust, project_genre, project_language, project_subgenre, sha256_file
+from core import atomic_write, kb_path, parse_json_robust, project_genre, project_language, project_subgenre, project_writing_directives, sha256_file
 from events import append_event, next_event_id
 from generation import auditor_prompt, showrunner_prompt, split_scene_and_choices
 from scenes import next_scene_number, recent_feedback, retrieve_relevant_scenes, save_snapshot
@@ -61,7 +61,8 @@ def main():
         history = retrieve_relevant_scenes(direction, chars, 5)
         msgs = showrunner_prompt(lore, chars, state, history, direction, brief, "",
                                  npc_registry, plot_threads, timeline, language, genre, subgenre,
-                                 skills_block, feedback_constraints=recent_feedback(5))
+                                 skills_block, feedback_constraints=recent_feedback(5),
+                                 writing_directives=project_writing_directives())
         print("Calling Showrunner...")
         try:
             raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"], scene_ref=n)

@@ -75,6 +75,15 @@ def project_genre() -> str:
 def project_subgenre() -> str:
     return project_config().get("subgenre", "")
 
+def project_writing_directives() -> str:
+    cfg = project_config()
+    lines = []
+    for key, label in (("pov", "POV"), ("tense", "Tense"), ("tone", "Tone")):
+        value = cfg.get(key)
+        if value:
+            lines.append(label + ": " + str(value))
+    return "\n".join(lines)
+
 def genre_style_rules(genre: str, subgenre: str = "") -> str:
     genres_path = BASE / "genres.json"
     if not genres_path.exists():
@@ -327,5 +336,6 @@ __all__ = [
     "project_genre",
     "project_language",
     "project_subgenre",
+    "project_writing_directives",
     "sha256_file",
 ]

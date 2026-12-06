@@ -111,6 +111,14 @@ def test_main_passes_feedback_as_constraints(project, monkeypatch):
     assert "FEEDBACK CONSTRAINTS" in captured["messages"][0]["content"]
 
 
+def test_main_passes_writing_directives(project, monkeypatch):
+    (project / "project_config.json").write_text(
+        json.dumps({"pov": "first person"}), encoding="utf-8")
+    captured = _capture_prompt(monkeypatch, ["", "", "q"], [_scene_raw(), "{}"])
+    cli.main()
+    assert "POV: first person" in captured["messages"][0]["content"]
+
+
 def test_main_prints_rule_based_issues(project, monkeypatch, capsys):
     monkeypatch.setattr(cli, "voice_check",
                         lambda scene, chars: [{"severity": "warn",

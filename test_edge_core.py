@@ -56,6 +56,17 @@ def test_project_config_valid(project):
     assert core.project_config() == {"language": "ar-eg", "genre": "g"}
 
 
+def test_project_writing_directives_formats_present_fields(project):
+    (project / "project_config.json").write_text(
+        json.dumps({"pov": "first person", "tense": "past", "tone": ""}),
+        encoding="utf-8")
+    assert core.project_writing_directives() == "POV: first person\nTense: past"
+
+
+def test_project_writing_directives_empty(project):
+    assert core.project_writing_directives() == ""
+
+
 # ---------- genre_style_rules ----------
 
 def test_genre_style_rules_without_file(project):

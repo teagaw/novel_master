@@ -151,7 +151,8 @@ def improve_scene(n: int, options: list, direction: str = "", level: str = "deve
     history = studio.retrieve_relevant_scenes(improve_dir, chars, 3)
     msgs = studio.showrunner_prompt(lore, chars, state, history, improve_dir, "", "",
                                      npc_registry, plot_threads, timeline, language, genre, subgenre,
-                                     skills_block, feedback_constraints=studio.recent_feedback(3))
+                                     skills_block, feedback_constraints=studio.recent_feedback(3),
+                                     writing_directives=core.project_writing_directives())
     raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
     improved, choices = studio.split_scene_and_choices(raw)
     if not improved:
