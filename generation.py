@@ -1,6 +1,6 @@
 """Generation prompts, scene creation, and reconciliation.
 
-Extracted verbatim from studio.py. Reads scenes/state/events/llm/core
+Extracted verbatim from studio.py. Reads scenes/state/events/canon/llm/core
 (downward); no same-layer imports.
 """
 import json
@@ -248,7 +248,10 @@ def apply_reconciliation(proposals: list[dict], scene: int | None = None,
     return {"applied": applied, "rebuilt": True, "flagged_scenes": flagged}
 
 def apply_scene_audit(n: int, audit: dict | None, replace: bool = False) -> dict:
-    """Append an auditor result's events for scene n, then rebuild and persist state."""
+    """Append an auditor result's events for scene n, rebuild and write state, then apply
+    canon extras (plot threads, timeline, knowledge, NPCs). With replace, nullify the
+    scene's existing non-retcon events first. Returns the rebuilt state.
+    """
     audit = audit or {}
     if replace:
         log_path = kb_path("events") / "event_log.jsonl"
@@ -280,11 +283,11 @@ def apply_scene_audit(n: int, audit: dict | None, replace: bool = False) -> dict
         append_event(record)
     if scene_updates and not carried:
         append_event({"event_id": next_event_id(), "scene": n, "ts": now, "type": "state",
-                      "state_updates": scene_updates})
-    if audit:
-        apply_audit_extras(audit)
+                      "summary": "state updates", "state_updates": scene_updates})
     new_state = rebuild_state_from_events()
     atomic_write(kb_path("state"), json.dumps(new_state, indent=2))
+    if audit:
+        apply_audit_extras(audit)
     return new_state
 
 def add_scene(text: str, improve: bool = False, options: list = None, direction: str = "") -> dict:
