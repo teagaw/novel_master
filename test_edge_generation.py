@@ -43,6 +43,16 @@ def test_showrunner_prompt_includes_writing_directives():
     assert "POV: first person" in msgs[0]["content"]
 
 
+def test_showrunner_prompt_includes_chat_notes():
+    msgs = generation.showrunner_prompt("", [], {}, "", "go", chat_notes="Keep it tense")
+    assert "AUTHOR CHAT NOTES" in msgs[0]["content"] and "Keep it tense" in msgs[0]["content"]
+
+
+def test_showrunner_prompt_omits_empty_chat_notes():
+    msgs = generation.showrunner_prompt("", [], {}, "", "go")
+    assert "AUTHOR CHAT NOTES" not in msgs[0]["content"]
+
+
 def test_showrunner_prompt_empty_optional_blocks():
     msgs = generation.showrunner_prompt("", [], {}, "", "go")
     system, user = msgs[0]["content"], msgs[1]["content"]

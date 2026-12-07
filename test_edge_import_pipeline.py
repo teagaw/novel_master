@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+import chat
 import core
 import import_pipeline
 import skills
@@ -301,6 +302,15 @@ def test_improve_happy_path(project, monkeypatch):
     assert core.IMPROVE_OPTIONS["expand"] in improve_dir
     assert "Add rain" in improve_dir
     assert "Focus on prose quality" in improve_dir
+
+
+def test_improve_passes_chat_notes(project, monkeypatch):
+    _scene(project)
+    calls, captured = _patch_improve(
+        monkeypatch, showrunner="SCENE:\nNew prose.\n\nCHOICES:\n1. Go")
+    monkeypatch.setattr(import_pipeline.chat, "recent_chat_notes", lambda n: "NOTE")
+    import_pipeline.improve_scene(1, [])
+    assert captured["kwargs"]["chat_notes"] == "NOTE"
 
 
 def test_improve_injects_skills_into_prompt(project, monkeypatch):

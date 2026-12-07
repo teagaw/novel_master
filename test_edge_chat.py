@@ -9,7 +9,7 @@ import pytest
 def _ctx(**overrides):
     ctx = {"scene": 1, "scene_text": "", "lore": "", "chars": [], "state": None,
            "analysis": None, "plan": "", "skills": "", "language": "en",
-           "scene_hash": None, "analysis_run": 0, "markers": []}
+           "scene_hash": None, "analysis_run": 0}
     ctx.update(overrides)
     return ctx
 
@@ -42,6 +42,28 @@ def test_clear_chat_missing_and_present(project):
     chat.append_chat(4, [{"role": "user"}])
     assert chat.clear_chat(4) is True
     assert chat.clear_chat(4) is False
+
+
+# ---------- recent_chat_notes ----------
+
+def test_recent_chat_notes_formats_and_limits(project):
+    chat.append_chat(1, [{"role": "user", "content": "Keep it tense"},
+                         {"role": "assistant", "content": "Agreed"}])
+    notes = chat.recent_chat_notes(1)
+    assert "Author: Keep it tense" in notes and "Assistant: Agreed" in notes
+
+
+def test_recent_chat_notes_empty(project):
+    assert chat.recent_chat_notes(1) == ""
+
+
+def test_recent_chat_notes_skips_bad_entries_and_caps(project):
+    chat.append_chat(1, [{"role": "user", "content": "one"},
+                         {"role": "system", "content": "nope"},
+                         {"role": "assistant", "content": 3},
+                         {"role": "assistant", "content": "two"}])
+    assert chat.recent_chat_notes(1) == "Author: one\nAssistant: two"
+    assert chat.recent_chat_notes(1, max_chars=5) == "Autho"
 
 
 # ---------- action validation ----------
@@ -157,7 +179,7 @@ def test_chat_context_minimal(project):
     assert ctx["analysis"] is None
     assert ctx["plan"] == ""
     assert ctx["language"] == "en"
-    assert ctx["markers"] == []
+    assert "markers" not in ctx
     assert ctx["analysis_run"] == 0
 
 
@@ -188,14 +210,13 @@ def test_chat_context_loads_state_only_when_file_exists(project):
 
 def test_chat_context_meta_analysis_and_plan_fallback(project):
     meta = {"analysis": {"improvement_plan": "Plan from analysis", "analysis_run": 5,
-                          "scene_hash": "abc"},
-            "chat_markers": [{"run": 1, "rating": 7, "hash": "abc"}]}
+                          "scene_hash": "abc"}}
     (project / "scenes" / "scene_01_meta.json").write_text(json.dumps(meta), encoding="utf-8")
     ctx = chat.chat_context(1)
     assert ctx["analysis"]["analysis_run"] == 5
     assert ctx["plan"] == "Plan from analysis"
     assert ctx["analysis_run"] == 5
-    assert ctx["markers"] == meta["chat_markers"]
+    assert "markers" not in ctx
     assert ctx["scene_hash"] == "abc"
 
 
@@ -229,12 +250,6 @@ def test_chat_context_chat_run_counter_wins_and_bad_type_ignored(project):
     meta["chat_run_counter"] = "bad"
     (project / "scenes" / "scene_01_meta.json").write_text(json.dumps(meta), encoding="utf-8")
     assert chat.chat_context(1)["analysis_run"] == 3
-
-
-def test_chat_context_markers_non_list_becomes_empty(project):
-    (project / "scenes" / "scene_01_meta.json").write_text(
-        json.dumps({"chat_markers": "nope"}), encoding="utf-8")
-    assert chat.chat_context(1)["markers"] == []
 
 
 def test_chat_context_language_from_config_and_arabic_scene(project):
@@ -281,12 +296,6 @@ def test_chat_prompt_includes_all_sections():
         chars=[{"name": "A"}], skills="SKILL BLOCK"), [], "hi")[-1]["content"]
     for piece in ("ANALYSIS:", "IMPROVEMENT PLAN:", "LORE:", "CHARACTERS:", "SKILL BLOCK"):
         assert piece in content
-
-
-def test_chat_prompt_markers_note():
-    content = chat.chat_prompt(_ctx(markers=[{"run": 2, "rating": 8, "hash": "h"}]), [], "hi")[-1]["content"]
-    assert "Recent analysis context:" in content
-    assert "- run 2: rating 8, hash h" in content
 
 
 def test_chat_prompt_stale_warning(project):

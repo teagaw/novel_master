@@ -1,6 +1,7 @@
 """Novel import and improvement pipeline (§24.9)."""
 import json
 import re
+import chat
 import studio
 import llm
 import core
@@ -164,7 +165,8 @@ def improve_scene(n: int, options: list, direction: str = "", level: str = "deve
     msgs = studio.showrunner_prompt(lore, chars, state, history, improve_dir, "", "",
                                      npc_registry, plot_threads, timeline, language, genre, subgenre,
                                      skills_block, feedback_constraints=studio.recent_feedback(3),
-                                     writing_directives=core.project_writing_directives())
+                                     writing_directives=core.project_writing_directives(),
+                                     chat_notes=chat.recent_chat_notes(n))
     raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
     improved, choices = studio.split_scene_and_choices(raw)
     if not improved:

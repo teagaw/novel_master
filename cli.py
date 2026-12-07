@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 
 import canon
 from canon import apply_audit_extras
+import chat
 import core
 import llm
 from analysis import knowledge_check, npc_check, voice_check
@@ -59,10 +60,12 @@ def main():
         skills_block = skills_prompt_block(direction + " " + brief + " " + genre)
 
         history = retrieve_relevant_scenes(direction, chars, 5)
+        chat_notes = chat.recent_chat_notes(n - 1) if n > 1 else ""
         msgs = showrunner_prompt(lore, chars, state, history, direction, brief, "",
                                  npc_registry, plot_threads, timeline, language, genre, subgenre,
                                  skills_block, feedback_constraints=recent_feedback(5),
-                                 writing_directives=project_writing_directives())
+                                 writing_directives=project_writing_directives(),
+                                 chat_notes=chat_notes)
         print("Calling Showrunner...")
         try:
             raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"], scene_ref=n)

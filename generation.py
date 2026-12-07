@@ -21,7 +21,7 @@ def showrunner_prompt(lore: str, chars: list, state: dict, history: str, directi
                       feedback: str = "", npc_registry: dict = None, plot_threads: list = None,
                       timeline: list = None, language: str = "en", genre: str = "",
                       subgenre: str = "", skills_block: str = "", feedback_constraints: str = "",
-                      writing_directives: str = "") -> list:
+                      writing_directives: str = "", chat_notes: str = "") -> list:
     # Strip private fields (secrets) so character knowledge stays isolated (§7.1/§10).
     safe_chars = [{k: v for k, v in c.items() if k not in ("secrets",)} for c in chars]
     char_block = json.dumps(safe_chars, indent=2)
@@ -43,6 +43,8 @@ def showrunner_prompt(lore: str, chars: list, state: dict, history: str, directi
     feedback_block = f"FEEDBACK CONSTRAINTS (from reader ratings — address these):\n{feedback_constraints}" if feedback_constraints else ""
     writing_block = (f"\nWRITING CONSTRAINTS (from project settings — obey strictly):\n{writing_directives}"
                      if writing_directives else "")
+    chat_block = (f"\nAUTHOR CHAT NOTES (author discussion about the previous scene — honor it):\n{chat_notes}\n"
+                  if chat_notes.strip() else "")
     system = f"""You are the Showrunner of a novel. You write ONE scene at a time.
 
 {lang_directive}{writing_block}
@@ -51,7 +53,7 @@ def showrunner_prompt(lore: str, chars: list, state: dict, history: str, directi
 
 {skills_block_full}
 
-{feedback_block}
+{feedback_block}{chat_block}
 
 WORLD LORE:
 {lore}
@@ -290,7 +292,8 @@ def apply_scene_audit(n: int, audit: dict | None, replace: bool = False) -> dict
         apply_audit_extras(audit)
     return new_state
 
-def add_scene(text: str, improve: bool = False, options: list = None, direction: str = "") -> dict:
+def add_scene(text: str, improve: bool = False, options: list = None, direction: str = "",
+              chat_notes: str = "") -> dict:
     """Add a new scene to the current project from draft text. Optionally improve it."""
     if options is None:
         options = []
@@ -325,7 +328,8 @@ def add_scene(text: str, improve: bool = False, options: list = None, direction:
         msgs = showrunner_prompt(lore, chars, state, history, improve_dir, "", "",
                                  npc_registry, plot_threads, timeline, language, genre, subgenre,
                                  skills_block, feedback_constraints=recent_feedback(3),
-                                 writing_directives=project_writing_directives())
+                                 writing_directives=project_writing_directives(),
+                                 chat_notes=chat_notes)
         raw = llm.llm_call(core.CONFIG["showrunner_model"], msgs, core.CONFIG["max_tokens_showrunner"], core.CONFIG["temperature"])
         text, choices = split_scene_and_choices(raw)
     else:

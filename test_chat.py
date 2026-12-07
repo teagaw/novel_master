@@ -95,7 +95,7 @@ def test_chat_context_assembles_expected_keys(tmp_path, monkeypatch):
     (tmp_path / "characters.json").write_text("[]", encoding="utf-8")
     (tmp_path / "world_lore.md").write_text("lore text", encoding="utf-8")
     ctx = studio.chat_context(1, include_analysis=False, plan="my plan")
-    for key in ("scene", "scene_text", "lore", "chars", "state", "analysis", "plan", "skills", "language", "scene_hash", "analysis_run", "markers"):
+    for key in ("scene", "scene_text", "lore", "chars", "state", "analysis", "plan", "skills", "language", "scene_hash", "analysis_run"):
         assert key in ctx, f"missing key: {key}"
     assert ctx["lore"] == "lore text"
     assert ctx["plan"] == "my plan"

@@ -2,8 +2,9 @@
 import builtins
 import json
 
-import core
+import chat
 import cli
+import core
 import skills
 
 
@@ -117,6 +118,22 @@ def test_main_passes_writing_directives(project, monkeypatch):
     captured = _capture_prompt(monkeypatch, ["", "", "q"], [_scene_raw(), "{}"])
     cli.main()
     assert "POV: first person" in captured["messages"][0]["content"]
+
+
+def test_main_passes_previous_chat_notes(project, monkeypatch):
+    answers = iter(["", "", "q"])
+    monkeypatch.setattr(builtins, "input", lambda prompt="": next(answers))
+    replies = iter([_scene_raw("One."), "{}"])
+    monkeypatch.setattr(cli.llm, "llm_call", lambda *a, **k: next(replies))
+    monkeypatch.setattr(cli, "next_scene_number", lambda: 2)
+    seen = {}
+    monkeypatch.setattr(cli.chat, "recent_chat_notes",
+                        lambda n: seen.update(scene=n) or "NOTE")
+    prompts = []
+    monkeypatch.setattr(cli, "showrunner_prompt", lambda *a, **k: prompts.append(k) or [])
+    cli.main()
+    assert seen["scene"] == 1
+    assert prompts[0]["chat_notes"] == "NOTE"
 
 
 def test_main_prints_rule_based_issues(project, monkeypatch, capsys):

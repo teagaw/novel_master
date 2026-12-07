@@ -7,6 +7,7 @@ import json
 
 import pytest
 
+import chat
 import core
 import events
 import studio
@@ -618,7 +619,8 @@ def test_save_scene_with_audit_replaces_events_and_meta(project, monkeypatch):
     scene_path = project / "scenes" / "scene_01.md"
     scene_path.write_text("old", encoding="utf-8")
     (project / "scenes" / "scene_01_meta.json").write_text(json.dumps(
-        {"scene": 1, "hash": "old", "status": "accepted", "events": [], "analysis": {"overall_rating": 5}}),
+        {"scene": 1, "hash": "old", "status": "dirty", "events": [],
+         "analysis": {"overall_rating": 5}, "analysis_signature": "sig"}),
         encoding="utf-8")
     events.append_event({"event_id": 1, "scene": 1, "type": "action", "summary": "old",
                          "state_updates": {"c1": {"inventory_add": ["old"]}}})
@@ -828,7 +830,7 @@ def test_add_scene_route(project, monkeypatch):
     assert h.status == 400 and data == {"error": "text required"}
     seen = {}
     monkeypatch.setattr(studio, "add_scene",
-                        lambda text, improve=False, options=None, direction="": seen.update(
+                        lambda text, improve=False, options=None, direction="", chat_notes="": seen.update(
                             improve=improve, options=options, direction=direction) or {"ok": True})
     h, data = _post(monkeypatch, "/api/add_scene",
                     body={"text": "t", "improve": 1, "options": "x", "direction": 3})
@@ -851,6 +853,33 @@ def test_chat_post_non_string_plan_becomes_empty(project, monkeypatch):
     h, _ = _post(monkeypatch, "/api/chat", body={"scene": 1, "message": "hi", "plan": 3})
     assert h.status == 200
     assert captured["plan"] == ""
+
+
+def test_chat_post_arabic_message_overrides_language(project, monkeypatch):
+    seen = {}
+
+    def fake_prompt(ctx, history, message):
+        seen["language"] = ctx["language"]
+        return []
+
+    monkeypatch.setattr(studio, "chat_context", lambda *a: {"language": "en", "analysis_run": 0})
+    monkeypatch.setattr(studio, "load_chat", lambda scene: [])
+    monkeypatch.setattr(studio, "chat_prompt", fake_prompt)
+    monkeypatch.setattr(studio, "split_chat_reply", lambda raw: ("reply", []))
+    monkeypatch.setattr(studio, "append_chat", lambda *a: None)
+    monkeypatch.setattr(web_ui.llm, "llm_call", lambda *a, **k: "raw")
+    h, _ = _post(monkeypatch, "/api/chat", body={"scene": 1, "message": "مرحبا"})
+    assert h.status == 200 and seen["language"] == "ar-eg"
+
+
+def test_add_scene_route_forwards_previous_chat_notes(project, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(studio, "next_scene_number", lambda: 2)
+    monkeypatch.setattr(chat, "recent_chat_notes", lambda n: "NOTE")
+    monkeypatch.setattr(studio, "add_scene",
+                        lambda *a, **k: seen.update(k) or {"ok": True})
+    h, _ = _post(monkeypatch, "/api/add_scene", body={"text": "t"})
+    assert h.status == 200 and seen["chat_notes"] == "NOTE"
 
 
 def test_log_message_is_silent(monkeypatch):
@@ -976,6 +1005,39 @@ def test_generate_one_stream_passes_writing_directives(project, monkeypatch):
     monkeypatch.setattr(studio, "showrunner_prompt", fake_prompt)
     list(web_ui.generate_one_stream("go"))
     assert captured["writing_directives"] == "Tense: past"
+
+
+def test_generate_one_stream_passes_previous_chat_notes(project, monkeypatch):
+    _files(project)
+    _patch_stream(monkeypatch)
+    monkeypatch.setattr(studio, "next_scene_number", lambda: 2)
+    seen = {}
+    monkeypatch.setattr(chat, "recent_chat_notes", lambda n: seen.update(scene=n) or "NOTE")
+
+    def fake_prompt(*a, **k):
+        seen.update(k)
+        return []
+
+    monkeypatch.setattr(studio, "showrunner_prompt", fake_prompt)
+    list(web_ui.generate_one_stream("go"))
+    assert seen["scene"] == 1
+    assert seen["chat_notes"] == "NOTE"
+
+
+def test_generate_one_stream_first_scene_has_no_chat_notes(project, monkeypatch):
+    _files(project)
+    _patch_stream(monkeypatch)
+    seen = {}
+    monkeypatch.setattr(chat, "recent_chat_notes",
+                        lambda n: (_ for _ in ()).throw(AssertionError("must not read notes")))
+
+    def fake_prompt(*a, **k):
+        seen.update(k)
+        return []
+
+    monkeypatch.setattr(studio, "showrunner_prompt", fake_prompt)
+    list(web_ui.generate_one_stream("go"))
+    assert seen["chat_notes"] == ""
 
 
 def test_generate_one_stream_rejects_reasoning_output(project, monkeypatch):

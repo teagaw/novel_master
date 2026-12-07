@@ -15,6 +15,7 @@ sys.path.insert(0, str(BASE))
 import studio
 import llm
 import core
+import chat
 import import_pipeline
 from generation import apply_scene_audit
 
@@ -50,10 +51,12 @@ def generate_one_stream(direction: str, brief: str = "", feedback: str = ""):
     writing_directives = core.project_writing_directives()
 
     history = studio.retrieve_relevant_scenes(direction, chars, 5)
+    chat_notes = chat.recent_chat_notes(n - 1) if n > 1 else ""
     msgs = studio.showrunner_prompt(lore, chars, state, history, direction, brief, feedback,
                                     npc_registry, plot_threads, timeline, language, genre, subgenre, skills,
                                     feedback_constraints=feedback_constraints,
-                                    writing_directives=writing_directives)
+                                    writing_directives=writing_directives,
+                                    chat_notes=chat_notes)
 
     yield ("stage", {"message": "Calling Showrunner (writing the scene)...", "progress": 5})
     _check_timeout()
@@ -454,6 +457,8 @@ class Handler(BaseHTTPRequestHandler):
                 include_analysis = True
             try:
                 ctx = studio.chat_context(scene, include_analysis, plan)
+                if chat._detect_language(message) == "ar-eg":
+                    ctx["language"] = "ar-eg"
                 history = studio.load_chat(scene)
                 msgs = studio.chat_prompt(ctx, history, message)
                 raw = llm.llm_call(core.CONFIG["auditor_model"], msgs,
@@ -855,7 +860,9 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(direction, str):
                 direction = ""
             try:
-                result = studio.add_scene(text, improve=bool(improve), options=options, direction=direction)
+                n = studio.next_scene_number()
+                result = studio.add_scene(text, improve=bool(improve), options=options, direction=direction,
+                                          chat_notes=chat.recent_chat_notes(n - 1) if n > 1 else "")
                 self._send(200, "application/json", json.dumps(result))
             except Exception as e:
                 self._send(500, "application/json", json.dumps({"error": str(e)}))

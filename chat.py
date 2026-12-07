@@ -51,6 +51,19 @@ def clear_chat(scene: int) -> bool:
         return True
     return False
 
+def recent_chat_notes(scene: int, limit: int = 6, max_chars: int = 1500) -> str:
+    """Format the last chat messages as Author/Assistant notes for generation."""
+    lines = []
+    for m in load_chat(scene)[-limit:]:
+        if not isinstance(m, dict):
+            continue
+        role = m.get("role")
+        content = m.get("content")
+        if role not in ("user", "assistant") or not isinstance(content, str) or not content.strip():
+            continue
+        lines.append(("Author: " if role == "user" else "Assistant: ") + content.strip())
+    return "\n".join(lines)[:max_chars]
+
 def _validate_action(action: dict) -> dict | None:
     if not isinstance(action, dict):
         return None
@@ -126,13 +139,12 @@ def chat_context(scene: int, include_analysis: bool = True, plan: str = "") -> d
         analysis = None
     if not plan.strip():
         plan = (analysis or {}).get("improvement_plan", "") if isinstance(analysis, dict) else ""
-    markers = meta.get("chat_markers") if isinstance(meta.get("chat_markers"), list) else []
     scene_hash = meta.get("analysis", {}).get("scene_hash") if isinstance(meta.get("analysis"), dict) else None
     analysis_run = meta.get("chat_run_counter", 0) if isinstance(meta.get("chat_run_counter"), int) else 0
     if not analysis_run and isinstance(analysis, dict):
         analysis_run = analysis.get("analysis_run", 0)
     language = project_language()
-    if any("\u0600" <= c <= "\u06ff" for c in scene_text):
+    if _detect_language(scene_text) == "ar-eg":
         language = "ar-eg"
     skills = skills_prompt_block("chat " + scene_text[:200])
     return {
@@ -147,7 +159,6 @@ def chat_context(scene: int, include_analysis: bool = True, plan: str = "") -> d
         "language": language,
         "scene_hash": scene_hash,
         "analysis_run": analysis_run,
-        "markers": markers,
     }
 
 def chat_prompt(ctx: dict, history: list, message: str) -> list:
@@ -161,11 +172,6 @@ def chat_prompt(ctx: dict, history: list, message: str) -> list:
     plan_slice = (ctx["plan"] or "")[:1500]
     lang = ctx["language"]
     lang_directive = ("Egyptian Arabic dialect" if lang == "ar-eg" else "English")
-    markers_note = ""
-    if ctx.get("markers"):
-        markers_note = "Recent analysis context:\n" + "\n".join(
-            f"- run {m.get('run')}: rating {m.get('rating')}, hash {m.get('hash')}" for m in ctx["markers"]
-        ) + "\n\n"
     stale_note = ""
     if ctx.get("analysis") and ctx.get("scene_hash"):
         current_hash = sha256_file(kb_path("scenes") / f"scene_{ctx['scene']:02d}.md") if (kb_path("scenes") / f"scene_{ctx['scene']:02d}.md").exists() else None
@@ -188,8 +194,6 @@ def chat_prompt(ctx: dict, history: list, message: str) -> list:
         "Actions available: rewrite_plan {text: non-empty string, max 4000 chars}."
     )
     parts = []
-    if markers_note:
-        parts.append(markers_note)
     if stale_note:
         parts.append(stale_note)
     if scene_slice:
@@ -239,5 +243,6 @@ __all__ = [
     "chat_prompt",
     "clear_chat",
     "load_chat",
+    "recent_chat_notes",
     "split_chat_reply",
 ]
