@@ -12,7 +12,7 @@ from canon import apply_audit_extras
 import chat
 import core
 import llm
-from analysis import knowledge_check, npc_check, voice_check
+from analysis import deterministic_scene_checks, knowledge_check, npc_check, voice_check
 from core import atomic_write, kb_path, parse_json_robust, project_genre, project_language, project_subgenre, project_writing_directives, sha256_file
 from events import append_event, next_event_id
 from generation import auditor_prompt, showrunner_prompt, split_scene_and_choices
@@ -129,6 +129,9 @@ def main():
                 atomic_write(kb_path("state"), json.dumps(state, indent=2))
             apply_audit_extras(audit)
         # Phase 3: voice + knowledge + NPC checks (rule-based, no LLM)
+        det_issues = deterministic_scene_checks(scene, chars, genre)
+        if det_issues:
+            print("Scene checks: " + "; ".join(det_issues))
         v_issues = voice_check(scene, chars)
         k_path = kb_path("character_knowledge")
         knowledge = json.loads(k_path.read_text(encoding="utf-8")) if k_path.exists() else {}

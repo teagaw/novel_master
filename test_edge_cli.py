@@ -136,6 +136,13 @@ def test_main_passes_previous_chat_notes(project, monkeypatch):
     assert prompts[0]["chat_notes"] == "NOTE"
 
 
+def test_main_prints_deterministic_scene_checks(project, monkeypatch, capsys):
+    _patch(monkeypatch, ["", "", "q"], [_scene_raw("Prose."), "{}"])
+    cli.main()
+    out = capsys.readouterr().out
+    assert "Scene checks:" in out and "no dialogue detected" in out
+
+
 def test_main_prints_rule_based_issues(project, monkeypatch, capsys):
     monkeypatch.setattr(cli, "voice_check",
                         lambda scene, chars: [{"severity": "warn",
