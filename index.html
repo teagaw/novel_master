@@ -1876,7 +1876,7 @@ async function analyzeDraft(){
 async function startImprovement(){
   const text = document.getElementById('improveText').value.trim();
   if(!text){ alert('No draft text.'); return; }
-  showLoading('Importing novel...', 'Splitting into scenes and creating project.');
+  showLoading('Importing novel...', 'Splitting into scenes, extracting canon, and creating project.');
   try {
     const name = 'improved_' + Date.now();
     const ir = await fetch('/api/import_novel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text, name})});

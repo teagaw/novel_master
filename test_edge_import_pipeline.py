@@ -62,12 +62,18 @@ def _patch_import(monkeypatch, project, existing=None, always_fail=False):
         return name not in existing
 
     def fake_kb(key):
-        return project / ("scenes" if key == "scenes" else "lore.md")
+        if key == "scenes":
+            return project / "scenes"
+        if key == "lore":
+            return project / "lore.md"
+        return project / key
 
     monkeypatch.setattr(studio, "create_project", fake_create)
     monkeypatch.setattr(studio, "switch_project", lambda name: switched.append(name) or True)
     monkeypatch.setattr(studio, "kb_path", fake_kb)
     monkeypatch.setattr(studio, "git_commit_scene", lambda n, message=None: commits.append((n, message)))
+    monkeypatch.setattr(import_pipeline.llm, "llm_call",
+                        lambda *a, **k: json.dumps({"events": []}))
     return created, switched, commits
 
 
@@ -135,6 +141,29 @@ def test_import_replaces_template_lore(project, monkeypatch):
     import_pipeline.import_novel("Premise text.")
     lore = (project / "lore.md").read_text(encoding="utf-8")
     assert "Imported novel. Premise:\nPremise text." in lore
+
+
+def test_import_audits_each_scene(project, monkeypatch):
+    _patch_import(monkeypatch, project)
+    monkeypatch.setattr(import_pipeline.llm, "llm_call",
+                        lambda *a, **k: json.dumps({"events": [{"type": "action", "summary": "S"}]}))
+    import_pipeline.import_novel("First.\n\n---\n\nSecond.")
+    log = [json.loads(l) for l in (core.kb_path("events") / "event_log.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [e["scene"] for e in log] == [1, 2]
+    for n in (1, 2):
+        meta = json.loads((project / "scenes" / f"scene_{n:02d}_meta.json").read_text(encoding="utf-8"))
+        assert meta["events"][0]["summary"] == "S"
+
+
+def test_import_auditor_failure_is_non_fatal(project, monkeypatch):
+    _patch_import(monkeypatch, project)
+    monkeypatch.setattr(import_pipeline.llm, "llm_call",
+                        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("down")))
+    result = import_pipeline.import_novel("First.\n\n---\n\nSecond.")
+    assert result["ok"] is True and result["scene_count"] == 2
+    for n in (1, 2):
+        meta = json.loads((project / "scenes" / f"scene_{n:02d}_meta.json").read_text(encoding="utf-8"))
+        assert meta["events"] == []
 
 
 # ---------- analyze_novel ----------

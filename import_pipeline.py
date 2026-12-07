@@ -4,6 +4,7 @@ import re
 import studio
 import llm
 import core
+from generation import apply_scene_audit
 
 
 def split_into_scenes(text: str, target_words: int = 700) -> list:
@@ -50,13 +51,24 @@ def import_novel(text: str, name: str = "imported_novel", language: str = "en",
     for i, scene_text in enumerate(scenes, 1):
         sp = studio.kb_path("scenes") / ("scene_%02d.md" % i)
         studio.atomic_write(sp, scene_text)
+        audit = None
+        try:
+            raw = llm.llm_call(core.CONFIG["auditor_model"], studio.auditor_prompt(scene_text, [], language),
+                               core.CONFIG["max_tokens_auditor"], 0.2, scene_ref=i, json_mode=True)
+            parsed = studio.parse_json_robust(raw)
+            if isinstance(parsed, dict):
+                audit = parsed
+        except Exception as exc:  # broad: canon extraction is best-effort, never lose the import
+            studio.log_failure("import_novel auditor", exc)
+        if audit:
+            apply_scene_audit(i, audit)
         meta = {
             "scene": i,
             "hash": studio.sha256_file(sp),
             "status": "accepted",
-            "characters_present": [],
-            "location": None,
-            "events": [],
+            "characters_present": (audit or {}).get("characters_present", []),
+            "location": (audit or {}).get("location"),
+            "events": (audit or {}).get("events", []),
             "choices": [],
         }
         studio.atomic_write(studio.kb_path("scenes") / ("scene_%02d_meta.json" % i), json.dumps(meta, indent=2))
