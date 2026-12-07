@@ -3,6 +3,7 @@ import json
 
 import chat
 import core
+import events
 import pytest
 
 
@@ -267,6 +268,13 @@ def test_chat_context_includes_skills_block(project):
     assert "--- Skill: S ---" in chat.chat_context(1)["skills"]
 
 
+def test_chat_context_collects_fact_support(project):
+    (project / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Ada"}]), encoding="utf-8")
+    events.append_event({"event_id": 1, "scene": 1, "type": "action", "summary": "Ada finds the key"})
+    ctx = chat.chat_context(1)
+    assert ctx["fact_support"][0]["summary"] == "Ada finds the key"
+
+
 # ---------- chat_prompt ----------
 
 def test_chat_prompt_english_system_and_scene_slice():
@@ -296,6 +304,13 @@ def test_chat_prompt_includes_all_sections():
         chars=[{"name": "A"}], skills="SKILL BLOCK"), [], "hi")[-1]["content"]
     for piece in ("ANALYSIS:", "IMPROVEMENT PLAN:", "LORE:", "CHARACTERS:", "SKILL BLOCK"):
         assert piece in content
+
+
+def test_chat_prompt_includes_fact_support():
+    ctx = {"scene_text": "", "lore": "", "chars": [], "skills": "", "analysis": None,
+           "plan": "", "language": "en", "fact_support": [{"summary": "Ada finds the key"}]}
+    msgs = chat.chat_prompt(ctx, [], "why?")
+    assert "FACT SUPPORT" in msgs[0]["content"]
 
 
 def test_chat_prompt_stale_warning(project):

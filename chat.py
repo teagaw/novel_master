@@ -10,6 +10,7 @@ from pathlib import Path
 
 import core
 from core import kb_path, project_language, sha256_file
+from events import find_fact_support
 from skills import skills_prompt_block
 from state import load_state
 
@@ -131,6 +132,11 @@ def chat_context(scene: int, include_analysis: bool = True, plan: str = "") -> d
     except (json.JSONDecodeError, OSError):
         chars = []
     chars = [{k: v for k, v in c.items() if k != "secrets"} for c in chars if isinstance(c, dict)]
+    fact_support = []
+    for c in chars[:3]:
+        name = c.get("name")
+        if isinstance(name, str) and name.strip():
+            fact_support.extend(find_fact_support(name)[:3])
     state = load_state() if kb_path("state").exists() else None
     meta_path = kb_path("scenes") / f"scene_{scene:02d}_meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
@@ -159,6 +165,7 @@ def chat_context(scene: int, include_analysis: bool = True, plan: str = "") -> d
         "language": language,
         "scene_hash": scene_hash,
         "analysis_run": analysis_run,
+        "fact_support": fact_support,
     }
 
 def chat_prompt(ctx: dict, history: list, message: str) -> list:
@@ -172,6 +179,11 @@ def chat_prompt(ctx: dict, history: list, message: str) -> list:
     plan_slice = (ctx["plan"] or "")[:1500]
     lang = ctx["language"]
     lang_directive = ("Egyptian Arabic dialect" if lang == "ar-eg" else "English")
+    fact_support = ctx.get("fact_support") or []
+    fact_block = ""
+    if fact_support:
+        fact_block = ("\n\nFACT SUPPORT (event-log evidence; cite it when relevant):\n"
+                      + json.dumps(fact_support, ensure_ascii=False)[:1500])
     stale_note = ""
     if ctx.get("analysis") and ctx.get("scene_hash"):
         current_hash = sha256_file(kb_path("scenes") / f"scene_{ctx['scene']:02d}.md") if (kb_path("scenes") / f"scene_{ctx['scene']:02d}.md").exists() else None
@@ -192,6 +204,7 @@ def chat_prompt(ctx: dict, history: list, message: str) -> list:
         "always propose. "
         "Never modify prose, lore, or state. "
         "Actions available: rewrite_plan {text: non-empty string, max 4000 chars}."
+        + fact_block
     )
     parts = []
     if stale_note:
