@@ -662,13 +662,22 @@ class Handler(BaseHTTPRequestHandler):
             if audit is not None and not isinstance(audit, dict):
                 self._send(400, "application/json", json.dumps({"error": "audit must be a dict"}))
                 return
+            if audit and (not isinstance(audit.get("events"), list)
+                          or not all(isinstance(e, dict) for e in audit["events"])):
+                self._send(400, "application/json", json.dumps({"error": "invalid audit"}))
+                return
             p = studio.kb_path("scenes") / f"scene_{scene:02d}.md"
             if not p.exists():
                 self._send(404, "application/json", json.dumps({"error": "scene not found"}))
                 return
             studio.atomic_write(p, text)
             if audit:
-                apply_scene_audit(scene, audit, replace=True)
+                try:
+                    apply_scene_audit(scene, audit, replace=True)
+                except Exception as e:  # broad: malformed audit or canon extras -> report, keep prose
+                    self._send(500, "application/json", json.dumps({"error": str(e)}))
+                    return
+                studio.save_snapshot(scene, text)
                 mp = studio.kb_path("scenes") / f"scene_{scene:02d}_meta.json"
                 try:
                     meta = json.loads(mp.read_text(encoding="utf-8"))

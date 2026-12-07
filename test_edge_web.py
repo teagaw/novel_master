@@ -615,7 +615,8 @@ def test_save_scene_validation_and_outcomes(project, monkeypatch):
 
 def test_save_scene_with_audit_replaces_events_and_meta(project, monkeypatch):
     (project / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Ada"}]), encoding="utf-8")
-    (project / "scenes" / "scene_01.md").write_text("old", encoding="utf-8")
+    scene_path = project / "scenes" / "scene_01.md"
+    scene_path.write_text("old", encoding="utf-8")
     (project / "scenes" / "scene_01_meta.json").write_text(json.dumps(
         {"scene": 1, "hash": "old", "status": "accepted", "events": [], "analysis": {"overall_rating": 5}}),
         encoding="utf-8")
@@ -625,17 +626,57 @@ def test_save_scene_with_audit_replaces_events_and_meta(project, monkeypatch):
         "scene": 1, "text": "new",
         "audit": {"events": [{"type": "action", "summary": "new",
                               "state_updates": {"c1": {"inventory_add": ["new"]}}}]}})
-    assert h.status == 200 and data["ok"] is True
+    assert h.status == 200 and data == {"ok": True, "dirty": False}
     meta = json.loads((project / "scenes" / "scene_01_meta.json").read_text(encoding="utf-8"))
     assert meta["status"] == "accepted" and "analysis" not in meta
+    assert "analysis_signature" not in meta
+    assert meta["hash"] == core.sha256_file(scene_path)
+    assert scene_path.read_text(encoding="utf-8") == "new"
+    assert (project / "scenes" / "scene_01_snapshot.md").read_text(encoding="utf-8") == "new"
     log = [json.loads(l) for l in (core.kb_path("events") / "event_log.jsonl").read_text(encoding="utf-8").splitlines()]
     assert any(e["type"] == "retcon" and e["nullifies_event_id"] == 1 for e in log)
+    assert any(e["summary"] == "new" for e in log if e["type"] != "retcon")
+
+
+def test_save_scene_empty_audit_keeps_canon(project, monkeypatch):
+    scene_path = project / "scenes" / "scene_01.md"
+    scene_path.write_text("old", encoding="utf-8")
+    (project / "scenes" / "scene_01_meta.json").write_text(json.dumps(
+        {"scene": 1, "hash": "old", "status": "accepted", "events": []}), encoding="utf-8")
+    events.append_event({"event_id": 1, "scene": 1, "type": "action", "summary": "old"})
+    h, data = _post(monkeypatch, "/api/save_scene", body={"scene": 1, "text": "new", "audit": {}})
+    assert h.status == 200 and data == {"ok": True, "dirty": True}
+    log = [json.loads(l) for l in (core.kb_path("events") / "event_log.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert not any(e["type"] == "retcon" for e in log)
+    meta = json.loads((project / "scenes" / "scene_01_meta.json").read_text(encoding="utf-8"))
+    assert meta["hash"] == "old"
 
 
 def test_save_scene_rejects_non_dict_audit(project, monkeypatch):
-    (project / "scenes" / "scene_01.md").write_text("old", encoding="utf-8")
+    scene_path = project / "scenes" / "scene_01.md"
+    scene_path.write_text("old", encoding="utf-8")
     h, data = _post(monkeypatch, "/api/save_scene", body={"scene": 1, "text": "new", "audit": "x"})
     assert h.status == 400
+    assert scene_path.read_text(encoding="utf-8") == "old"
+
+
+def test_save_scene_rejects_malformed_audit(project, monkeypatch):
+    scene_path = project / "scenes" / "scene_01.md"
+    scene_path.write_text("old", encoding="utf-8")
+    h, data = _post(monkeypatch, "/api/save_scene",
+                    body={"scene": 1, "text": "new", "audit": {"events": ["x"]}})
+    assert h.status == 400 and data == {"error": "invalid audit"}
+    assert scene_path.read_text(encoding="utf-8") == "old"
+    assert not (core.kb_path("events") / "event_log.jsonl").exists()
+
+
+def test_save_scene_audit_failure_returns_500(project, monkeypatch):
+    (project / "scenes" / "scene_01.md").write_text("old", encoding="utf-8")
+    monkeypatch.setattr(web_ui, "apply_scene_audit",
+                        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    h, data = _post(monkeypatch, "/api/save_scene",
+                    body={"scene": 1, "text": "new", "audit": {"events": []}})
+    assert h.status == 500 and data == {"error": "boom"}
 
 
 # ---------- projects / branches ----------
