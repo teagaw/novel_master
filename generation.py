@@ -299,11 +299,11 @@ def add_scene(text: str, improve: bool = False, options: list = None, direction:
         return {"ok": False, "error": "Empty text"}
     n = next_scene_number()
     base = project_base()
+    chars_path = kb_path("characters")
+    chars = json.loads(chars_path.read_text(encoding="utf-8")) if chars_path.exists() else []
+    chars = [{k: v for k, v in c.items() if k != "secrets"} for c in chars]
     # If improve, run through showrunner
     if improve:
-        chars_path = kb_path("characters")
-        chars = json.loads(chars_path.read_text(encoding="utf-8")) if chars_path.exists() else []
-        chars = [{k: v for k, v in c.items() if k != "secrets"} for c in chars]
         state = load_state()
         lore_path = kb_path("lore")
         lore = lore_path.read_text(encoding="utf-8") if lore_path.exists() else ""
@@ -333,11 +333,24 @@ def add_scene(text: str, improve: bool = False, options: list = None, direction:
     sp = kb_path("scenes") / ("scene_%02d.md" % n)
     atomic_write(sp, text)
     save_snapshot(n, text)
+    audit = None
+    try:
+        raw = llm.llm_call(core.CONFIG["auditor_model"], auditor_prompt(text, chars, project_language()),
+                           core.CONFIG["max_tokens_auditor"], 0.2, scene_ref=n, json_mode=True)
+        parsed = parse_json_robust(raw)
+        if isinstance(parsed, dict) and parsed.get("events"):
+            audit = parsed
+    except Exception as e:  # broad: auditor failure must not lose the prose
+        core.log_failure("add_scene audit", e)
+    if audit:
+        apply_scene_audit(n, audit)
     meta = {"scene": n, "hash": sha256_file(sp), "status": "accepted",
-            "characters_present": [], "location": None, "events": [], "choices": choices}
+            "characters_present": (audit or {}).get("characters_present", []),
+            "location": (audit or {}).get("location"),
+            "events": (audit or {}).get("events", []), "choices": choices}
     atomic_write(kb_path("scenes") / ("scene_%02d_meta.json" % n), json.dumps(meta, indent=2))
     git_commit_scene(n, "added scene %d" % n)
-    return {"ok": True, "scene": n, "text": text, "choices": choices}
+    return {"ok": True, "scene": n, "text": text, "choices": choices, "audit": audit}
 
 __all__ = [
     "add_scene",

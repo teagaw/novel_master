@@ -249,10 +249,34 @@ def test_add_scene_empty_text(project):
     assert generation.add_scene("   ") == {"ok": False, "error": "Empty text"}
 
 
-def test_add_scene_plain(project):
+def test_add_scene_plain(project, monkeypatch):
+    monkeypatch.setattr(generation.llm, "llm_call", lambda *a, **k: json.dumps({"events": []}))
     result = generation.add_scene("Prose.")
-    assert result == {"ok": True, "scene": 1, "text": "Prose.", "choices": []}
+    assert result == {"ok": True, "scene": 1, "text": "Prose.", "choices": [], "audit": None}
     assert (core.kb_path("scenes") / "scene_01.md").read_text(encoding="utf-8") == "Prose."
+
+
+def test_add_scene_audits_final_text(project, monkeypatch):
+    (project / "characters.json").write_text(json.dumps([{"id": "c1", "name": "Ada"}]), encoding="utf-8")
+    monkeypatch.setattr(generation.llm, "llm_call",
+                        lambda *a, **k: json.dumps({"events": [{"type": "action", "summary": "Ada arrives",
+                                                                 "state_updates": {"c1": {"location": "gate"}}}]}))
+    result = generation.add_scene("Prose.")
+    assert result["audit"]["events"][0]["summary"] == "Ada arrives"
+    meta = json.loads((project / "scenes" / "scene_01_meta.json").read_text(encoding="utf-8"))
+    assert meta["events"][0]["summary"] == "Ada arrives"
+
+
+def test_add_scene_auditor_failure_is_non_fatal(project, monkeypatch):
+    monkeypatch.setattr(generation.llm, "llm_call", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("down")))
+    result = generation.add_scene("Prose.")
+    assert result["ok"] is True and result["audit"] is None
+
+
+def _prose_or_audit(model, messages, *a, **k):
+    if k.get("json_mode"):
+        return json.dumps({"events": []})
+    return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
 
 
 def test_add_scene_improve_injects_skills(project, monkeypatch):
@@ -260,8 +284,8 @@ def test_add_scene_improve_injects_skills(project, monkeypatch):
     captured = {}
 
     def fake_llm(model, messages, *a, **k):
-        captured["messages"] = messages
-        return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
+        captured.setdefault("messages", messages)
+        return _prose_or_audit(model, messages, *a, **k)
 
     monkeypatch.setattr(generation.llm, "llm_call", fake_llm)
     generation.add_scene("draft", improve=True)
@@ -272,8 +296,8 @@ def test_add_scene_improve_passes_feedback_as_constraints(project, monkeypatch):
     captured = {}
 
     def fake_llm(model, messages, *a, **k):
-        captured["messages"] = messages
-        return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
+        captured.setdefault("messages", messages)
+        return _prose_or_audit(model, messages, *a, **k)
 
     monkeypatch.setattr(generation.llm, "llm_call", fake_llm)
     monkeypatch.setattr(generation, "recent_feedback", lambda n=5: "FEEDBACK_MARKER")
@@ -287,8 +311,8 @@ def test_add_scene_improve_passes_writing_directives(project, monkeypatch):
     captured = {}
 
     def fake_llm(model, messages, *a, **k):
-        captured["messages"] = messages
-        return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
+        captured.setdefault("messages", messages)
+        return _prose_or_audit(model, messages, *a, **k)
 
     monkeypatch.setattr(generation.llm, "llm_call", fake_llm)
     generation.add_scene("draft", improve=True)
@@ -299,8 +323,8 @@ def test_add_scene_improve_with_direction(project):
     captured = {}
 
     def fake_llm(model, messages, *a, **k):
-        captured["messages"] = messages
-        return "SCENE:\nImproved.\n\nCHOICES:\n1. Go"
+        captured.setdefault("messages", messages)
+        return _prose_or_audit(model, messages, *a, **k)
 
     monkeypatch = pytest.MonkeyPatch()
     monkeypatch.setattr(generation.llm, "llm_call", fake_llm)

@@ -150,7 +150,8 @@ def test_add_scene_entry_point(tmp_path, monkeypatch):
     assert result["ok"] is True
     assert result["scene"] == 1
     assert result["choices"]
-    assert len(calls) == 1
+    assert len(calls) == 2
+    assert [c["json_mode"] for c in calls] == [False, True]
     assert (tmp_path / "kb" / "scenes" / "scene_01.md").exists()
 
 
