@@ -2,9 +2,9 @@
 
 Built from the GitNexus window on 2026-12-05: project `novel_master`,
 index `C:\Users\QQQ\.gitnexus\uploads\novel_master`, 2202 nodes / 3239 edges.
-Cross-checked against the local import statements at HEAD `a8b3774`; every
-application-module import edge below matches. Call edges are resolved static
-calls only; dynamic dispatch and attribute calls can be missing.
+Cross-checked against the local import statements after the 2026-12-07 audit-fix
+series; every application-module import edge below matches. Call edges are
+resolved static calls only; dynamic dispatch and attribute calls can be missing.
 
 ## Layer model (who may import whom)
 
@@ -37,13 +37,13 @@ Imports point downward only. `studio.py` (facade) and `backfill_events.py`
 | `structure.py` | `core` |
 | `canon.py` | `core`, `state` |
 | `analysis.py` | `canon`, `core`, `llm`, `state` |
-| `generation.py` | `core`, `events`, `llm`, `scenes`, `state` |
+| `generation.py` | `canon`, `core`, `events`, `llm`, `scenes`, `skills`, `state` |
 | `hints.py` | `core`, `scenes` |
-| `chat.py` | `core`, `skills`, `state` |
+| `chat.py` | `core`, `events`, `skills`, `state` |
 | `projects.py` | `core`, `skills` |
-| `import_pipeline.py` | `core`, `llm`, `studio` |
-| `web_ui.py` | `core`, `import_pipeline`, `llm`, `studio` |
-| `cli.py` | `analysis`, `canon`, `core`, `events`, `generation`, `llm`, `scenes`, `state` |
+| `import_pipeline.py` | `chat`, `core`, `generation`, `llm`, `studio` |
+| `web_ui.py` | `chat`, `core`, `generation`, `import_pipeline`, `llm`, `studio` |
+| `cli.py` | `analysis`, `canon`, `chat`, `core`, `events`, `generation`, `llm`, `scenes`, `state` |
 | `studio.py` | `analysis`, `canon`, `chat`, `cli`, `core`, `events`, `generation`, `hints`, `llm`, `projects`, `scenes`, `skills`, `state`, `structure` |
 | `backfill_events.py` | `studio` |
 
@@ -55,15 +55,15 @@ Imports point downward only. `studio.py` (facade) and `backfill_events.py`
 | `llm.py` | `analysis`, `cli`, `generation`, `import_pipeline`, `studio`, `test_adversarial`, `test_adversarial_novels`, `test_analysis_context`, `test_characterization`, `test_extensibility`, `test_studio`, `web_ui` |
 | `scenes.py` | `cli`, `generation`, `hints`, `studio` |
 | `state.py` | `analysis`, `canon`, `chat`, `cli`, `generation`, `studio` |
-| `skills.py` | `chat`, `projects`, `studio` |
-| `canon.py` | `analysis`, `cli`, `studio`, `test_analysis_context` |
+| `skills.py` | `chat`, `generation`, `projects`, `studio` |
+| `canon.py` | `analysis`, `cli`, `generation`, `studio`, `test_analysis_context` |
 | `analysis.py` | `cli`, `studio`, `test_extensibility` |
-| `events.py` | `cli`, `generation`, `studio` |
-| `generation.py` | `cli`, `studio`, `test_extensibility` |
+| `events.py` | `chat`, `cli`, `generation`, `studio` |
+| `generation.py` | `cli`, `import_pipeline`, `studio`, `test_extensibility`, `web_ui` |
 | `hints.py` | `studio` |
 | `projects.py` | `studio` |
 | `structure.py` | `studio` |
-| `chat.py` | `studio` |
+| `chat.py` | `cli`, `import_pipeline`, `studio`, `web_ui` |
 | `import_pipeline.py` | `test_analysis_context`, `test_characterization`, `test_extensibility`, `web_ui` |
 | `web_ui.py` | `test_characterization`, `test_extensibility`, `test_studio` |
 | `studio.py` | `backfill_events`, `check_facade.py`, `import_pipeline`, `prompt_snapshot.py`, `test_adversarial`, `test_adversarial_novels`, `test_analysis_context`, `test_characterization`, `test_chat`, `test_extensibility`, `test_fail_safes`, `test_studio`, `web_ui` |
@@ -76,24 +76,24 @@ File-level `CALLS` edges, self-edges removed.
 | --- | --- |
 | `analysis.py` | `canon`, `core`, `llm` |
 | `canon.py` | `core`, `state` |
-| `chat.py` | `core`, `skills`, `state` |
-| `cli.py` | `analysis`, `canon`, `core`, `events`, `generation`, `llm`, `scenes`, `state` |
+| `chat.py` | `core`, `events`, `skills`, `state` |
+| `cli.py` | `analysis`, `canon`, `chat`, `core`, `events`, `generation`, `llm`, `scenes`, `state` |
 | `events.py` | `core` |
-| `generation.py` | `core`, `events`, `llm`, `scenes`, `state` |
+| `generation.py` | `canon`, `core`, `events`, `llm`, `scenes`, `skills`, `state` |
 | `hints.py` | `core`, `scenes` |
-| `import_pipeline.py` | `llm` |
+| `import_pipeline.py` | `chat`, `generation`, `llm` |
 | `llm.py` | `core` |
 | `projects.py` | `core`, `skills` |
 | `scenes.py` | `core` |
 | `skills.py` | `core` |
 | `state.py` | `core` |
 | `structure.py` | `core` |
-| `web_ui.py` | `core`, `llm` |
+| `web_ui.py` | `chat`, `core`, `generation`, `llm` |
 
 ## Entry-to-exit flows
 
-- **Web:** `web_ui.py` → `import_pipeline` / `generation` → `llm`, `scenes`, `state`, `events` → `core`.
-- **Terminal:** `cli.py` → `generation`, `analysis`, `canon`, `events`, `scenes`, `state`, `llm` → `core`.
+- **Web:** `web_ui.py` → `import_pipeline` / `generation` / `chat` → `llm`, `scenes`, `state`, `events` → `core`.
+- **Terminal:** `cli.py` → `generation`, `chat`, `analysis`, `canon`, `events`, `scenes`, `state`, `llm` → `core`.
 - **Compatibility:** `studio.py` re-exports all 14 implementation modules; it adds no runtime path of its own.
 - **Script:** `backfill_events.py` → `studio` → facade surface.
 
@@ -106,7 +106,7 @@ Highest fan-in first, from the import graph.
 3. `state.py` — imported by 6 files.
 4. `scenes.py` and `skills.py` — imported by 4 files each.
 5. `canon.py`, `analysis.py`, `events.py`, `generation.py` — imported by 3–4 files each.
-6. `hints.py`, `projects.py`, `structure.py`, `chat.py` — imported only by the facade outside their own layer.
+6. `hints.py`, `projects.py`, `structure.py` — imported only by the facade outside their own layer. `chat.py` is also imported by `cli`, `import_pipeline`, and `web_ui`.
 7. `import_pipeline.py`, `web_ui.py` — top consumers; changing them affects nothing below.
 
 ## Tests and scripts

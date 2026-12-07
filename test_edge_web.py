@@ -1113,3 +1113,58 @@ def test_generate_one_stream_timeout(project, monkeypatch):
     monkeypatch.setattr(time, "time", lambda: next(ticks))
     with pytest.raises(TimeoutError, match="Generation timed out"):
         list(web_ui.generate_one_stream("go"))
+
+
+# ---------- main / __main__ ----------
+
+def test_main_refuses_when_port_in_use(project, monkeypatch, capsys):
+    class S:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def settimeout(self, t): pass
+        def connect_ex(self, addr): return 0
+    monkeypatch.setattr(web_ui.socket, "socket", lambda: S())
+    web_ui.main()
+    assert "already running" in capsys.readouterr().out
+
+
+def test_main_rebuilds_and_serves(project, monkeypatch, capsys):
+    class S:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def settimeout(self, t): pass
+        def connect_ex(self, addr): return 1
+
+    class Srv:
+        def __init__(self, addr, handler): self.addr = addr
+        def serve_forever(self): raise KeyboardInterrupt
+
+    monkeypatch.setattr(web_ui.socket, "socket", lambda: S())
+    monkeypatch.setattr(web_ui, "ThreadingHTTPServer", Srv)
+    monkeypatch.setattr(web_ui.studio, "rebuild_state_from_events", lambda: {})
+    monkeypatch.setattr(web_ui.studio, "atomic_write", lambda *a, **k: None)
+    web_ui.main()
+    out = capsys.readouterr().out
+    assert "State rebuilt" in out and "Stopped." in out
+
+
+def test_web_ui_main_guard(project, monkeypatch, capsys):
+    import http.server
+    import runpy
+
+    class S:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def settimeout(self, t): pass
+        def connect_ex(self, addr): return 1
+
+    class Srv:
+        def __init__(self, addr, handler): pass
+        def serve_forever(self): raise KeyboardInterrupt
+
+    monkeypatch.setattr(web_ui.socket, "socket", lambda: S())
+    monkeypatch.setattr(http.server, "ThreadingHTTPServer", Srv)
+    monkeypatch.setattr(web_ui.studio, "rebuild_state_from_events", lambda: {})
+    monkeypatch.setattr(web_ui.studio, "atomic_write", lambda *a, **k: None)
+    runpy.run_module("web_ui", run_name="__main__")
+    assert "Stopped." in capsys.readouterr().out

@@ -38,7 +38,7 @@ The backend is layered; see `ARCHITECTURE.md`. `studio.py` is a compatibility fa
 - `projects/<name>/kb/characters/state.json` — derived, rebuildable state.
 - `projects/<name>/events/event_log.jsonl` — append-only event log with retcons.
 - `projects/<name>/scenes/scene_NN.md` + `_meta.json` — prose + hash + status.
-- `usage_log.jsonl` — per-call cost/token log.
+- `usage_log.jsonl` — per-call cost/token log. The web UI top bar shows cumulative tokens and cost from it.
 - `config.json` — model names (free-tier; rotate as needed).
 
 ## Phase 1 exit test (the gate)
