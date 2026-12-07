@@ -98,6 +98,12 @@ def test_get_status_strips_character_secrets(project, monkeypatch):
     assert data["characters"] == [{"id": "c1"}]
 
 
+def test_get_usage_route(monkeypatch):
+    monkeypatch.setattr(web_ui.llm, "usage_summary", lambda: {"calls": 1})
+    h, data = _get(monkeypatch, "/api/usage")
+    assert h.status == 200 and data == {"calls": 1}
+
+
 def test_get_lore_missing_and_present(project, monkeypatch):
     _, data = _get(monkeypatch, "/api/lore")
     assert data == {"content": ""}

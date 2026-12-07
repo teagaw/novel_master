@@ -111,4 +111,41 @@ def log_usage(model: str, usage: dict, scene_ref=None):
     with (kb_path("usage_log")).open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
 
-__all__ = ["API_KEY", "BASE_URL", "api_keys", "llm_call", "log_usage"]
+def usage_summary() -> dict:
+    """Cumulative calls, tokens, and cost from the usage log (malformed lines skipped)."""
+    summary = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0,
+               "total_tokens": 0, "cost_usd": 0.0, "by_model": {}}
+    p = kb_path("usage_log")
+    if not p.exists():
+        return summary
+    for line in p.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            entry = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(entry, dict):
+            continue
+        model = entry.get("model") if isinstance(entry.get("model"), str) else "unknown"
+        pt = entry.get("prompt_tokens") if isinstance(entry.get("prompt_tokens"), int) else 0
+        ct = entry.get("completion_tokens") if isinstance(entry.get("completion_tokens"), int) else 0
+        tt = entry.get("total_tokens")
+        if not isinstance(tt, int):
+            tt = pt + ct
+        cost = entry.get("cost_usd") if isinstance(entry.get("cost_usd"), (int, float)) else 0.0
+        for bucket in (summary, summary["by_model"].setdefault(model, {
+                "calls": 0, "prompt_tokens": 0, "completion_tokens": 0,
+                "total_tokens": 0, "cost_usd": 0.0})):
+            bucket["calls"] += 1
+            bucket["prompt_tokens"] += pt
+            bucket["completion_tokens"] += ct
+            bucket["total_tokens"] += tt
+            bucket["cost_usd"] += cost
+    summary["cost_usd"] = round(summary["cost_usd"], 6)
+    for bucket in summary["by_model"].values():
+        bucket["cost_usd"] = round(bucket["cost_usd"], 6)
+    return summary
+
+__all__ = ["API_KEY", "BASE_URL", "api_keys", "llm_call", "log_usage", "usage_summary"]

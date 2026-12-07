@@ -199,3 +199,21 @@ def test_log_usage_unknown_model_and_missing_usage(project):
     assert entry["completion_tokens"] == 0
     assert entry["cost_usd"] == 0
     assert entry["ts"].endswith("+00:00")
+
+
+# ---------- usage_summary ----------
+
+def test_usage_summary_missing_file(project):
+    (project / "usage_log.jsonl").unlink()
+    assert llm.usage_summary()["calls"] == 0
+
+
+def test_usage_summary_totals_and_skips_garbage(project):
+    (project / "usage_log.jsonl").write_text(
+        '{"model":"m","prompt_tokens":10,"completion_tokens":5,"total_tokens":15,"cost_usd":0.5}\n'
+        'not json\n'
+        '{"model":"m","prompt_tokens":2,"completion_tokens":3,"total_tokens":null,"cost_usd":0.25}\n',
+        encoding="utf-8")
+    d = llm.usage_summary()
+    assert d["calls"] == 2 and d["total_tokens"] == 20
+    assert d["cost_usd"] == 0.75 and d["by_model"]["m"]["calls"] == 2

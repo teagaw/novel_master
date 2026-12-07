@@ -223,6 +223,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/status":
             self._send(200, "application/json", json.dumps(status_payload()))
             return
+        if path == "/api/usage":
+            self._send(200, "application/json", json.dumps(llm.usage_summary()))
+            return
         if path == "/api/lore":
             p = studio.kb_path("lore")
             content = p.read_text(encoding="utf-8") if p.exists() else ""

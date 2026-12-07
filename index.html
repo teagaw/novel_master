@@ -686,6 +686,7 @@
       <span class="nav-label" id="navLabel"></span>
     </div>
     <button onclick="location.hash='#/home'" class="new-btn" aria-label="Home">Home</button>
+    <span class="status" id="usageLabel" title="Cumulative tokens and cost"></span>
     <span class="status" id="status" aria-live="polite">Loading...</span>
   </header>
 
@@ -2340,6 +2341,16 @@ async function deleteSkill(){
   if(d.ok){ document.getElementById('skillName').value=''; document.getElementById('skillTrigger').value=''; document.getElementById('skillBody').value=''; document.getElementById('skillFilename').value=''; await loadSkills(); await loadSkillsModal(); alert('Skill deleted.'); }
   else { alert('Delete failed: '+(d.error||'unknown')); }
 }
+async function loadUsage(){
+  try {
+    const r = await fetch('/api/usage');
+    const d = await r.json();
+    const tokens = d.total_tokens || 0;
+    document.getElementById('usageLabel').textContent = tokens
+      ? tokens.toLocaleString() + ' tok · $' + Number(d.cost_usd || 0).toFixed(2)
+      : '';
+  } catch(e){}
+}
 async function loadStatus(){
   const r = await fetch('/api/status');
   const d = await r.json();
@@ -2352,6 +2363,7 @@ async function loadStatus(){
   loadLore();
   loadSkills();
   loadHints();
+  loadUsage();
   renderChars(d.characters);
   renderState(d.state);
   renderStructure();
