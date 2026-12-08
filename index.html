@@ -874,21 +874,22 @@
 <script>
 /* ── Utilities ── */
 function esc(v){ const d=document.createElement('div'); d.textContent=(v==null?'':String(v)); return d.innerHTML; }
-function chatSpeaker(content, isUser){
-  const arabic = /[\u0600-\u06ff]/.test(String(content || ''));
-  if(isUser) return arabic ? 'أنت' : 'You';
-  return arabic ? 'المساعد' : 'AI';
+function hasArabic(text){ return /[\u0600-\u06ff]/.test(String(text || '')); }
+function chatTypingText(message){ return hasArabic(message) ? 'جارٍ الكتابة...' : 'Thinking...'; }
+function chatSpeaker(content, role){
+  if(role === 'user') return hasArabic(content) ? 'أنت' : 'You';
+  return hasArabic(content) ? 'المساعد' : 'AI';
 }
 function appendChatMessage(logEl, message){
   const content = message && typeof message.content === 'string' ? message.content : '';
   const isUser = !!message && message.role === 'user';
-  const arabic = /[\u0600-\u06ff]/.test(content);
+  const arabic = hasArabic(content);
   const row = document.createElement('div');
   row.dir = arabic ? 'rtl' : 'ltr';
   row.style.cssText = 'display:flex; flex-direction:column; width:fit-content; max-width:90%; ' +
     (isUser ? 'margin-inline-start:auto;' : 'margin-inline-end:auto;');
   const label = document.createElement('div');
-  label.textContent = chatSpeaker(content, isUser);
+  label.textContent = chatSpeaker(content, isUser ? 'user' : 'assistant');
   label.style.cssText = 'font-size:11px; font-weight:600; margin-bottom:4px; ' +
     (isUser ? 'color:var(--accent);' : 'color:var(--text-muted);');
   const bubble = document.createElement('div');
@@ -896,11 +897,9 @@ function appendChatMessage(logEl, message){
     (isUser ? 'background:var(--bg-input); border:1px solid var(--accent);'
             : 'background:var(--bg-card); border:1px solid var(--border);');
   bubble.textContent = content;
-  row.appendChild(label);
-  row.appendChild(bubble);
+  row.append(label, bubble);
   logEl.appendChild(row);
   logEl.scrollTop = logEl.scrollHeight;
-  return row;
 }
 function renderChatMessages(logEl, messages){
   logEl.innerHTML = '';
@@ -1936,7 +1935,7 @@ async function startImprovement(){
       }
       await viewScene(1);
       document.getElementById('chatLog').style.display = 'block';
-    } catch(e){}
+    } catch(e){ /* carry-over is best effort: the import already succeeded */ }
     alert('Imported "' + id.name + '" with ' + id.scene_count + ' scenes. Use Improve on a scene to refine it, then Accept or Reject.');
     const chatInput = document.getElementById('chatInput');
     if(chatInput) chatInput.focus();
@@ -1971,7 +1970,8 @@ async function sendDraftChat(){
   input.value = '';
   const log = document.getElementById('draftChatLog');
   renderChatMessages(log, history);
-  const typing = appendChatMessage(log, {role:'assistant', content: /[\u0600-\u06ff]/.test(msg) ? 'جارٍ الكتابة...' : 'Thinking...'});
+  appendChatMessage(log, {role:'assistant', content: chatTypingText(msg)});
+  const typing = log.lastElementChild;
   const btn = document.getElementById('draftChatBtn');
   btn.disabled = true;
   let reply;
@@ -2027,7 +2027,8 @@ async function sendChat(){
   status.textContent = 'Thinking...';
   const log = document.getElementById('chatLog');
   appendChatMessage(log, {role:'user', content: msg});
-  const typing = appendChatMessage(log, {role:'assistant', content: /[\u0600-\u06ff]/.test(msg) ? 'جارٍ الكتابة...' : 'Thinking...'});
+  appendChatMessage(log, {role:'assistant', content: chatTypingText(msg)});
+  const typing = log.lastElementChild;
   log.scrollTop = log.scrollHeight;
   input.value = '';
   try {
@@ -2037,7 +2038,7 @@ async function sendChat(){
     try {
       const stored = sessionStorage.getItem('draftAnalysis:' + currentProjectName);
       if(stored) payload.analysis = JSON.parse(stored);
-    } catch(e){}
+    } catch(e){ /* unreadable saved analysis: fall back to scene chat */ }
     const r = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
     const d = await r.json();
     if(d.error){ typing.remove(); status.textContent = 'Error: ' + d.error; return; }
