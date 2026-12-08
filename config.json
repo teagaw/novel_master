@@ -13,5 +13,5 @@
     }
   },
   "key_fallbacks": [],
-  "max_tokens_analysis": 4000
+  "max_tokens_analysis": 16000
 }
