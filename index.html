@@ -1969,7 +1969,9 @@ async function sendDraftChat(){
   const history = draftChatHistory;
   history.push({role:'user', content: msg});
   input.value = '';
-  renderDraftChat();
+  const log = document.getElementById('draftChatLog');
+  renderChatMessages(log, history);
+  const typing = appendChatMessage(log, {role:'assistant', content: /[\u0600-\u06ff]/.test(msg) ? 'جارٍ الكتابة...' : 'Thinking...'});
   const btn = document.getElementById('draftChatBtn');
   btn.disabled = true;
   let reply;
@@ -1980,6 +1982,7 @@ async function sendDraftChat(){
   } catch(e){ reply = 'Failed: ' + e; }
   draftChatSending = false;
   btn.disabled = false;
+  typing.remove();
   if(draftChatHistory !== history) return;
   draftChatHistory.push({role:'assistant', content: reply});
   renderDraftChat();
@@ -2023,10 +2026,8 @@ async function sendChat(){
   const status = document.getElementById('chatStatus');
   status.textContent = 'Thinking...';
   const log = document.getElementById('chatLog');
-  const userDiv = document.createElement('div');
-  userDiv.style.cssText = 'margin:4px 0; padding:4px 8px; border-radius:4px; font-size:12px; background:var(--bg-input); text-align:end;';
-  userDiv.innerHTML = '<div style="white-space:pre-wrap;">' + esc(msg) + '</div>';
-  log.appendChild(userDiv);
+  appendChatMessage(log, {role:'user', content: msg});
+  const typing = appendChatMessage(log, {role:'assistant', content: /[\u0600-\u06ff]/.test(msg) ? 'جارٍ الكتابة...' : 'Thinking...'});
   log.scrollTop = log.scrollHeight;
   input.value = '';
   try {
@@ -2039,11 +2040,9 @@ async function sendChat(){
     } catch(e){}
     const r = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
     const d = await r.json();
-    if(d.error){ status.textContent = 'Error: ' + d.error; return; }
-    const aiDiv = document.createElement('div');
-    aiDiv.style.cssText = 'margin:4px 0; padding:4px 8px; border-radius:4px; font-size:12px; background:var(--bg-card);';
-    aiDiv.innerHTML = '<div style="white-space:pre-wrap;">' + esc(d.reply || '') + '</div>';
-    log.appendChild(aiDiv);
+    if(d.error){ typing.remove(); status.textContent = 'Error: ' + d.error; return; }
+    typing.remove();
+    appendChatMessage(log, {role:'assistant', content: d.reply || ''});
     // actions
     const actionsEl = document.getElementById('chatActions');
     actionsEl.innerHTML = '';
@@ -2057,7 +2056,7 @@ async function sendChat(){
       }
     });
     status.textContent = '';
-  } catch(e){ status.textContent = 'Failed: ' + e; }
+  } catch(e){ typing.remove(); status.textContent = 'Failed: ' + e; }
   finally {
     chatSending = false;
     sendBtn.disabled = false;
