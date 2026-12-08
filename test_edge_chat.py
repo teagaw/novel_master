@@ -351,3 +351,30 @@ def test_chat_prompt_history_sanitization():
 
 def test_chat_prompt_empty_history():
     assert len(chat.chat_prompt(_ctx(), [], "hi")) == 2
+
+
+# ---------- draft_chat_prompt ----------
+
+def test_draft_chat_prompt_includes_draft_and_analysis():
+    msgs = chat.draft_chat_prompt(
+        "Mira hides the writ.", {"overall_rating": 5, "improvement_plan": "Tighten act two."},
+        [], "Why is pacing low?")
+    system, last = msgs[0]["content"], msgs[-1]["content"]
+    assert "Mira hides the writ." in system
+    assert "Tighten act two." in system
+    assert last == "Why is pacing low?"
+
+
+def test_draft_chat_prompt_arabic_message_directive():
+    msgs = chat.draft_chat_prompt("نص", {}, [], "لماذا التقييم منخفض؟")
+    assert "Egyptian Arabic" in msgs[0]["content"]
+
+
+def test_draft_chat_prompt_filters_history_and_omits_empty_analysis():
+    msgs = chat.draft_chat_prompt(
+        "Draft", {}, [{"role": "system", "content": "no"},
+                      {"role": "user", "content": "hi"},
+                      {"role": "assistant", "content": 3},
+                      "bad"], "more")
+    assert [m["role"] for m in msgs] == ["system", "user", "user"]
+    assert "ANALYSIS" not in msgs[0]["content"]

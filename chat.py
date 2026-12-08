@@ -246,6 +246,26 @@ def chat_prompt(ctx: dict, history: list, message: str) -> list:
     messages.append({"role": "user", "content": context + "\n\nAUTHOR MESSAGE:\n" + message})
     return messages
 
+def draft_chat_prompt(draft: str, analysis: dict, history: list, message: str) -> list:
+    """Chat about a pasted draft and its analysis, before any project exists."""
+    lang = "Egyptian Arabic" if _detect_language(message) == "ar-eg" else "English"
+    system = ("You are a candid co-writer discussing a draft with its author. "
+              "Explain the scores, cite specific lines from the draft, and propose concrete revisions. "
+              "Do not rewrite the whole draft unless asked. Ask a clarifying question when it helps. "
+              f"Reply in {lang}.")
+    if isinstance(analysis, dict) and analysis:
+        system += "\n\nANALYSIS:\n" + json.dumps(analysis, ensure_ascii=False)[:4000]
+    system += "\n\nDRAFT:\n" + (draft or "")[:12000]
+    messages = [{"role": "system", "content": system}]
+    for m in (history or [])[-10:]:
+        if not isinstance(m, dict) or m.get("role") not in ("user", "assistant"):
+            continue
+        content = m.get("content")
+        if isinstance(content, str) and content.strip():
+            messages.append({"role": m["role"], "content": content[:4000]})
+    messages.append({"role": "user", "content": message})
+    return messages
+
 __all__ = [
     "CHAT_ACTIONS",
     "_detect_language",
@@ -255,6 +275,7 @@ __all__ = [
     "chat_path",
     "chat_prompt",
     "clear_chat",
+    "draft_chat_prompt",
     "load_chat",
     "recent_chat_notes",
     "split_chat_reply",
