@@ -636,7 +636,7 @@
     <div id="improveStep2" style="display:none;">
       <h3 style="font-size:14px; color:var(--accent); margin-bottom:var(--sp-3);">Analysis Results</h3>
       <div id="analysisResults" style="font-size:13px; color:var(--text); margin-bottom:var(--sp-3); line-height:1.6;"></div>
-      <div id="draftChatLog" style="font-size:12px; max-height:200px; overflow:auto; margin-bottom:var(--sp-2);"></div>
+      <div id="draftChatLog" aria-live="polite" style="display:flex; flex-direction:column; gap:var(--sp-2); max-height:320px; padding:var(--sp-2); overflow:auto; margin-bottom:var(--sp-2);"></div>
       <div style="display:flex; gap:4px; margin-bottom:var(--sp-3);">
         <input id="draftChatInput" type="text" placeholder="Ask about this analysis..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendDraftChat();}" style="flex:1; padding:4px 8px; background:var(--bg-input); color:var(--text); border:1px solid var(--border); border-radius:var(--r-sm); font-size:12px;" />
         <button id="draftChatBtn" onclick="sendDraftChat()" style="padding:4px 10px; background:var(--accent); color:#fff; border:none; border-radius:var(--r-sm); cursor:pointer; font-size:12px; font-weight:600;">Send</button>
@@ -790,7 +790,7 @@
     <div class="section">
       <h3>Chat with AI <button onclick="toggleChat()">Toggle</button></h3>
       <div id="chatMarkers" style="font-size:11px; color:var(--text-muted); margin-bottom:var(--sp-2);"></div>
-      <div id="chatLog" style="font-size:12px; max-height:240px; overflow:auto; margin-bottom:var(--sp-2);"></div>
+      <div id="chatLog" aria-live="polite" style="display:flex; flex-direction:column; gap:var(--sp-2); max-height:320px; padding:var(--sp-2); overflow:auto; margin-bottom:var(--sp-2);"></div>
       <div id="chatActions" style="margin-bottom:var(--sp-2);"></div>
       <div id="chatPreview" style="display:none; margin-bottom:var(--sp-2);"></div>
       <div style="display:flex; gap:4px;">
@@ -874,6 +874,39 @@
 <script>
 /* ── Utilities ── */
 function esc(v){ const d=document.createElement('div'); d.textContent=(v==null?'':String(v)); return d.innerHTML; }
+function chatSpeaker(content, isUser){
+  const arabic = /[\u0600-\u06ff]/.test(String(content || ''));
+  if(isUser) return arabic ? 'أنت' : 'You';
+  return arabic ? 'المساعد' : 'AI';
+}
+function appendChatMessage(logEl, message){
+  const content = message && typeof message.content === 'string' ? message.content : '';
+  const isUser = !!message && message.role === 'user';
+  const arabic = /[\u0600-\u06ff]/.test(content);
+  const row = document.createElement('div');
+  row.dir = arabic ? 'rtl' : 'ltr';
+  row.style.cssText = 'display:flex; flex-direction:column; width:fit-content; max-width:90%; ' +
+    (isUser ? 'margin-left:auto;' : 'margin-right:auto;');
+  const label = document.createElement('div');
+  label.textContent = chatSpeaker(content, isUser);
+  label.style.cssText = 'font-size:11px; font-weight:600; margin-bottom:4px; ' +
+    (isUser ? 'color:var(--accent);' : 'color:var(--text-muted);');
+  const bubble = document.createElement('div');
+  bubble.style.cssText = 'font-size:14px; line-height:1.6; padding:10px 12px; border-radius:var(--r-md); white-space:pre-wrap; ' +
+    (isUser ? 'background:var(--bg-input); border:1px solid var(--accent);'
+            : 'background:var(--bg-card); border:1px solid var(--border);');
+  bubble.textContent = content;
+  row.appendChild(label);
+  row.appendChild(bubble);
+  logEl.appendChild(row);
+  logEl.scrollTop = logEl.scrollHeight;
+  return row;
+}
+function renderChatMessages(logEl, messages){
+  logEl.innerHTML = '';
+  (messages || []).forEach(m => appendChatMessage(logEl, m));
+  logEl.scrollTop = logEl.scrollHeight;
+}
 function showLoading(text, sub){
   const el = document.getElementById('globalLoading');
   document.getElementById('globalLoadingText').textContent = text || 'Working...';
@@ -1924,15 +1957,7 @@ function resetDraftChat(){
   if(input) input.value = '';
 }
 function renderDraftChat(){
-  const log = document.getElementById('draftChatLog');
-  log.innerHTML = '';
-  draftChatHistory.forEach(m=>{
-    const div = document.createElement('div');
-    div.style.cssText = 'margin:4px 0; padding:4px 8px; border-radius:4px; font-size:12px; ' + (m.role === 'user' ? 'background:var(--bg-input); text-align:end;' : 'background:var(--bg-card);');
-    div.innerHTML = '<div style="white-space:pre-wrap;">' + esc(m.content) + '</div>';
-    log.appendChild(div);
-  });
-  log.scrollTop = log.scrollHeight;
+  renderChatMessages(document.getElementById('draftChatLog'), draftChatHistory);
 }
 async function sendDraftChat(){
   if(draftChatSending) return;
@@ -1985,15 +2010,7 @@ async function loadChatMarkers(){
   } catch(e){ el.textContent = ''; }
 }
 function renderChat(messages){
-  const el = document.getElementById('chatLog');
-  el.innerHTML = '';
-  (messages || []).forEach(m=>{
-    const div = document.createElement('div');
-    div.style.cssText = 'margin:4px 0; padding:4px 8px; border-radius:4px; font-size:12px; ' + (m.role === 'user' ? 'background:var(--bg-input); text-align:end;' : 'background:var(--bg-card);');
-    div.innerHTML = '<div style="white-space:pre-wrap;">' + esc(m.content || '') + '</div>';
-    el.appendChild(div);
-  });
-  el.scrollTop = el.scrollHeight;
+  renderChatMessages(document.getElementById('chatLog'), messages);
 }
 async function sendChat(){
   if(chatSending) return;
