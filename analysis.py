@@ -239,7 +239,6 @@ def deterministic_analysis_metrics(scene_text: str, chars: list) -> dict:
     sc = len(sentences)
     avg_sl = round(wc / sc, 1) if sc > 0 else 0
     # dialogue ratio
-    quotes = scene_text.count('"') + scene_text.count('\u00ab') + scene_text.count('\u201c')
     dialogue_chars = 0
     in_quote = False
     for ch in scene_text:
