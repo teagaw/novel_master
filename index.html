@@ -886,7 +886,7 @@ function appendChatMessage(logEl, message){
   const row = document.createElement('div');
   row.dir = arabic ? 'rtl' : 'ltr';
   row.style.cssText = 'display:flex; flex-direction:column; width:fit-content; max-width:90%; ' +
-    (isUser ? 'margin-left:auto;' : 'margin-right:auto;');
+    (isUser ? 'margin-inline-start:auto;' : 'margin-inline-end:auto;');
   const label = document.createElement('div');
   label.textContent = chatSpeaker(content, isUser);
   label.style.cssText = 'font-size:11px; font-weight:600; margin-bottom:4px; ' +
