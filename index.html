@@ -2081,14 +2081,6 @@ function acceptPlanPreview(){
   dismissPlanPreview();
 }
 function dismissPlanPreview(){ document.getElementById('chatPreview').style.display = 'none'; document.getElementById('chatPreview').innerHTML = ''; }
-async function clearChat(){
-  if(!currentScene) return;
-  if(!confirm('Clear chat history?')) return;
-  await fetch('/api/chat/clear', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({scene: currentScene})});
-  document.getElementById('chatLog').innerHTML = '';
-  document.getElementById('chatActions').innerHTML = '';
-  dismissPlanPreview();
-}
 
 /* ── Init ── */
 async function loadLore(){
