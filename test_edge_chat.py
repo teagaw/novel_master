@@ -378,3 +378,16 @@ def test_draft_chat_prompt_filters_history_and_omits_empty_analysis():
                       "bad"], "more")
     assert [m["role"] for m in msgs] == ["system", "user", "user"]
     assert "ANALYSIS" not in msgs[0]["content"]
+
+
+def test_draft_chat_prompt_caps_draft_and_history():
+    msgs = chat.draft_chat_prompt("D" * 13000, {}, [{"role": "user", "content": "u" * 5000}], "hi")
+    assert "D" * 12000 in msgs[0]["content"]
+    assert "D" * 12001 not in msgs[0]["content"]
+    assert len(msgs[1]["content"]) == 4000
+
+
+def test_draft_chat_prompt_keeps_last_ten_history_turns():
+    history = [{"role": "user", "content": str(i)} for i in range(12)]
+    msgs = chat.draft_chat_prompt("d", {}, history, "m")
+    assert [m["content"] for m in msgs[1:-1]] == [str(i) for i in range(2, 12)]

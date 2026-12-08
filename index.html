@@ -1914,6 +1914,7 @@ async function startImprovement(){
 /* ── Chat about a draft analysis (Improve modal) ── */
 let lastDraftAnalysis = null;
 let draftChatHistory = [];
+let draftChatSending = false;
 function resetDraftChat(){
   lastDraftAnalysis = null;
   draftChatHistory = [];
@@ -1934,21 +1935,29 @@ function renderDraftChat(){
   log.scrollTop = log.scrollHeight;
 }
 async function sendDraftChat(){
+  if(draftChatSending) return;
   const input = document.getElementById('draftChatInput');
   const msg = input.value.trim();
   const text = document.getElementById('improveText').value.trim();
   if(!msg || !text) return;
-  draftChatHistory.push({role:'user', content: msg});
+  draftChatSending = true;
+  const history = draftChatHistory;
+  history.push({role:'user', content: msg});
   input.value = '';
   renderDraftChat();
   const btn = document.getElementById('draftChatBtn');
   btn.disabled = true;
+  let reply;
   try {
-    const r = await fetch('/api/chat_draft', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text, analysis: lastDraftAnalysis, message: msg, history: draftChatHistory.slice(0, -1)})});
+    const r = await fetch('/api/chat_draft', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text, analysis: lastDraftAnalysis, message: msg, history: history.slice(0, -1)})});
     const d = await r.json();
-    draftChatHistory.push({role:'assistant', content: d.error ? ('Error: ' + d.error) : (d.reply || '')});
-  } catch(e){ draftChatHistory.push({role:'assistant', content:'Failed: ' + e}); }
-  finally { btn.disabled = false; renderDraftChat(); }
+    reply = d.error ? ('Error: ' + d.error) : (d.reply || '');
+  } catch(e){ reply = 'Failed: ' + e; }
+  draftChatSending = false;
+  btn.disabled = false;
+  if(draftChatHistory !== history) return;
+  draftChatHistory.push({role:'assistant', content: reply});
+  renderDraftChat();
 }
 
 /* ── Chat with the AI ── */
@@ -2437,7 +2446,7 @@ async function loadStatus(){
   const sel = document.getElementById('sceneSelect');
   sel.innerHTML = '';
   sceneNumbers.forEach(num => { const o = document.createElement('option'); o.value = num; o.textContent = 'Scene ' + num; sel.appendChild(o); });
-  if(totalScenes > 0){ currentScene = sceneNumbers[sceneNumbers.length - 1]; viewScene(currentScene); }
+  if(totalScenes > 0){ currentScene = sceneNumbers[sceneNumbers.length - 1]; await viewScene(currentScene); }
   checkEdits();
 }
 // Wire Start New modal events

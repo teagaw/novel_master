@@ -40,7 +40,7 @@ def api_keys() -> list[str]:
     return keys
 
 def llm_call(model: str, messages: list, max_tokens: int, temperature: float, scene_ref=None,
-             json_mode: bool = False) -> str:
+             json_mode: bool = False, log: bool = True) -> str:
     keys = api_keys()
     if not keys:
         raise RuntimeError("No API keys found. Set OPENROUTER_API_KEY or OPENROUTER_API_KEYS in .env.")
@@ -76,7 +76,8 @@ def llm_call(model: str, messages: list, max_tokens: int, temperature: float, sc
                     log_failure("llm_call response with " + model, last_err)
                 else:
                     usage = data.get("usage", {})
-                    log_usage(model, usage, scene_ref=scene_ref)
+                    if log:
+                        log_usage(model, usage, scene_ref=scene_ref)
                     msg = data["choices"][0]["message"]
                     content = msg.get("content") or msg.get("reasoning") or ""
                     if content.strip():

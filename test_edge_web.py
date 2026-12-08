@@ -895,13 +895,20 @@ def test_chat_draft_sanitizes_history_and_returns_reply(project, monkeypatch):
         return []
 
     monkeypatch.setattr(chat, "draft_chat_prompt", fake_prompt)
-    monkeypatch.setattr(web_ui.llm, "llm_call", lambda *a, **k: "Reply")
+    calls = {}
+
+    def fake_llm(*a, **k):
+        calls.update(k)
+        return "Reply"
+
+    monkeypatch.setattr(web_ui.llm, "llm_call", fake_llm)
     h, data = _post(monkeypatch, "/api/chat_draft", body={
         "text": "D" * 30000, "analysis": {"overall_rating": 5}, "message": "why?",
         "history": [{"role": "user", "content": "hi"},
                     {"role": "system", "content": "no"},
                     {"role": "assistant", "content": 3}, "bad"]})
     assert h.status == 200 and data == {"reply": "Reply"}
+    assert calls.get("log") is False
     assert len(seen["draft"]) == 20000
     assert seen["history"] == [{"role": "user", "content": "hi"}]
     assert seen["analysis"] == {"overall_rating": 5}
@@ -939,6 +946,18 @@ def test_seed_chat_appends_sanitized_messages(project, monkeypatch):
     assert [m["role"] for m in log] == ["user", "assistant"]
     assert log[0]["content"] == "hi" and log[0]["actions"] == []
     assert log[0]["ts"]
+
+
+def test_seed_chat_caps_at_twenty_and_truncates(project, monkeypatch):
+    messages = [{"role": "user", "content": str(i)} for i in range(21)]
+    messages.append({"role": "user", "content": "c" * 5000})
+    h, data = _post(monkeypatch, "/api/seed_chat",
+                    body={"scene": 1, "messages": messages})
+    assert h.status == 200 and data == {"ok": True, "count": 20}
+    log = chat.load_chat(1)
+    assert len(log) == 20
+    assert log[0]["content"] == "2"
+    assert len(log[-1]["content"]) == 4000
 
 
 def test_chat_uses_draft_analysis_when_scene_has_none(project, monkeypatch):

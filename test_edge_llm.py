@@ -122,6 +122,13 @@ def test_llm_call_json_mode_sets_response_format(project, monkeypatch):
     assert client.calls[0]["body"]["response_format"] == {"type": "json_object"}
 
 
+def test_llm_call_log_false_skips_usage_log(project, monkeypatch):
+    _install(monkeypatch, [_ok("result", {"prompt_tokens": 10, "completion_tokens": 5})])
+    monkeypatch.setattr(llm, "api_keys", lambda: ["k"])
+    assert llm.llm_call("m", [], 10, 0.1, log=False) == "result"
+    assert (project / "usage_log.jsonl").read_text(encoding="utf-8") == ""
+
+
 def test_llm_call_reasoning_fallback(project, monkeypatch):
     _install(monkeypatch, [FakeResponse({"choices": [{"message": {"reasoning": "thought"}}]})])
     monkeypatch.setattr(llm, "api_keys", lambda: ["k"])

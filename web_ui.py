@@ -466,7 +466,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 msgs = chat.draft_chat_prompt(text[:20000], analysis, history, message)
                 reply = llm.llm_call(core.CONFIG["auditor_model"], msgs,
-                                     core.CONFIG.get("max_tokens_analysis", 1500), 0.7, json_mode=False)
+                                     core.CONFIG.get("max_tokens_analysis", 1500), 0.7,
+                                     json_mode=False, log=False)
                 self._send(200, "application/json", json.dumps({"reply": reply}))
             except Exception as e:
                 self._send(500, "application/json", json.dumps({"error": str(e)}))
