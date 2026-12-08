@@ -519,6 +519,29 @@ class Handler(BaseHTTPRequestHandler):
             studio.clear_chat(scene)
             self._send(200, "application/json", json.dumps({"ok": True}))
             return
+        if path == "/api/seed_chat":
+            scene = body.get("scene")
+            raw = body.get("messages")
+            if not isinstance(scene, int) or scene < 1 or not isinstance(raw, list):
+                self._send(400, "application/json", json.dumps({"error": "invalid scene or messages"}))
+                return
+            now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            messages = []
+            for m in raw:
+                if not isinstance(m, dict) or m.get("role") not in ("user", "assistant"):
+                    continue
+                content = m.get("content")
+                if not isinstance(content, str) or not content.strip():
+                    continue
+                messages.append({"ts": now, "role": m["role"],
+                                 "content": content[:4000], "actions": []})
+            messages = messages[-20:]
+            if not messages:
+                self._send(400, "application/json", json.dumps({"error": "no valid messages"}))
+                return
+            chat.append_chat(scene, messages)
+            self._send(200, "application/json", json.dumps({"ok": True, "count": len(messages)}))
+            return
         if path == "/api/save_plan":
             n = body.get("scene")
             plan = body.get("plan", "")

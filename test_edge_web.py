@@ -918,6 +918,29 @@ def test_chat_draft_llm_error_returns_500(project, monkeypatch):
     assert h.status == 500 and data == {"error": "no keys"}
 
 
+def test_seed_chat_rejects_bad_input(project, monkeypatch):
+    h, _ = _post(monkeypatch, "/api/seed_chat",
+                 body={"scene": 0, "messages": [{"role": "user", "content": "x"}]})
+    assert h.status == 400
+    h, _ = _post(monkeypatch, "/api/seed_chat",
+                 body={"scene": 1, "messages": [{"role": "system", "content": "x"}]})
+    assert h.status == 400
+
+
+def test_seed_chat_appends_sanitized_messages(project, monkeypatch):
+    h, data = _post(monkeypatch, "/api/seed_chat", body={
+        "scene": 1, "messages": [
+            {"role": "user", "content": "hi", "ts": "x", "actions": [{"bad": 1}]},
+            {"role": "system", "content": "no"},
+            {"role": "assistant", "content": 3},
+            {"role": "assistant", "content": "hello"}]})
+    assert h.status == 200 and data == {"ok": True, "count": 2}
+    log = chat.load_chat(1)
+    assert [m["role"] for m in log] == ["user", "assistant"]
+    assert log[0]["content"] == "hi" and log[0]["actions"] == []
+    assert log[0]["ts"]
+
+
 def test_add_scene_route_forwards_previous_chat_notes(project, monkeypatch):
     seen = {}
     monkeypatch.setattr(studio, "next_scene_number", lambda: 2)
