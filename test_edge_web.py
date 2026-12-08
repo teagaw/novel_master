@@ -941,6 +941,41 @@ def test_seed_chat_appends_sanitized_messages(project, monkeypatch):
     assert log[0]["ts"]
 
 
+def test_chat_uses_draft_analysis_when_scene_has_none(project, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(studio, "chat_context",
+                        lambda *a: {"language": "en", "analysis": None,
+                                    "analysis_run": 0, "plan": ""})
+    monkeypatch.setattr(studio, "load_chat", lambda s: [])
+    monkeypatch.setattr(studio, "chat_prompt",
+                        lambda ctx, h, m: seen.update(analysis=ctx["analysis"], plan=ctx["plan"]) or [])
+    monkeypatch.setattr(studio, "split_chat_reply", lambda raw: ("reply", []))
+    monkeypatch.setattr(studio, "append_chat", lambda *a: None)
+    monkeypatch.setattr(web_ui.llm, "llm_call", lambda *a, **k: "raw")
+    h, _ = _post(monkeypatch, "/api/chat", body={
+        "scene": 1, "message": "hi",
+        "analysis": {"overall_rating": 5, "improvement_plan": "Tighten"}})
+    assert h.status == 200
+    assert seen["analysis"]["overall_rating"] == 5
+    assert seen["plan"] == "Tighten"
+
+
+def test_chat_scene_analysis_wins_over_draft_analysis(project, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(studio, "chat_context",
+                        lambda *a: {"language": "en", "analysis": {"overall_rating": 9},
+                                    "analysis_run": 0, "plan": "Scene plan"})
+    monkeypatch.setattr(studio, "load_chat", lambda s: [])
+    monkeypatch.setattr(studio, "chat_prompt",
+                        lambda ctx, h, m: seen.update(analysis=ctx["analysis"]) or [])
+    monkeypatch.setattr(studio, "split_chat_reply", lambda raw: ("reply", []))
+    monkeypatch.setattr(studio, "append_chat", lambda *a: None)
+    monkeypatch.setattr(web_ui.llm, "llm_call", lambda *a, **k: "raw")
+    _post(monkeypatch, "/api/chat", body={
+        "scene": 1, "message": "hi", "analysis": {"overall_rating": 5}})
+    assert seen["analysis"]["overall_rating"] == 9
+
+
 def test_add_scene_route_forwards_previous_chat_notes(project, monkeypatch):
     seen = {}
     monkeypatch.setattr(studio, "next_scene_number", lambda: 2)

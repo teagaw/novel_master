@@ -493,6 +493,12 @@ class Handler(BaseHTTPRequestHandler):
                 include_analysis = True
             try:
                 ctx = studio.chat_context(scene, include_analysis, plan)
+                draft_analysis = body.get("analysis")
+                if isinstance(draft_analysis, dict) and not ctx.get("analysis"):
+                    ctx["analysis"] = draft_analysis
+                    if not ctx.get("plan"):
+                        draft_plan = draft_analysis.get("improvement_plan")
+                        ctx["plan"] = draft_plan if isinstance(draft_plan, str) else ""
                 if chat._detect_language(message) == "ar-eg":
                     ctx["language"] = "ar-eg"
                 history = studio.load_chat(scene)
