@@ -878,6 +878,46 @@ def test_chat_post_arabic_message_overrides_language(project, monkeypatch):
     assert h.status == 200 and seen["language"] == "ar-eg"
 
 
+def test_chat_draft_requires_text_and_message(project, monkeypatch):
+    h, _ = _post(monkeypatch, "/api/chat_draft", body={"text": "", "message": "hi"})
+    assert h.status == 400
+    h, _ = _post(monkeypatch, "/api/chat_draft", body={"text": "t", "message": "  "})
+    assert h.status == 400
+    h, _ = _post(monkeypatch, "/api/chat_draft", body={"text": "t", "message": "x" * 4001})
+    assert h.status == 400
+
+
+def test_chat_draft_sanitizes_history_and_returns_reply(project, monkeypatch):
+    seen = {}
+
+    def fake_prompt(draft, analysis, history, message):
+        seen.update(draft=draft, analysis=analysis, history=history, message=message)
+        return []
+
+    monkeypatch.setattr(chat, "draft_chat_prompt", fake_prompt)
+    monkeypatch.setattr(web_ui.llm, "llm_call", lambda *a, **k: "Reply")
+    h, data = _post(monkeypatch, "/api/chat_draft", body={
+        "text": "D" * 30000, "analysis": {"overall_rating": 5}, "message": "why?",
+        "history": [{"role": "user", "content": "hi"},
+                    {"role": "system", "content": "no"},
+                    {"role": "assistant", "content": 3}, "bad"]})
+    assert h.status == 200 and data == {"reply": "Reply"}
+    assert len(seen["draft"]) == 20000
+    assert seen["history"] == [{"role": "user", "content": "hi"}]
+    assert seen["analysis"] == {"overall_rating": 5}
+    _post(monkeypatch, "/api/chat_draft",
+          body={"text": "t", "analysis": "nope", "message": "why?"})
+    assert seen["analysis"] == {}
+
+
+def test_chat_draft_llm_error_returns_500(project, monkeypatch):
+    monkeypatch.setattr(chat, "draft_chat_prompt", lambda *a: [])
+    monkeypatch.setattr(web_ui.llm, "llm_call",
+                        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no keys")))
+    h, data = _post(monkeypatch, "/api/chat_draft", body={"text": "t", "message": "hi"})
+    assert h.status == 500 and data == {"error": "no keys"}
+
+
 def test_add_scene_route_forwards_previous_chat_notes(project, monkeypatch):
     seen = {}
     monkeypatch.setattr(studio, "next_scene_number", lambda: 2)

@@ -438,6 +438,39 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 self._send(500, "application/json", json.dumps({"error": str(e)}))
             return
+        if path == "/api/chat_draft":
+            text = body.get("text", "")
+            message = body.get("message", "")
+            if not isinstance(text, str) or not text.strip():
+                self._send(400, "application/json", json.dumps({"error": "text is required"}))
+                return
+            if not isinstance(message, str) or not message.strip():
+                self._send(400, "application/json", json.dumps({"error": "message is required"}))
+                return
+            if len(message) > 4000:
+                self._send(400, "application/json", json.dumps({"error": "message too long"}))
+                return
+            analysis = body.get("analysis")
+            if not isinstance(analysis, dict):
+                analysis = {}
+            history = []
+            raw_history = body.get("history")
+            for m in raw_history if isinstance(raw_history, list) else []:
+                if not isinstance(m, dict) or m.get("role") not in ("user", "assistant"):
+                    continue
+                content = m.get("content")
+                if not isinstance(content, str) or not content.strip():
+                    continue
+                history.append({"role": m["role"], "content": content[:4000]})
+            history = history[-10:]
+            try:
+                msgs = chat.draft_chat_prompt(text[:20000], analysis, history, message)
+                reply = llm.llm_call(core.CONFIG["auditor_model"], msgs,
+                                     core.CONFIG.get("max_tokens_analysis", 1500), 0.7, json_mode=False)
+                self._send(200, "application/json", json.dumps({"reply": reply}))
+            except Exception as e:
+                self._send(500, "application/json", json.dumps({"error": str(e)}))
+            return
         if path == "/api/chat":
             scene = body.get("scene")
             message = body.get("message", "")
