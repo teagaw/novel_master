@@ -636,6 +636,11 @@
     <div id="improveStep2" style="display:none;">
       <h3 style="font-size:14px; color:var(--accent); margin-bottom:var(--sp-3);">Analysis Results</h3>
       <div id="analysisResults" style="font-size:13px; color:var(--text); margin-bottom:var(--sp-3); line-height:1.6;"></div>
+      <div id="draftChatLog" style="font-size:12px; max-height:200px; overflow:auto; margin-bottom:var(--sp-2);"></div>
+      <div style="display:flex; gap:4px; margin-bottom:var(--sp-3);">
+        <input id="draftChatInput" type="text" placeholder="Ask about this analysis..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendDraftChat();}" style="flex:1; padding:4px 8px; background:var(--bg-input); color:var(--text); border:1px solid var(--border); border-radius:var(--r-sm); font-size:12px;" />
+        <button id="draftChatBtn" onclick="sendDraftChat()" style="padding:4px 10px; background:var(--accent); color:#fff; border:none; border-radius:var(--r-sm); cursor:pointer; font-size:12px; font-weight:600;">Send</button>
+      </div>
       <div class="btn-row">
         <button class="btn-secondary" onclick="closeImproveModal()">Cancel</button>
         <button class="btn-primary" onclick="startImprovement()">Start Improvement</button>
@@ -1856,6 +1861,7 @@ function openImproveModal(){
   document.getElementById('improveModal').classList.remove('hidden');
   document.getElementById('improveStep1').style.display = 'block';
   document.getElementById('improveStep2').style.display = 'none';
+  resetDraftChat();
 }
 function closeImproveModal(){ document.getElementById('improveModal').classList.add('hidden'); }
 async function analyzeDraft(){
@@ -1869,6 +1875,8 @@ async function analyzeDraft(){
     if(d.error){ alert('Analysis failed: '+d.error); infoEl.textContent = ''; return; }
     document.getElementById('analysisResults').innerHTML = analysisHtml(d, false, 'improvePlan');
     infoEl.textContent = '';
+    resetDraftChat();
+    lastDraftAnalysis = d;
     document.getElementById('improveStep1').style.display = 'none';
     document.getElementById('improveStep2').style.display = 'block';
   } catch(e){ alert('Analysis failed: '+e); infoEl.textContent = ''; }
@@ -1888,13 +1896,64 @@ async function startImprovement(){
     location.hash = '#/studio';
     await loadStatus();
     closeImproveModal();
+    try {
+      if(lastDraftAnalysis){ sessionStorage.setItem('draftAnalysis:' + id.name, JSON.stringify(lastDraftAnalysis)); }
+      if(draftChatHistory.length){
+        await fetch('/api/seed_chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({scene: 1, messages: draftChatHistory})});
+      }
+      await viewScene(1);
+      document.getElementById('chatLog').style.display = 'block';
+    } catch(e){}
     alert('Imported "' + id.name + '" with ' + id.scene_count + ' scenes. Use Improve on a scene to refine it, then Accept or Reject.');
+    const chatInput = document.getElementById('chatInput');
+    if(chatInput) chatInput.focus();
   } catch(e){ alert('Import failed: '+e); }
   finally { hideLoading(); }
 }
 
+/* ── Chat about a draft analysis (Improve modal) ── */
+let lastDraftAnalysis = null;
+let draftChatHistory = [];
+function resetDraftChat(){
+  lastDraftAnalysis = null;
+  draftChatHistory = [];
+  const log = document.getElementById('draftChatLog');
+  if(log) log.innerHTML = '';
+  const input = document.getElementById('draftChatInput');
+  if(input) input.value = '';
+}
+function renderDraftChat(){
+  const log = document.getElementById('draftChatLog');
+  log.innerHTML = '';
+  draftChatHistory.forEach(m=>{
+    const div = document.createElement('div');
+    div.style.cssText = 'margin:4px 0; padding:4px 8px; border-radius:4px; font-size:12px; ' + (m.role === 'user' ? 'background:var(--bg-input); text-align:end;' : 'background:var(--bg-card);');
+    div.innerHTML = '<div style="white-space:pre-wrap;">' + esc(m.content) + '</div>';
+    log.appendChild(div);
+  });
+  log.scrollTop = log.scrollHeight;
+}
+async function sendDraftChat(){
+  const input = document.getElementById('draftChatInput');
+  const msg = input.value.trim();
+  const text = document.getElementById('improveText').value.trim();
+  if(!msg || !text) return;
+  draftChatHistory.push({role:'user', content: msg});
+  input.value = '';
+  renderDraftChat();
+  const btn = document.getElementById('draftChatBtn');
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/chat_draft', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text, analysis: lastDraftAnalysis, message: msg, history: draftChatHistory.slice(0, -1)})});
+    const d = await r.json();
+    draftChatHistory.push({role:'assistant', content: d.error ? ('Error: ' + d.error) : (d.reply || '')});
+  } catch(e){ draftChatHistory.push({role:'assistant', content:'Failed: ' + e}); }
+  finally { btn.disabled = false; renderDraftChat(); }
+}
+
 /* ── Chat with the AI ── */
 let chatSending = false;
+let currentProjectName = '';
 function toggleChat(){ const el = document.getElementById('chatLog'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
 async function loadChat(){
   if(!currentScene) return;
@@ -1947,7 +2006,12 @@ async function sendChat(){
   try {
     const includeAnalysis = true;
     const plan = (document.getElementById('analysisPlan') ? document.getElementById('analysisPlan').value : '') || '';
-    const r = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({scene: currentScene, message: msg, plan: plan, include_analysis: includeAnalysis})});
+    const payload = {scene: currentScene, message: msg, plan: plan, include_analysis: includeAnalysis};
+    try {
+      const stored = sessionStorage.getItem('draftAnalysis:' + currentProjectName);
+      if(stored) payload.analysis = JSON.parse(stored);
+    } catch(e){}
+    const r = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
     const d = await r.json();
     if(d.error){ status.textContent = 'Error: ' + d.error; return; }
     const aiDiv = document.createElement('div');
@@ -2356,6 +2420,7 @@ async function loadStatus(){
   const d = await r.json();
   renderStatus(d);
   document.getElementById('novelTitle').textContent = d.project || '';
+  currentProjectName = d.project || '';
   const genreText = [d.genre, d.subgenre].filter(Boolean).join(' / ');
   document.getElementById('genreLabel').textContent = genreText ? '('+genreText+')' : '';
   if(d.language === 'ar-eg'){ document.documentElement.setAttribute('dir','rtl'); document.documentElement.setAttribute('lang','ar'); }
