@@ -173,12 +173,12 @@ def test_improve_scene_entry_point(tmp_path, monkeypatch):
     assert (scenes / "scene_01_snapshot.md").exists()
 
 
-def test_analyze_novel_flat_keys(tmp_path, monkeypatch):
+def test_analyze_chapter_flat_keys(tmp_path, monkeypatch):
     _pin(monkeypatch, tmp_path)
     flat = {"overall_rating": 7, "prose_quality": 8, "improvement_plan": "Fix pacing."}
     monkeypatch.setattr(llm, "llm_call", lambda *a, **k: json.dumps(flat))
 
-    result = import_pipeline.analyze_novel("Mira walked into the market and waited.")
+    result = import_pipeline.analyze_chapter("Mira walked into the market and waited.")
 
     assert result["llm_error"] == "Model returned no dimension ratings"
     assert result.get("llm_enhanced") is True

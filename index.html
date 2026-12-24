@@ -630,7 +630,7 @@
       <div id="improveInfo" style="font-size:12px; color:var(--text-muted); margin:var(--sp-2) 0;"></div>
       <div class="btn-row">
         <button class="btn-secondary" onclick="closeImproveModal()">Cancel</button>
-        <button class="btn-primary" onclick="analyzeDraft()">Analyze Draft</button>
+        <button class="btn-primary" onclick="analyzeDraft()">Analyze Chapter</button>
       </div>
     </div>
     <div id="improveStep2" style="display:none;">
@@ -1902,7 +1902,7 @@ async function analyzeDraft(){
   const infoEl = document.getElementById('improveInfo');
   infoEl.textContent = 'Analyzing... (' + text.split(/\s+/).length + ' words)';
   try {
-    const r = await fetch('/api/analyze_novel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text})});
+    const r = await fetch('/api/analyze_chapter', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text})});
     const d = await r.json();
     if(d.error){ alert('Analysis failed: '+d.error); infoEl.textContent = ''; return; }
     document.getElementById('analysisResults').innerHTML = analysisHtml(d, false, 'improvePlan');

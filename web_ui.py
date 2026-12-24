@@ -887,12 +887,12 @@ class Handler(BaseHTTPRequestHandler):
             result = import_pipeline.import_novel(text, name, language, genre, subgenre)
             self._send(200, "application/json", json.dumps(result))
             return
-        if path == "/api/analyze_novel":
+        if path == "/api/analyze_chapter":
             text = body.get("text", "")
             if not isinstance(text, str) or not text.strip():
                 self._send(400, "application/json", json.dumps({"error": "text is required"}))
                 return
-            result = import_pipeline.analyze_novel(text)
+            result = import_pipeline.analyze_chapter(text)
             self._send(200, "application/json", json.dumps(result))
             return
         if path == "/api/improve_scene":

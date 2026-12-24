@@ -810,11 +810,11 @@ def test_import_novel_route(project, monkeypatch):
     assert seen == {"name": "imported_novel", "language": "ar", "genre": "g", "subgenre": "s"}
 
 
-def test_analyze_novel_route(project, monkeypatch):
-    h, data = _post(monkeypatch, "/api/analyze_novel", body={"text": 5})
+def test_analyze_chapter_route(project, monkeypatch):
+    h, data = _post(monkeypatch, "/api/analyze_chapter", body={"text": 5})
     assert h.status == 400 and data == {"error": "text is required"}
-    monkeypatch.setattr(web_ui.import_pipeline, "analyze_novel", lambda text: {"ok": True})
-    h, data = _post(monkeypatch, "/api/analyze_novel", body={"text": "t"})
+    monkeypatch.setattr(web_ui.import_pipeline, "analyze_chapter", lambda text: {"ok": True})
+    h, data = _post(monkeypatch, "/api/analyze_chapter", body={"text": "t"})
     assert h.status == 200 and data == {"ok": True}
 
 

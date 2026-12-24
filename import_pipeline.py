@@ -82,7 +82,11 @@ def import_novel(text: str, name: str = "imported_novel", language: str = "en",
     return {"ok": True, "name": name, "scene_count": len(scenes)}
 
 
-def analyze_novel(text: str) -> dict:
+def analyze_chapter(text: str) -> dict:
+    input_chars = len(text)
+    if input_chars > core.CHAPTER_MAX_CHARS:
+        return {"error": "chapter_too_long", "limit": core.CHAPTER_MAX_CHARS,
+                "input_chars": input_chars}
     text = text.strip()
     if not text:
         return {"error": "Empty text"}

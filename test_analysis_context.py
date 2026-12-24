@@ -35,7 +35,7 @@ def test_normalize_analysis_drops_schema_placeholders():
     assert out["improvement_plan"] != "numbered list of concrete changes"
 
 
-def test_analyze_novel_ignores_active_project_canon(monkeypatch):
+def test_analyze_chapter_ignores_active_project_canon(monkeypatch):
     captured = []
 
     def fake_canon():
@@ -48,5 +48,5 @@ def test_analyze_novel_ignores_active_project_canon(monkeypatch):
 
     monkeypatch.setattr(canon, "canon_context", fake_canon)
     monkeypatch.setattr(llm, "llm_call", fake_llm)
-    import_pipeline.analyze_novel("مصعب استيقظ في الإسكندرية وعمره ستة عشر عاماً.")
+    import_pipeline.analyze_chapter("مصعب استيقظ في الإسكندرية وعمره ستة عشر عاماً.")
     assert "DUSKPORT" not in json.dumps(captured, ensure_ascii=False)

@@ -226,7 +226,7 @@ def analysis_prompt(scene_text: str, chars: list, level: str = "developmental",
     user = (
         canon_block +
         f"METRICS (computed): {metrics_str}\n\n"
-        f"SCENE:\n{scene_text[:12000]}\n\n"
+        f"SCENE:\n{scene_text}\n\n"
         "Output JSON now."
     )
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
@@ -372,6 +372,9 @@ def analyze_scene(n: int, level: str = "developmental") -> dict | None:
     if not scene_path.exists():
         return None
     scene_text = scene_path.read_text(encoding="utf-8")
+    if len(scene_text) > core.CHAPTER_MAX_CHARS:
+        return {"error": "scene_too_long", "limit": core.CHAPTER_MAX_CHARS,
+                "input_chars": len(scene_text), "scene": n}
     skills_block = skills_prompt_block(scene_text[:500])
     skills_sig = hashlib.sha256(skills_block.encode("utf-8")).hexdigest()
     meta_path = kb_path("scenes") / f"scene_{n:02d}_meta.json"

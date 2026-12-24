@@ -14,7 +14,7 @@ assert old in s
 try:
     p.write_text(s.replace(old, new), encoding="utf-8")
     proc = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cov",
-                           "test_analysis_context.py::test_analyze_novel_ignores_active_project_canon"],
+                           "test_analysis_context.py::test_analyze_chapter_ignores_active_project_canon"],
                           cwd=ROOT, capture_output=True, text=True)
     tail = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""
     print("guard pytest rc:", proc.returncode, tail)

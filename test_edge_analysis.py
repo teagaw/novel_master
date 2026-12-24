@@ -153,6 +153,13 @@ def test_analysis_prompt_level_focus(level, expected):
     assert expected in analysis.analysis_prompt("s", [], level=level)[0]["content"]
 
 
+def test_analysis_prompt_keeps_full_text_over_12000_chars():
+    long_text = "A " * 6500 + "FINAL MARKER"
+    assert len(long_text) > 12000
+    msgs = analysis.analysis_prompt(long_text, [], "developmental")
+    assert long_text in msgs[1]["content"]
+
+
 # ---------- deterministic_analysis_metrics ----------
 
 def test_metrics_empty_text():
@@ -384,6 +391,32 @@ def test_analyze_scene_no_data_returns_default_error(project, monkeypatch):
     result = analysis.analyze_scene(1)
     assert result["scene"] == 1
     assert result["error"]
+
+
+def test_analyze_scene_rejects_scene_over_limit(project, monkeypatch):
+    scene = project / "scenes" / "scene_01.md"
+    _patch_canon(monkeypatch)
+    calls = []
+
+    def fake_llm(*a, **k):
+        calls.append(a)
+        return json.dumps({"dimensions": {"pacing": 8}})
+
+    monkeypatch.setattr(analysis.llm, "llm_call", fake_llm)
+    scene.write_text("x" * core.CHAPTER_MAX_CHARS, encoding="utf-8")
+    result = analysis.analyze_scene(1)
+    assert result.get("error") != "scene_too_long"
+    assert len(calls) == 1
+
+    scene.write_text("x" * (core.CHAPTER_MAX_CHARS + 1), encoding="utf-8")
+    result = analysis.analyze_scene(1)
+    assert result == {
+        "error": "scene_too_long",
+        "limit": core.CHAPTER_MAX_CHARS,
+        "input_chars": core.CHAPTER_MAX_CHARS + 1,
+        "scene": 1,
+    }
+    assert len(calls) == 1
 
 
 def test_analyze_scene_bad_meta_json_propagates(project, monkeypatch):

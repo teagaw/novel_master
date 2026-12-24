@@ -228,6 +228,36 @@
       "external_readers": ["analysis.py", "test_extensibility.py"],
       "patch_sites": 0,
       "moves_at": "6.1.1"
+    },
+    {
+      "name": "LEARNING_ROOT",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": ["module_level_non_callable", "patch_target"],
+      "internal_readers": [],
+      "external_readers": ["skills.py", "learning.py", "conftest.py", "refactor_snapshots/prompt_snapshot.py"],
+      "patch_sites": 2,
+      "moves_at": "step 1"
+    },
+    {
+      "name": "LEARNING_LOCK",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": ["module_level_non_callable"],
+      "internal_readers": [],
+      "external_readers": ["learning.py"],
+      "patch_sites": 0,
+      "moves_at": "step 1"
+    },
+    {
+      "name": "CHAPTER_MAX_CHARS",
+      "kind": "global",
+      "owner": "core",
+      "guarded_because": ["module_level_non_callable"],
+      "internal_readers": [],
+      "external_readers": ["analysis.py", "import_pipeline.py"],
+      "patch_sites": 0,
+      "moves_at": "step 1"
     }
   ],
   "external_patch_targets": [

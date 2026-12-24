@@ -2,7 +2,8 @@
 
 Extracted verbatim from studio.py in Phase 2.1. Owns BASE, CONFIG,
 EVENT_LOG_LOCK, DIMENSION_KEYS, IMPROVE_OPTIONS, and the path helpers.
-No project imports; no environment reads. Guarded names are read as
+No project imports; reads only the NOVEL_MASTER_LEARNING_ROOT environment
+override for LEARNING_ROOT. Guarded names are read as
 core.<name> by every consumer.
 """
 import hashlib
@@ -16,6 +17,8 @@ from pathlib import Path
 
 
 BASE = Path(__file__).parent
+LEARNING_ROOT = Path(os.getenv("NOVEL_MASTER_LEARNING_ROOT") or (Path(__file__).resolve().parent / "learning"))
+CHAPTER_MAX_CHARS = 100_000
 
 def base_improve_options():
     return {
@@ -102,6 +105,7 @@ def genre_style_rules(genre: str, subgenre: str = "") -> str:
     return rules
 
 EVENT_LOG_LOCK = threading.Lock()
+LEARNING_LOCK = EVENT_LOG_LOCK
 
 CONFIG = json.loads((BASE / "config.json").read_text(encoding="utf-8"))
 
@@ -317,6 +321,7 @@ def kb_path(key: str) -> "Path":
 
 __all__ = [
     "BASE",
+    "CHAPTER_MAX_CHARS",
     "CONFIG",
     "DIMENSION_KEYS",
     "EVENT_LOG_LOCK",
@@ -324,6 +329,8 @@ __all__ = [
     "EXTENSIONS",
     "EXTENSION_LIMITS",
     "IMPROVE_OPTIONS",
+    "LEARNING_LOCK",
+    "LEARNING_ROOT",
     "_active_project_file",
     "_projects_dir",
     "atomic_write",

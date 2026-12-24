@@ -167,7 +167,7 @@ def test_import_auditor_failure_is_non_fatal(project, monkeypatch):
         assert meta["events"] == []
 
 
-# ---------- analyze_novel ----------
+# ---------- analyze_chapter ----------
 
 def _patch_analysis(monkeypatch):
     calls = []
@@ -189,14 +189,14 @@ def _patch_analysis(monkeypatch):
 
 def test_analyze_empty_text(project, monkeypatch):
     _, calls = _patch_analysis(monkeypatch)
-    assert import_pipeline.analyze_novel("   ") == {"error": "Empty text"}
+    assert import_pipeline.analyze_chapter("   ") == {"error": "Empty text"}
     assert calls == []
 
 
 def test_analyze_success_sets_level_and_estimate(project, monkeypatch):
     fake, calls = _patch_analysis(monkeypatch)
     fake.responses = [json.dumps({"dimensions": {"prose_quality": 7}, "overall_rating": 7})]
-    result = import_pipeline.analyze_novel(_words(1400))
+    result = import_pipeline.analyze_chapter(_words(1400))
     assert result["level"] == "developmental"
     assert result["estimated_scenes"] == 3
     assert result["llm_enhanced"] is True
@@ -204,18 +204,18 @@ def test_analyze_success_sets_level_and_estimate(project, monkeypatch):
     assert calls[0]["json_mode"] is True
 
 
-def test_analyze_novel_injects_skills(project, monkeypatch):
+def test_analyze_chapter_injects_skills(project, monkeypatch):
     skills.save_skill("fight.md", "Fight rules", "fight", True, "Keep spatial clarity.")
     fake, calls = _patch_analysis(monkeypatch)
     fake.responses = [json.dumps({"dimensions": {"prose_quality": 7}, "overall_rating": 7})]
-    import_pipeline.analyze_novel("A fight breaks out.")
+    import_pipeline.analyze_chapter("A fight breaks out.")
     assert "Keep spatial clarity." in calls[0]["messages"][0]["content"]
 
 
 def test_analyze_retries_after_error_payload(project, monkeypatch):
     fake, calls = _patch_analysis(monkeypatch)
     fake.responses = [json.dumps({"error": "bad"}), json.dumps({"dimensions": {"pacing": 5}})]
-    result = import_pipeline.analyze_novel("Text.")
+    result = import_pipeline.analyze_chapter("Text.")
     assert result["dimensions"] == {"pacing": 5}
     assert len(calls) == 2
 
@@ -223,7 +223,7 @@ def test_analyze_retries_after_error_payload(project, monkeypatch):
 def test_analyze_no_dimensions_sets_error(project, monkeypatch):
     fake, calls = _patch_analysis(monkeypatch)
     fake.responses = [json.dumps({}), json.dumps({})]
-    result = import_pipeline.analyze_novel("Text.")
+    result = import_pipeline.analyze_chapter("Text.")
     assert result["llm_error"] == "Model returned no dimension ratings"
     assert result["improvement_plan"].startswith("Deep analysis unavailable")
     assert len(calls) == 2
@@ -232,7 +232,7 @@ def test_analyze_no_dimensions_sets_error(project, monkeypatch):
 def test_analyze_llm_exception_sets_error_and_stops(project, monkeypatch):
     fake, calls = _patch_analysis(monkeypatch)
     fake.responses = [RuntimeError("offline")]
-    result = import_pipeline.analyze_novel("Text.")
+    result = import_pipeline.analyze_chapter("Text.")
     assert result["llm_error"] == "offline"
     assert len(calls) == 1
 
@@ -243,8 +243,36 @@ def test_analyze_language_detection(project, monkeypatch):
     monkeypatch.setattr(studio, "analysis_prompt",
                         lambda text, chars, level, language, *a: captured.update(language=language) or [])
     fake.responses = [json.dumps({"dimensions": {"pacing": 5}})]
-    import_pipeline.analyze_novel("مرحبا بالعالم")
+    import_pipeline.analyze_chapter("مرحبا بالعالم")
     assert captured["language"] == "ar-eg"
+
+
+def test_analyze_chapter_rejects_over_limit_before_model(project, monkeypatch):
+    _, calls = _patch_analysis(monkeypatch)
+    text = "x" * (core.CHAPTER_MAX_CHARS + 1)
+    assert import_pipeline.analyze_chapter(text) == {
+        "error": "chapter_too_long",
+        "limit": core.CHAPTER_MAX_CHARS,
+        "input_chars": core.CHAPTER_MAX_CHARS + 1,
+    }
+    assert calls == []
+
+
+def test_analyze_chapter_length_boundary_including_trailing_whitespace(project, monkeypatch):
+    fake, calls = _patch_analysis(monkeypatch)
+    fake.responses = [json.dumps({"dimensions": {"prose_quality": 7}, "overall_rating": 7})]
+    at_limit = "x" * core.CHAPTER_MAX_CHARS
+    result = import_pipeline.analyze_chapter(at_limit)
+    assert result.get("error") != "chapter_too_long"
+    assert len(calls) == 1
+
+    result = import_pipeline.analyze_chapter(at_limit + " ")
+    assert result == {
+        "error": "chapter_too_long",
+        "limit": core.CHAPTER_MAX_CHARS,
+        "input_chars": core.CHAPTER_MAX_CHARS + 1,
+    }
+    assert len(calls) == 1
 
 
 # ---------- improve_scene ----------
